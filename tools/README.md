@@ -112,3 +112,16 @@ Las cinco páginas de las fichas de los casos (`kasuen-zuhaitza.html`, `nire-her
 Si se cambia un artifact en claude.ai: descargar sus ficheros a una carpeta (página de cada uno en `src/`, `project/` de la presentación en `deck/`), ejecutar `node tools/fitxak/integrar.mjs <carpeta> .`, subir la versión de `sw.js` y pasar `npm test`. Se pueden editar las páginas a mano, pero la siguiente importación lo pisaría.
 
 **Pestaña «Hiztegia Mingaina»** (segunda del selector de la portada, `index.html#hiztegiak`): `bakarka-hiztegia.html` + `bakarka-hiztegia.json` (artifact MuSaLbS1TWnkcYmhh14X4N), `bakarka-1-sintesia.html` (Ps5ia2R6FHRuG7rDKPcJhY) y `bakarka-3-sintesia.html` (6vNeXq6GBbJVDWehBMmJoZ). Se importan con `bakarka.mjs`: descargar a una carpeta `hiztegia.html` y `hiztegia.json` (página y fichero del hiztegia), `bakarka-1.html` y `bakarka-3.html` (página de cada síntesis), y ejecutar `node tools/fitxak/bakarka.mjs <carpeta> .`. Pone la cabecera del sitio y el aviso ⚠ en el pie, lleva la ruta a la portada y al grupo, cambia los enlaces a artifacts por las páginas del sitio (falla si alguno no está integrado), enlaza las tres entre sí, renombra el JSON y corrige el pie de las síntesis (decía «no copiados»; las frases clave y parte de los ejemplos son citas breves del libro: en Bakarka 1, medido contra la transcripción privada, el 1,3 % del texto del libro). Falla también si cambia el texto que espera sustituir. Después: subir la versión de `sw.js` y pasar `npm test`; la prueba `datos/bakarka` para la reimportación si el hiztegia trae frases o una síntesis pasa de 3 citas por texto.
+
+## `lan-mahaia/integrar.mjs` · la mesa de trabajo (Lan-mahaia)
+
+`lan-mahaia.html` sale de una maqueta (artifact de claude.ai) cuyo generador vive fuera del repositorio, en `docs/informes/lan-mahaia/`: `build.mjs` lee los datos reales (arian-a1, Ostalaritza, Mintzamena, índices de los cuadernos) y los de Aisa escritos a mano desde los PDF (`aisa-data*.mjs`) y crea `katalogoa.json`; los recortes de Aisa se hacen con `recortes/crop.swift` + `spec.json`.
+
+`node tools/lan-mahaia/integrar.mjs docs/informes/lan-mahaia .` lo pasa al sitio:
+
+- la página, con la cabecera del sitio y la pantalla de perfil de Buruko neurona, `config.js` y `armairua-cloud.js` (el progreso, en `euskara-lanmahaia-pisuak` y `euskara-lanmahaia-eginak`, viaja con el perfil);
+- sin la pestaña de propuesta («Por dónde empezar») ni los textos de maqueta; «Hoy te toca» empieza sin fallos de ejemplo;
+- el catálogo en `lan-mahaia/katalogoa.json`, con los enlaces al propio sitio en relativo, y las imágenes en `lan-mahaia/img/`;
+- `testu-librea.js` como `armairua-testu-librea.js`.
+
+Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la maqueta. Después: subir la versión de `sw.js` y pasar `npm test` (la prueba `e2e/lan-mahaia` hace los ejercicios de Aisa con sus soluciones).

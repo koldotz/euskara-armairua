@@ -52,6 +52,7 @@ euskara-armairua/
 ├── kasuak-aurkezpena.html            # Neurona · diapositivas de los casos
 ├── bakarka-hiztegia.html (+ .json)   # Léxico de Bakarka 1 y 3 con sus formas (⚠ Claude)
 ├── bakarka-1-sintesia.html, bakarka-3-sintesia.html  # Lecciones de Bakarka 1 y 3 resumidas (⚠ Claude)
+├── lan-mahaia.html (+ lan-mahaia/)  # Tresnak · mesa de trabajo: catálogo de todos los ejercicios; Aisa, Ostalaritza y Mintzamena se hacen aquí
 ├── .nojekyll       # Evita el procesado de Jekyll en GitHub Pages
 └── README.md
 ```
@@ -66,6 +67,8 @@ El bloque **«Neurona eta Hiztegia»** de la portada tiene un selector con dos p
 - **Hiztegia Mingaina** (`#hiztegiak`): el vocabulario y las lecciones resumidas de *Bakarka 1* y *3*.
 
 Las páginas de las fichas y del vocabulario y `gramatika-sakonean.html` (en Tresnak) vienen de artifacts de Claude y se importan con `tools/fitxak/integrar.mjs` y `tools/fitxak/bakarka.mjs` (ver [tools/README.md](tools/README.md)): conservan su aspecto propio. De los libros solo llevan palabras sueltas, resúmenes propios y citas breves (lo vigila la prueba `datos/bakarka`).
+
+`lan-mahaia.html` (en Tresnak, junto a Geruzak) reúne en un catálogo los 1.158 ejercicios de armairua y arian-a1, con filtros por fuente, nivel, destreza y tema. Los de Aisa (HABE, unidades 1–20, material público), Ostalaritza y Mintzamena se hacen en la propia página con la corrección por piezas de Buruko neurona; los de los libros (Arian, Bakarka, Ikasgaiak) se abren en arian-a1. Sin audio ni vídeo. Cada ejercicio de Aisa dice de dónde sale su clave: la del libro, la respuesta escrita en el libro o deducida (⚠). Datos en `lan-mahaia/katalogoa.json` y recortes del libro en `lan-mahaia/img/`; «Idatzi zeuk» usa `armairua-testu-librea.js`. Lo hecho se guarda en `euskara-lanmahaia-*`, que viaja con el perfil. Se importa con `tools/lan-mahaia/integrar.mjs` (ver [tools/README.md](tools/README.md)).
 
 Para añadir un nivel nuevo, copia `a2.html` como plantilla, cambia el prefijo de las claves de guardado (p. ej. `koadernoa-b1:*`) y añade su tarjeta en `index.html`.
 

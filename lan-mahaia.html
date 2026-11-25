@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Euskara Armairua — Lan-mahaia: todos los ejercicios de armairua y arian-a1 en un catálogo con filtros; Aisa, Ostalaritza y Mintzamena se hacen aquí mismo con corrección.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<title>Lan-mahaia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mesa de trabajo — una barra de vistas arriba; cada vista es una columna de paneles; el reproductor ocupa el centro */
+:root{
+  --ground:#EDEEEA; --surface:#F8F9F6; --surface-2:#E4E7E0; --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42; --leaf:#5F7A2E; --leaf-soft:#E3EBD2;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE; --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD;
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:4px;
+  /* alias que usa el resto de la página */
+  --bg:var(--ground); --soft:var(--surface-2); --accent:var(--sea); --accent-soft:var(--sea-soft); --bad:var(--iron); --bad-soft:var(--iron-soft); --warn:var(--gold); --warn-soft:var(--gold-soft); --ok-soft:var(--sea-soft);
+  --s-arian:var(--iron); --s-bakarka:var(--gold); --s-ikasgaiak:var(--plum); --s-ost:var(--blue); --s-mz:var(--sea); --s-koad:var(--mug); --s-aisa:var(--leaf);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.55 var(--f-body);margin:0}
+nav,button,select,input,label,.lbl,.eyebrow,.badge,.btn,.row-it .m,.filters{font-family:var(--f-ui)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:26px 64px}
+h1,h2{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,38px)} h2{font-size:21px} h3{font-size:15px;margin:0;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch;margin-top:6px}
+.eyebrow{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+.lbl{font-size:12.5px;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 18px;border-bottom:1px solid var(--line)}
+nav.tabs a{padding:9px 13px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:-1px}
+nav.tabs a[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.row-it:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel > .eyebrow{display:block;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){ .cols{grid-template-columns:minmax(0,1fr)} }
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:500;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.small{font-size:13px;padding:4px 9px}
+select,input[type=text],input[type=search],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical;font:15px/1.5 var(--f-mono)}
+
+/* contadores por fuente */
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.src{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--c)}
+.src b{font:600 22px var(--f-display);font-variant-numeric:tabular-nums}
+.src span{font-size:13px}
+.src small{font-size:11.5px;color:var(--muted)}
+.c-arian{--c:var(--s-arian)} .c-bakarka1{--c:var(--s-bakarka)} .c-ikasgaiak{--c:var(--s-ikasgaiak)} .c-ostalaritza{--c:var(--s-ost)} .c-mintzamena{--c:var(--s-mz)} .c-koadernoa,.c-simulakroa,.c-idatzi{--c:var(--s-koad)} .c-aisa{--c:var(--s-aisa)}
+
+/* recomendaciones */
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rec{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.rec .why{font-size:12.5px;color:var(--muted)}
+.rec h3{font-family:var(--f-body)}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) 110px 28px;gap:5px 8px;align-items:center;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+@media (prefers-reduced-motion:reduce){ .bar i{transition:none} }
+
+/* catálogo */
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.filters select,.filters input{width:100%}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;font-size:13px!important;color:var(--ink)!important}
+.list{display:flex;flex-direction:column;margin-top:10px}
+.row-it{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid var(--soft)}
+.row-it .sw{align-self:stretch;border-radius:3px;background:var(--c)}
+.row-it .t{font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.row-it .m{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted);margin-top:2px}
+.badge{font:500 11px/1 var(--f-mono);padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.badge.lit{background:var(--ok-soft);color:var(--ok)}
+.badge.claude{background:var(--warn-soft);color:var(--warn)}
+.badge.book{background:var(--accent-soft);color:var(--accent)}
+.badge.topic{background:transparent;border:1px solid var(--line)}
+.badge.k-liburua{background:var(--ok-soft);color:var(--ok)} .badge.k-testua{background:var(--leaf-soft);color:var(--leaf)} .badge.k-deduzitua{background:var(--warn-soft);color:var(--warn)}
+.badge.k-liburua,.badge.k-testua,.badge.k-deduzitua,.badge.book,.badge.lit,.badge.claude{white-space:normal;line-height:1.35;max-width:100%}
+.nolink{font:500 12px/1.3 var(--f-ui);color:var(--muted);text-align:right;max-width:190px}
+.tx{border-left:3px solid var(--leaf);background:var(--surface);padding:8px 12px;margin:8px 0;font-size:15px}
+.tx p{margin:4px 0}
+.qs select{min-width:0;width:100%;max-width:420px}
+.model{font-style:italic;color:var(--ink-2)}
+.figs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.figs img{display:block;max-width:100%;height:auto;max-height:80vh;object-fit:contain;align-self:flex-start;border:1px solid var(--line);border-radius:4px;background:#fff}
+
+/* reproductor */
+.player-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.instr{font-size:16px;margin-top:6px}
+.instr-es{font-size:13px;color:var(--muted)}
+.qs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.q{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start}
+.q .n{font:500 13px var(--f-mono);color:var(--muted);padding-top:7px}
+.q .prompt{font-size:15px;margin-bottom:4px;overflow-wrap:anywhere}
+.q input[type=text]{width:100%;font:15px var(--f-mono)}
+.q.ok input{border-color:var(--ok);background:var(--ok-soft)}
+.q.bad input{border-color:var(--bad);background:var(--bad-soft)}
+.q.near input{border-color:var(--warn);background:var(--warn-soft)}
+.fb{font-size:13px;margin-top:4px}
+.fb del{color:var(--bad);text-decoration:line-through} .fb ins{color:var(--ok);text-decoration:none;font-weight:600}
+.dl{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.dl .ln{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:start}
+.dl .who{font:600 12px var(--f-mono);color:var(--muted);padding-top:7px;overflow-wrap:anywhere}
+.dl .other{font:15px var(--f-mono);padding:6px 10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.res{margin-top:12px;padding:10px;border-radius:6px;font-size:14px}
+.res.ok{background:var(--ok-soft);color:var(--ok)} .res.bad{background:var(--bad-soft);color:var(--bad)} .res.info{background:var(--soft)}
+.free{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.errs{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--bad)}
+.notes{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+.fix code{font:500 14px var(--f-mono);background:var(--ok-soft);color:var(--ok);padding:2px 6px;border-radius:4px}
+
+/* simulacro */
+.plan{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.plan .blk{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.plan .blk b{font-size:14px}
+.plan ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+
+/* camino */
+.phase{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--soft)}
+.phase:first-of-type{border-top:none}
+.phase .k{font:650 22px var(--f-display);color:var(--accent)}
+.phase.rec .k::after{content:"empieza aquí";display:block;font:600 10px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-top:2px}
+.phase ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.adds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.add{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.add small{color:var(--muted);font-size:12.5px}
+.add .eff{font:500 11px var(--f-mono);color:var(--accent)}
+
+/* ── corrección por piezas: misma estética que Buruko neurona y Sarea mintzatzen ── */
+.k-nor{--c:var(--sea); --cs:var(--sea-soft)} .k-nork{--c:var(--plum); --cs:var(--plum-soft)} .k-nori{--c:var(--rose); --cs:var(--rose-soft)}
+.k-noren,.k-norentzat{--c:var(--blue); --cs:var(--blue-soft)} .k-norekin{--c:var(--teal); --cs:var(--teal-soft)} .k-zerez{--c:var(--leaf); --cs:var(--leaf-soft)}
+.k-non,.k-nora,.k-nondik,.k-nongo,.k-norako{--c:var(--gold); --cs:var(--gold-soft)} .k-norengan,.k-norengana,.k-norengandik{--c:var(--brown); --cs:var(--brown-soft)}
+.k-mugagabe{--c:var(--mug); --cs:var(--mug-soft)} .k-rik{--c:var(--iron); --cs:var(--iron-soft)}
+.k-aditza,.k-aux{--c:var(--ink-2); --cs:var(--surface-2)} .k-adj{--c:var(--sea); --cs:var(--surface-2)} .k-beste{--c:var(--mug); --cs:var(--mug-soft)} .k-unk{--c:var(--line-strong); --cs:transparent}
+.kz{border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:var(--r); background:var(--surface); padding:8px 10px; margin-top:8px}
+.kz.near{border-left-color:var(--gold)} .kz.bad{border-left-color:var(--iron)}
+.kz-h{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-family:var(--f-ui); font-size:13px}
+.kz-v{font-weight:700; color:var(--ok)} .kz.near .kz-v{color:var(--gold)} .kz.bad .kz-v{color:var(--iron)}
+.kz-row{display:grid; grid-template-columns:62px minmax(0,1fr); gap:8px; align-items:start; margin-top:8px}
+.kz-row > span{font:600 10.5px var(--f-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding-top:9px}
+.pcs{position:relative; display:flex; flex-wrap:wrap; gap:14px 6px; align-items:flex-start; padding-top:16px; min-width:0}
+.pcs svg.wires{position:absolute; inset:0; pointer-events:none; overflow:visible}
+.pz{position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:5px 9px 4px; background:var(--cs,var(--surface-2)); border-bottom:3px solid var(--c,var(--line-strong)); border-radius:3px 3px 1px 1px; min-width:0}
+.pz b{font:600 16.5px var(--f-body); color:var(--ink); white-space:nowrap}
+.pz small{font:500 9.5px var(--f-mono); letter-spacing:.04em; text-transform:uppercase; color:var(--c,var(--muted)); white-space:nowrap}
+.pz em{font:normal 10px var(--f-mono); color:var(--muted); white-space:nowrap}
+.pz em i{font-style:normal; color:var(--c); font-weight:600}
+.pz.bad{outline:1.5px dashed var(--iron); outline-offset:1px; background:var(--iron-soft)}
+.pz.fix{outline:1.5px solid var(--ok); outline-offset:1px}
+.pz.miss{background:transparent; outline:1.5px dashed var(--ok); outline-offset:1px}
+.pz.miss b{color:var(--ok)}
+.mirror{display:flex; gap:3px; flex-wrap:wrap; justify-content:center; margin-top:2px}
+.mirror i{font:normal 500 9.5px var(--f-mono); padding:1px 4px; border-radius:3px; border:1px solid var(--c); color:var(--c); white-space:nowrap}
+.kz-m{margin:6px 0 0; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:3px; font-family:var(--f-ui); font-size:13px}
+.kz-m li{display:flex; gap:6px; align-items:baseline}
+.kz-m li::before{content:"•"; color:var(--muted)}
+.kz-m li.g::before{content:"⚑"; color:var(--iron)} .kz-m li.c::before{content:"↔"; color:var(--gold)} .kz-m li.o::before{content:"✓"; color:var(--ok)}
+.kz-m b{font-family:var(--f-mono); font-weight:500}
+@media (max-width:560px){ .kz-row{grid-template-columns:minmax(0,1fr); gap:2px} .kz-row > span{padding-top:0} .q{grid-template-columns:20px minmax(0,1fr)} .kz{padding:8px} .pz{padding:4px 7px 3px} .pz b{font-size:15px} .pcs{gap:12px 5px} }
+.legend{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.legend .pz{padding:2px 7px 2px} .legend .pz b{font-size:12px}
+footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.loading{color:var(--muted);font-style:italic}
+/* cabecera del sitio y pantalla de perfil (las de Buruko neurona) */
+:root{--topbar:66px}
+[hidden]:not([hidden=until-found]){display:none!important}
+.hub{position:sticky; top:0; z-index:80; background:var(--surface); border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1400px; margin:0 auto; padding:0 22px; display:flex; align-items:center; gap:16px; min-height:var(--topbar)}
+.hub .brand{display:flex; flex-direction:column; justify-content:center; gap:1px; padding-right:20px; border-right:1px solid var(--line); flex:none}
+.hub .brand a{display:flex; align-items:center; gap:6px; text-decoration:none; color:inherit}
+.hub .brand .home{font-family:var(--f-mono); color:var(--muted); font-size:15px}
+.hub .brand b{font-family:var(--f-display); font-size:18px; font-weight:700; letter-spacing:-.01em}
+.hub .brand b em{font-style:normal; color:var(--iron)}
+.hub .brand span{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted)}
+.hub .ctx{flex:none; display:flex; align-items:center; gap:8px; font-family:var(--f-ui); font-size:14.5px; font-weight:600; color:var(--ink-2)}
+.hub .spacer{flex:1}
+.hub .who{flex:none; display:flex; align-items:center; gap:8px; background:none; border:1px solid var(--line); border-radius:var(--r); padding:6px 11px; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--ink-2)}
+.hub .who:hover{border-color:var(--line-strong); background:var(--surface-2)}
+.hub .who .dot{width:7px; height:7px; border-radius:50%; background:var(--line-strong); flex:none}
+.hub .who[data-state="cloud"] .dot{background:var(--ok)}
+.hub .who .nm{font-weight:600; color:var(--ink)}
+.hub .who .st{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+.hub .who .stack{display:flex; flex-direction:column; align-items:flex-start; line-height:1.25}
+@media (max-width:860px){:root{--topbar:56px} .hub .in{gap:10px; padding:0 14px} .hub .brand span,.hub .ctx,.hub .who .st{display:none}}
+.gate{position:fixed; inset:0; z-index:200; background:rgba(12,15,12,.62); display:grid; place-items:center; padding:22px}
+.gate .gbox{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r); box-shadow:var(--shadow); padding:30px 30px 24px; max-width:440px; width:100%}
+.gate h2{font-size:28px; margin-bottom:4px} .gate h2 em{font-style:normal; color:var(--iron)}
+.gate .lede{font-family:var(--f-ui); font-size:14.5px; color:var(--ink-2); margin-top:10px}
+.gate form{display:flex; gap:8px; margin-top:18px}
+.gate input{flex:1; min-width:0; font-family:var(--f-ui); font-size:15px; padding:9px 12px; border:1px solid var(--line-strong); border-radius:var(--r); background:var(--ground); color:var(--ink)}
+.gate input:focus{outline:2px solid var(--sea); outline-offset:1px; border-color:var(--sea)}
+.gate button[type="submit"]{font-family:var(--f-ui); font-size:14px; font-weight:600; padding:9px 18px; cursor:pointer; border:1px solid var(--sea); border-radius:var(--r); background:var(--sea); color:#fff}
+.gate .fine{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+.gate .later{display:inline-block; margin-top:12px; background:none; border:0; padding:0; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#tresnak" title="Tresnak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Tresnak · Lan-mahaia</span></div>
+  <div class="ctx"><i>🛠️</i>Ariketen mahaia</div>
+  <div class="spacer"></div>
+  <button type="button" class="who" id="who" data-state="local" aria-label="Perfil"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Solo en este navegador</span></span></button>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Tresnak · ariketen mahaia</div>
+    <h1>Lan-mahaia</h1>
+    <p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>
+  </header>
+  <nav class="tabs" aria-label="Vistas">
+    <a href="#gaur" data-v="gaur">Gaur · hoy</a>
+    <a href="#ariketak" data-v="ariketak">Ariketak · catálogo</a>
+    <a href="#egin" data-v="egin">Egin · hacer</a>
+    <a href="#simulakroa" data-v="simulakroa">Simulakroa</a>
+  </nav>
+
+  <!-- GAUR -->
+  <section class="view" id="v-gaur">
+    <div class="panel"><span class="eyebrow">Todo lo publicado, en un sitio</span><div class="sources" id="g-src"><span class="loading">cargando el catálogo…</span></div></div>
+    <div class="cols">
+      <div class="panel"><span class="eyebrow">Hoy te toca</span><div class="recs" id="g-recs"></div><p class="lbl" style="margin-top:10px" id="g-recwhy"></p></div>
+      <div class="panel"><span class="eyebrow">Tus fallos aquí · por tema de Geruzak</span><div class="bars" id="g-bars"></div>
+        <p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; «Hoy te toca» empieza por los temas más altos.</p>
+        <div class="row" style="margin-top:8px"><button class="btn small" id="g-reset" type="button">Empezar de cero</button></div></div>
+    </div>
+  </section>
+
+  <!-- ARIKETAK -->
+  <section class="view" id="v-ariketak" hidden>
+    <div class="panel">
+      <span class="eyebrow">Catálogo</span>
+      <div class="filters">
+        <label>Fuente<select id="f-src"></select></label>
+        <label>Nivel<select id="f-lvl"><option value="">todos</option><option>A1</option><option>A2</option></select></label>
+        <label>Destreza<select id="f-sk"><option value="">todas</option><option value="irakurmena">irakurmena · leer</option><option value="idazmena">idazmena · escribir</option><option value="mintzamena">mintzamena · hablar</option><option value="gramatika">gramática y vocabulario</option></select></label>
+        <label>Tema (Geruzak)<select id="f-tp"></select></label>
+        <label>Buscar<input type="search" id="f-q" placeholder="NORI, kafea, ordua…" autocomplete="off"></label>
+        <label class="chk"><input type="checkbox" id="f-play"> Solo los que se hacen aquí</label>
+      </div>
+      <p class="lbl" id="f-count" style="margin-top:10px"></p>
+      <div class="list" id="f-list"></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="f-more" type="button">Ver más</button></div>
+    </div>
+  </section>
+
+  <!-- EGIN -->
+  <section class="view" id="v-egin" hidden>
+    <div class="panel" id="p-box"><span class="loading">Elige un ejercicio en «Hoy te toca» o en el catálogo.</span></div>
+  </section>
+
+  <!-- SIMULAKROA -->
+  <section class="view" id="v-simulakroa" hidden>
+    <div class="cols">
+      <div class="panel">
+        <span class="eyebrow">Monta un simulacro con el catálogo</span>
+        <div class="filters">
+          <label>Duración<select id="s-min"><option value="30">30 min</option><option value="45">45 min</option><option value="75" selected>75 min · como el A1</option></select></label>
+          <label>Nivel<select id="s-lvl"><option>A1</option><option>A2</option></select></label>
+        </div>
+        <div class="row" style="margin-top:10px" id="s-sk"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="s-go" type="button">Montar</button><span class="lbl">Un plan orientativo por destreza y tiempo, con ejercicios del catálogo.</span></div>
+        <div class="plan" id="s-plan"></div>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">De dónde salen</span>
+        <p>Los 3 simulacros del cuaderno son propios (⚠ Claude). Montados desde el catálogo, cada bloque sale de un documento: Ostalaritza y Mintzamena (texto literal), hojas de Arian y Bakarka (libro), Ikasgaiak (⚠).</p>
+        <p class="lbl" style="margin-top:10px">Sin audio ni vídeo: los ejercicios de escuchar se han quitado del catálogo.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Datos: datuak/arian-a1.js, bakarka-1.js e ikasgaiak-a1.js (arian-a1); armairua-a2-ostalaritza-data.js y armairua-a1-mintzamena-data.js (armairua); Aisa, Ikaslearen liburua 1–20 (HABE y Gobierno Vasco), transcrito de los PDF del curso; índices de los cuadernos y simulacros de a1.html y a2.html. Corrección de respuestas libres con el motor de Buruko neurona y el analizador de texto (⚠ Claude, en pruebas). Los recortes de Aisa son del libro; los números en círculo verde los ha puesto Claude.</span>
+    <span>Lo que haces aquí se guarda en este navegador y, si entras con tu perfil, viaja con él a tus otros dispositivos.</span>
+  </footer>
+</div>
+
+<script src="armairua-buruko-neurona-data.js"></script>
+<script src="armairua-buruko-neurona-motorra.js"></script>
+<script src="armairua-testu-librea.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  var D = null, TOP = {}, TL = null, M = null;
+  var SRC = {
+    arian:{ eu:'Arian A1', site:'arian-a1', prov:'hoja sin texto del libro · soluciones ⚠', cls:'book' },
+    bakarka1:{ eu:'Bakarka 1', site:'arian-a1', prov:'hoja · solucionario del libro', cls:'book' },
+    ikasgaiak:{ eu:'Ikasgaiak', site:'arian-a1', prov:'⚠ Claude · temario de Arian', cls:'claude' },
+    ostalaritza:{ eu:'Ostalaritza', site:'armairua · A2', prov:'HABE · 80,8 % literal', cls:'lit' },
+    mintzamena:{ eu:'Mintzamena', site:'armairua · A1', prov:'Gob. Vasco · 88,9 % literal', cls:'lit' },
+    aisa:{ eu:'Aisa', site:'libro en PDF', prov:'HABE · Gob. Vasco · público', cls:'lit' },
+    koadernoa:{ eu:'Cuadernos', site:'armairua', prov:'⚠ Claude', cls:'claude' },
+    simulakroa:{ eu:'Simulacros', site:'armairua', prov:'⚠ Claude', cls:'claude' }
+  };
+  var KEY = { liburua:'clave del libro', testua:'respuesta en el libro', deduzitua:'clave deducida ⚠' };
+  function keyBadge(i){ return i.key ? el('span', 'badge k-' + i.key, KEY[i.key] + (i.kp ? ' · ' + i.kp : '')) : null; }
+  var SK = { entzumena:'oír', irakurmena:'leer', idazmena:'escribir', mintzamena:'hablar', gramatika:'gramática' };
+
+  /* vistas */
+  var VIEWS = ['gaur', 'ariketak', 'egin', 'simulakroa'];
+  window.ARMAIRUA_HASH_OK = function(v){ return VIEWS.indexOf(v) >= 0; };
+  function show(){ var v = (location.hash || '').slice(1); if (VIEWS.indexOf(v) < 0) v = 'gaur';
+    VIEWS.forEach(function(x){ $('v-' + x).hidden = x !== v; });
+    document.querySelectorAll('nav.tabs a').forEach(function(a){ if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+  window.addEventListener('hashchange', show); show();
+
+  /* pesos de fallos por tema (ejemplo de partida) */
+  var BASE = {};
+  var W = store('euskara-lanmahaia-pisuak') || Object.assign({}, BASE);
+  var DONE = store('euskara-lanmahaia-eginak') || {};
+  function saveW(){ store('euskara-lanmahaia-pisuak', W); store('euskara-lanmahaia-eginak', DONE); }
+
+  /* ── GAUR ── */
+  function renderSources(){
+    var by = {}; D.items.forEach(function(i){ var b = by[i.src] = by[i.src] || { n:0, p:0, d:0 }; b.n++; if (i.play) b.p++; if (DONE[i.id]) b.d++; });
+    var g = $('g-src'); g.textContent = '';
+    Object.keys(SRC).forEach(function(k){ var b = by[k]; if (!b) return; var d = el('div', 'src c-' + k); d.appendChild(el('b', null, b.n.toLocaleString('es'))); d.appendChild(el('span', null, SRC[k].eu)); d.appendChild(el('small', null, SRC[k].site + (b.p ? ' · ' + b.p + ' se hacen aquí' : ''))); if (b.d) d.appendChild(el('small', null, '✓ ' + b.d + ' hechos')); g.appendChild(d); });
+  }
+  function topW(){ return Object.keys(W).filter(function(k){ return W[k] > 0; }).sort(function(a, b){ return W[b] - W[a]; }); }
+  function dayPick(list, salt){ if (!list.length) return null; var d = new Date(), s = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate() + salt; return list[s % list.length]; }
+  function renderGaur(){
+    var bars = $('g-bars'); bars.textContent = ''; var mx = Math.max(3, Math.max.apply(null, Object.values(W).concat([0])));
+    Object.keys(TOP).sort(function(a, b){ return (W[b] || 0) - (W[a] || 0) || a - b; }).slice(0, 8).forEach(function(k){ bars.appendChild(el('span', null, TOP[k])); var b = el('div', 'bar'), i = el('i'); i.style.width = ((W[k] || 0) / mx * 100) + '%'; b.appendChild(i); bars.appendChild(b); bars.appendChild(el('span', 'mono', String(Math.round((W[k] || 0) * 10) / 10))); });
+    var t = topW(), recs = $('g-recs'); recs.textContent = '';
+    var t1 = t[0], t2 = t[1] || t[0];
+    var picks = [];
+    function cand(f){ return D.items.filter(function(i){ return f(i) && !DONE[i.id]; }); }
+    if (!t1){
+      picks.push([dayPick(cand(function(i){ return i.play && i.m !== 'elk'; }), 1), 'Para empezar: el ejercicio del día']);
+      picks.push([dayPick(cand(function(i){ return i.play && i.m === 'elk'; }), 2), 'Un diálogo: tú haces uno de los papeles']);
+    }
+    if (t1){
+      picks.push([dayPick(cand(function(i){ return i.play && i.tp.indexOf(+t1) >= 0 && i.m !== 'elk'; }), 1), 'Tu tema más débil: ' + TOP[t1]]);
+      picks.push([dayPick(cand(function(i){ return (i.src === 'arian' || i.src === 'bakarka1') && i.tp.indexOf(+t1) >= 0; }), 2), 'El mismo tema, en tu libro']);
+    }
+    if (t2) picks.push([dayPick(cand(function(i){ return i.play && i.m === 'elk' && i.tp.indexOf(+t2) >= 0; }) .concat([]), 3) || dayPick(cand(function(i){ return i.play && i.tp.indexOf(+t2) >= 0; }), 3), 'Segundo tema: ' + TOP[t2]]);
+    picks.push([{ id:'idatzi', src:'idatzi', title:'Idatzi zeuk · escribe 3 frases en una tienda o un bar', ut:'Respuesta libre corregida por la red', play:true, m:'idatzi', tp:[], sk:['idazmena'] }, 'Producir, no solo reconocer']);
+    picks.filter(function(p){ return p[0]; }).forEach(function(p){
+      var i = p[0], c = el('div', 'rec c-' + i.src);
+      c.appendChild(el('span', 'eyebrow', (SRC[i.src] ? SRC[i.src].eu : 'Libre') + (i.unit ? ' · ' + i.unit + '. ' + (i.ut || '') : '')));
+      c.appendChild(el('h3', null, short(i.title, 90)));
+      c.appendChild(el('span', 'why', p[1]));
+      c.appendChild(actionBtn(i));
+      recs.appendChild(c);
+    });
+    $('g-recwhy').textContent = 'Mezcla fuentes a propósito: el mismo tema visto en un diálogo real (Ostalaritza, Mintzamena), en tu libro y escribiendo tú.';
+  }
+  $('g-reset').onclick = function(){ W = Object.assign({}, BASE); DONE = {}; saveW(); renderGaur(); renderSources(); };
+  function short(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function actionBtn(i){
+    if (i.play){ var b = el('button', 'btn small primary', 'Egin aquí'); b.type = 'button'; b.onclick = function(){ openPlayer(i); }; return b; }
+    if (!i.link) return el('span', 'nolink', '📖 en el libro, p. ' + i.p + (i.why ? ' · ' + i.why : ''));
+    var ext = /^https?:/.test(i.link), a = el('a', 'btn small', 'Abrir en ' + (SRC[i.src] ? SRC[i.src].site : '') + (ext ? ' ↗' : '')); a.href = i.link; if (ext){ a.target = '_blank'; a.rel = 'noopener'; } return a;
+  }
+
+  /* ── ARIKETAK ── */
+  var LIMIT = 40;
+  function initFilters(){
+    var s = $('f-src'); s.appendChild(new Option('todas', ''));
+    Object.keys(SRC).forEach(function(k){ s.appendChild(new Option(SRC[k].eu, k)); });
+    var t = $('f-tp'); t.appendChild(new Option('todos', ''));
+    Object.keys(TOP).sort(function(a, b){ return a - b; }).forEach(function(k){ t.appendChild(new Option(TOP[k], k)); });
+    ['f-src', 'f-lvl', 'f-sk', 'f-tp', 'f-play'].forEach(function(id){ $(id).addEventListener('change', function(){ LIMIT = 40; renderList(); }); });
+    $('f-q').addEventListener('input', function(){ LIMIT = 40; renderList(); });
+    $('f-more').onclick = function(){ LIMIT += 40; renderList(); };
+  }
+  function filtered(){
+    var src = $('f-src').value, lvl = $('f-lvl').value, sk = $('f-sk').value, tp = $('f-tp').value, pl = $('f-play').checked, q = $('f-q').value.trim().toLowerCase();
+    return D.items.filter(function(i){
+      if (src && i.src !== src) return false; if (lvl && i.lvl !== lvl) return false; if (sk && i.sk.indexOf(sk) < 0) return false;
+      if (tp && i.tp.indexOf(+tp) < 0) return false; if (pl && !i.play) return false;
+      if (q){ var h = (i.title + ' ' + (i.ut || '') + ' ' + (i.es || '') + ' ' + i.tp.map(function(k){ return TOP[k]; }).join(' ') + ' ' + (i.sol || []).join(' ') + ' ' + (i.it || []).join(' ')).toLowerCase(); if (h.indexOf(q) < 0) return false; }
+      return true; });
+  }
+  function renderList(){
+    var r = filtered(), L = $('f-list'); L.textContent = '';
+    var np = r.filter(function(i){ return i.play; }).length;
+    $('f-count').textContent = r.length.toLocaleString('es') + ' ejercicios · ' + np + ' se hacen aquí';
+    r.slice(0, LIMIT).forEach(function(i){
+      var row = el('div', 'row-it c-' + i.src); row.appendChild(el('span', 'sw'));
+      var mid = el('div'); mid.appendChild(el('div', 't', (DONE[i.id] ? '✓ ' : '') + short(i.title, 140)));
+      var m = el('div', 'm');
+      m.appendChild(el('span', null, SRC[i.src].eu + (i.unit ? ' · ' + i.unit + '. ' + short(i.ut, 40) : '') + (i.n ? ' · ' + i.n : '') + (i.p ? ' · p. ' + i.p : '')));
+      m.appendChild(el('span', 'badge ' + SRC[i.src].cls, SRC[i.src].prov)); if (i.key) m.appendChild(el('span', 'badge k-' + i.key, KEY[i.key]));
+      i.sk.forEach(function(s){ m.appendChild(el('span', 'badge', s)); });
+      i.tp.slice(0, 2).forEach(function(k){ m.appendChild(el('span', 'badge topic', TOP[k] + (i.auto ? ' · auto' : ''))); });
+      mid.appendChild(m); row.appendChild(mid); row.appendChild(actionBtn(i));
+      L.appendChild(row);
+    });
+    $('f-more').hidden = r.length <= LIMIT;
+  }
+
+  /* ── EGIN: reproductor ── */
+  function norm(s){ return String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[«»"“”¿¡.,!?;:…—–]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function variants(sol){
+    var s = String(sol).replace(/\([^)]*\)/g, ' ');
+    var parts = s.split(/\s\/\s/);
+    if (parts.length > 1 && parts.every(function(p){ return norm(p).split(' ').length >= 3; })) return parts.map(norm);
+    var toks = s.split(/\s+/), out = [[]];
+    for (var i = 0; i < toks.length; i++){
+      if (toks[i + 1] === '/' && toks[i + 2]){ var a = norm(toks[i]), b = norm(toks[i + 2]); var nx = []; out.forEach(function(o){ nx.push(o.concat([a])); nx.push(o.concat([b])); }); out = nx; i += 2; }
+      else { var t = norm(toks[i]); if (t) out.forEach(function(o){ o.push(t); }); }
+    }
+    return out.map(function(o){ return o.join(' '); });
+  }
+  function diffWords(a, b){ /* a = respuesta, b = solución: marca lo que sobra y lo que falta */
+    var A = a.split(' '), B = b.split(' '), n = A.length, m = B.length, T = [];
+    for (var i = 0; i <= n; i++){ T[i] = []; for (var j = 0; j <= m; j++) T[i][j] = 0; }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+    var out = [], x = 0, y = 0;
+    while (x < n || y < m){ if (x < n && y < m && A[x] === B[y]){ out.push(['', A[x]]); x++; y++; } else if (y < m && (x >= n || T[x][y + 1] >= T[x + 1][y])){ out.push(['ins', B[y]]); y++; } else { out.push(['del', A[x]]); x++; } }
+    return { html:out.map(function(o){ return o[0] ? '<' + o[0] + '>' + esc(o[1]) + '</' + o[0] + '>' : esc(o[1]); }).join(' '), same:T[0][0], total:Math.max(n, m) };
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function check(ans, sol){
+    var a = norm(ans); if (!a) return { st:'empty' };
+    var vs = variants(sol); if (vs.indexOf(a) >= 0) return { st:'ok' };
+    var best = null; vs.forEach(function(v){ var d = diffWords(a, v); if (!best || d.same / d.total > best.same / best.total) best = d; });
+    return { st:best.same / best.total >= .75 ? 'near' : 'bad', diff:best.html, sol:String(sol) };
+  }
+  function checkAny(ans, sols){ var best = null; sols.forEach(function(s){ var r = check(ans, s); if (!best || r.st === 'ok' || (r.st === 'near' && best.st === 'bad')) best = r.st === 'ok' ? r : (best && best.st === 'ok' ? best : r); }); return best; }
+  function grade(i, results){
+    var bad = results.filter(function(r){ return r.st === 'bad' || r.st === 'near'; }).length, ok = results.filter(function(r){ return r.st === 'ok'; }).length;
+    i.tp.forEach(function(k){ W[k] = Math.max(0, (W[k] || 0) + bad * .5 - ok * .2); });
+    DONE[i.id] = { ok:ok, n:results.length }; saveW(); renderSources(); renderGaur(); renderList();
+    return { ok:ok, bad:bad };
+  }
+
+  /* ── corrección por piezas (estética de Buruko neurona y Sarea mintzatzen) ── */
+  var PL = { '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' };
+  var PNORK = { '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' };
+  var PNORI = { '1s':'niri', '2s':'zuri', '3s':'hari', '1p':'guri', '2p':'zuei', '3p':'haiei' };
+  function splitS(t){ return String(t || '').replace(/([.!?])\s+/g, '$1\n').split('\n').map(function(x){ return x.trim(); }).filter(Boolean); }
+  function analyse(text){
+    var out = { osoa:[], akatsak:[], konponbideak:[], ezezagunak:[] };
+    if (!TL){ out.osoa = String(text).split(/\s+/).filter(Boolean).map(function(w){ return { form:w, mota:'ezezaguna' }; }); return out; }
+    splitS(text).forEach(function(x){ var a = TL.analizatuEsaldia(x); out.osoa = out.osoa.concat(a.osoa); out.akatsak = out.akatsak.concat(a.akatsak); out.konponbideak = out.konponbideak.concat(a.konponbideak || []); out.ezezagunak = out.ezezagunak.concat(a.ezezagunak || []); });
+    return out;
+  }
+  function kKey(p){ if (p.mota === 'aux') return 'aux'; if (p.mota === 'aditza') return 'aditza'; if (p.mota === 'ezezaguna') return 'unk'; if (p.mota === 'adj') return 'adj'; if (p.kasua) return M.kasuGakoa(p); return 'beste'; }
+  function kLbl(p){ var k = kKey(p); if (k === 'aux') return 'laguntzailea'; if (k === 'aditza') return 'aditza'; if (k === 'unk') return '·'; if (k === 'adj') return 'izenondoa'; if (/^ez$/i.test(p.form)) return 'ezezkoa'; if (p.kasua) return M.CASE_LBL[k] + (p.zenb === 'pl' ? ' · pl' : ''); var e = typeof p.w === 'number' ? M.byId[p.w] : null; return e ? M.kategoria(e) : 'hitza'; }
+  function lemOf(p){ var e = p.w != null && p.mota !== 'aux' ? M.sarrera(p.w) : null; return e ? e.eu : ''; }
+  function auxRead(form){ return M && (M.AUX[String(form).toLowerCase()] || [])[0] || null; }
+  function auxDesc(r){ if (!r) return ''; var x = []; if (r.NORK) x.push('NORK ' + PNORK[r.NORK]); if (r.NORI) x.push('NORI ' + PNORI[r.NORI]); if (r.NOR) x.push('NOR ' + PL[r.NOR]); return x.join(' · '); }
+  function pieceEl(p, extra){
+    var k = kKey(p), d = el('div', 'pz k-' + k + (extra ? ' ' + extra : ''));
+    d.appendChild(el('b', null, p.form)); d.appendChild(el('small', null, kLbl(p)));
+    var l = M ? lemOf(p) : '';
+    if (l && p.kasua && l.toLowerCase() !== p.form.toLowerCase()){ var i = 0, f = p.form.toLowerCase(), lw = l.toLowerCase(); while (i < lw.length && i < f.length && lw[i] === f[i]) i++; var em = el('em'); em.appendChild(document.createTextNode(l + ' + ')); em.appendChild(el('i', null, '-' + p.form.slice(i))); d.appendChild(em); }
+    else if (l && l.toLowerCase() !== p.form.toLowerCase()) d.appendChild(el('em', null, l));
+    if (p.kasua === 'nor' || p.kasua === 'nork' || p.kasua === 'nori') d.dataset.case = p.kasua.toUpperCase();
+    if (k === 'aux'){ var r = auxRead(p.form); if (r){ var mi = el('div', 'mirror'); [['NORK', r.NORK, PNORK, 'k-nork'], ['NORI', r.NORI, PNORI, 'k-nori'], ['NOR', r.NOR, PL, 'k-nor']].forEach(function(x){ if (!x[1]) return; var t = el('i', x[3], x[0] + ' ' + x[2][x[1]]); t.dataset.tag = x[0]; mi.appendChild(t); }); d.appendChild(mi); } }
+    return d;
+  }
+  function wires(pcs){
+    var svg = pcs.querySelector('svg.wires'); if (!svg || !pcs.offsetParent) return; svg.innerHTML = '';
+    var R = pcs.getBoundingClientRect(); svg.setAttribute('width', pcs.scrollWidth); svg.setAttribute('height', pcs.scrollHeight);
+    pcs.querySelectorAll('.mirror i[data-tag]').forEach(function(t){
+      var src = pcs.querySelector('.pz[data-case="' + t.dataset.tag + '"]'); if (!src) return;
+      var a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+      var x1 = a.left + a.width / 2 - R.left, y1 = a.top - R.top, x2 = b.left + b.width / 2 - R.left, y2 = b.top - R.top;
+      var top = Math.min(y1, y2) - 12 - Math.min(26, Math.abs(x2 - x1) * .05), bad = src.classList.contains('bad');
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + top + ', ' + x2 + ' ' + top + ', ' + x2 + ' ' + (y2 - 1));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', bad ? getComputedStyle(document.documentElement).getPropertyValue('--iron') : getComputedStyle(t).color);
+      path.setAttribute('stroke-width', bad ? 1.8 : 1.3); if (bad) path.setAttribute('stroke-dasharray', '5 4'); else path.setAttribute('opacity', '.7');
+      svg.appendChild(path);
+    });
+  }
+  function redrawAll(){ document.querySelectorAll('#p-box .pcs').forEach(wires); }
+  window.addEventListener('resize', function(){ requestAnimationFrame(redrawAll); });
+  function nform(p){ return norm(p.form); }
+  function align(A, S){ /* LCS por forma escrita → operaciones =, -, + */
+    var n = A.length, m = S.length, T = [], i, j;
+    for (i = 0; i <= n; i++){ T[i] = []; for (j = 0; j <= m; j++) T[i][j] = 0; }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) T[i][j] = nform(A[i]) === nform(S[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+    var ops = []; i = 0; j = 0;
+    while (i < n || j < m){ if (i < n && j < m && nform(A[i]) === nform(S[j])){ ops.push(['=', i, j]); i++; j++; } else if (j < m && (i >= n || T[i][j + 1] >= T[i + 1][j])){ ops.push(['+', null, j]); j++; } else { ops.push(['-', i, null]); i++; } }
+    return ops;
+  }
+  function explain(A, S, ops){
+    var msgs = [], k = 0;
+    while (k < ops.length){
+      if (ops[k][0] === '='){ k++; continue; }
+      var dels = [], ins = [];
+      while (k < ops.length && ops[k][0] !== '='){ if (ops[k][0] === '-') dels.push(A[ops[k][1]]); else ins.push(S[ops[k][2]]); k++; }
+      var nPair = Math.min(dels.length, ins.length);
+      for (var q = 0; q < nPair; q++){
+        var a = dels[q], b = ins[q];
+        if (a.mota === 'aux' && b.mota === 'aux'){ var ra = auxRead(a.form), rb = auxRead(b.form); msgs.push(['c', '«' + a.form + '» marca ' + (auxDesc(ra) || '?') + '; aquí va «' + b.form + '» (' + (auxDesc(rb) || '?') + ').']); }
+        else if (a.w != null && a.w === b.w && a.mota === 'aditza'){ msgs.push(['c', '«' + a.form + '» y «' + b.form + '» son el mismo verbo (' + lemOf(a) + ') en otro aspecto: ' + (a.gakoa || '') + ' → ' + (b.gakoa || '') + '.']); }
+        else if (a.w != null && a.w === b.w){ msgs.push(['c', '«' + a.form + '» es ' + kLbl(a) + '; aquí va ' + kLbl(b) + ': «' + b.form + '». Mismo lema (' + lemOf(a) + '), otro caso.']); }
+        else msgs.push(['c', '«' + a.form + '» → «' + b.form + '»' + (lemOf(b) ? ' (' + lemOf(b) + ', ' + kLbl(b) + ')' : '') + '.']);
+      }
+      dels.slice(nPair).forEach(function(a){ msgs.push(['', 'Sobra «' + a.form + '».']); });
+      ins.slice(nPair).forEach(function(b){ msgs.push(['', 'Falta «' + b.form + '»' + (kLbl(b) !== '·' ? ' (' + kLbl(b) + ')' : '') + '.']); });
+    }
+    return msgs;
+  }
+  function resolveSol(sol, answer){
+    var s = String(sol).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(), at = norm(answer).split(' ');
+    var parts = s.split(/\s\/\s/);
+    if (parts.length > 1 && parts.every(function(x){ return norm(x).split(' ').length >= 3; })){ var best = parts[0], bs = -1; parts.forEach(function(x){ var d = diffWords(norm(answer), norm(x)); var sc = d.same / d.total; if (sc > bs){ bs = sc; best = x; } }); return best; }
+    return s.replace(/(\S+) \/ (\S+)/g, function(m0, a, b){ return at.indexOf(norm(b)) >= 0 ? b : a; });
+  }
+  var VERD = { ok:'✓ Zuzena', near:'≈ Ia zuzena', bad:'✗ Begiratu' };
+  function card(host, o){ /* o: {A, S, st, labA, labS, extra:[[cls,txt]], hideS} */
+    var c = el('div', 'kz ' + o.st), h = el('div', 'kz-h'); h.appendChild(el('span', 'kz-v', VERD[o.st] || '')); if (o.head) h.appendChild(el('span', 'lbl', o.head)); c.appendChild(h);
+    var ops = o.S ? align(o.A, o.S) : [], badA = {}, fixS = {};
+    ops.forEach(function(x){ if (x[0] === '-') badA[x[1]] = 1; if (x[0] === '+') fixS[x[2]] = 1; });
+    function row(lab, arr, marks, cls){ var r = el('div', 'kz-row'); r.appendChild(el('span', null, lab)); var pc = el('div', 'pcs'); var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'wires'); svg.setAttribute('aria-hidden', 'true'); pc.appendChild(svg); arr.forEach(function(p, i){ pc.appendChild(pieceEl(p, marks[i] ? cls : '')); }); r.appendChild(pc); c.appendChild(r); }
+    if (o.A && o.A.length) row(o.labA || 'Zuk', o.A, o.st === 'ok' ? {} : badA, 'bad');
+    if (o.S && o.st !== 'ok' && !o.hideS) row(o.labS || 'Zuzena', o.S, fixS, 'fix');
+    var msgs = (o.extra || []).concat(o.S && o.st !== 'ok' ? explain(o.A, o.S, ops) : []);
+    if (msgs.length){ var ul = el('ul', 'kz-m'); msgs.forEach(function(m){ ul.appendChild(el('li', m[0], m[1])); }); c.appendChild(ul); }
+    host.appendChild(c); requestAnimationFrame(function(){ c.querySelectorAll('.pcs').forEach(wires); });
+    return c;
+  }
+  function correction(host, o){ /* o: {answer, sol, st} */
+    var solTxt = resolveSol(o.sol, o.answer), A = analyse(o.answer), S = analyse(solTxt);
+    var extra = o.st === 'ok' ? [] : A.akatsak.map(function(x){ return ['g', 'Gramática (red): ' + x]; });
+    if (o.st === 'near') extra.unshift(['', 'Casi: la misma frase con alguna palabra distinta.']);
+    return card(host, { A:A.osoa, S:S.osoa, st:o.st, extra:extra });
+  }
+  function legend(){
+    var lg = el('div', 'legend'); [['NOR', 'nor'], ['NORK', 'nork'], ['NORI', 'nori'], ['NOREN', 'noren'], ['NOREKIN', 'norekin'], ['NON · NORA · NONDIK', 'non'], ['NORENGAN…', 'norengan'], ['-RIK', 'rik'], ['aditza · laguntzailea', 'aux']].forEach(function(x){ var d = el('div', 'pz k-' + x[1]); d.appendChild(el('b', null, x[0])); lg.appendChild(d); });
+    return lg;
+  }
+  var CUR = null;
+  function openPlayer(i){ CUR = i; location.hash = 'egin'; renderPlayer(); window.scrollTo(0, 0); }
+  function head(box, i){
+    var h = el('div', 'player-head'); h.appendChild(el('span', 'eyebrow', (SRC[i.src] ? SRC[i.src].eu : 'Libre') + (i.unit ? ' · ' + i.unit + '. ' + (i.ut || '') : '') + (i.p ? ' · p. ' + i.p : '')));
+    if (SRC[i.src]) h.appendChild(el('span', 'badge ' + SRC[i.src].cls, SRC[i.src].prov));
+    var kb = keyBadge(i); if (kb) h.appendChild(kb);
+    i.tp.forEach(function(k){ h.appendChild(el('span', 'badge topic', TOP[k] + (i.auto ? ' · auto' : ''))); });
+    box.appendChild(h);
+    if (i.img){ var fg = el('div', 'figs'); i.img.forEach(function(src, n){ var im = el('img'); im.src = src; im.loading = 'lazy'; im.alt = 'Imagen del libro, p. ' + i.p + (i.img.length > 1 ? ' (' + (n + 1) + ')' : ''); fg.appendChild(im); }); fg.appendChild(el('small', 'lbl', 'Recorte del libro, p. ' + i.p + '.')); box.appendChild(fg); }
+  }
+  function renderPlayer(){
+    var box = $('p-box'), i = CUR; box.textContent = ''; if (!i) return;
+    head(box, i); box.appendChild(legend());
+    if (i.m === 'idatzi') return renderFree(box, i, true);
+    if (i.montado) box.appendChild(el('p', 'lbl', i.montado));
+    if (i.m === 'elk') return renderDial(box, i);
+    if (i.m === 'ordezkatu') return renderFrame(box, i);
+    box.appendChild(el('p', 'instr', i.title)); if (i.es) box.appendChild(el('p', 'instr-es', i.es));
+    if (i.nota) box.appendChild(el('p', 'lbl', i.nota));
+    if (i.tx){ var tx = el('div', 'tx'); i.tx.forEach(function(t){ tx.appendChild(el('p', null, t)); }); box.appendChild(tx); }
+    var qs = el('div', 'qs'), inputs = [];
+    i.it.forEach(function(p, k){
+      var q = el('div', 'q'); q.appendChild(el('span', 'n', (k + 1) + '.'));
+      var c = el('div'); c.appendChild(el('div', 'prompt', p));
+      var inp;
+      if (i.ops){ inp = el('select'); inp.id = 'p-' + k; inp.appendChild(new Option('—', '')); i.ops.forEach(function(o){ inp.appendChild(new Option(o, o)); }); inp.setAttribute('aria-label', 'Respuesta ' + (k + 1)); }
+      else if (i.order){ inp = el('select'); inp.id = 'p-' + k; inp.appendChild(new Option('—', '')); for (var x = 1; x <= i.it.length; x++) inp.appendChild(new Option(String(x), String(x))); inp.setAttribute('aria-label', 'Posición de la frase ' + (k + 1)); }
+      else { inp = el('input'); inp.type = 'text'; inp.id = 'p-' + k; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('aria-label', 'Respuesta ' + (k + 1)); }
+      c.appendChild(inp); var fb = el('div', 'fb'); c.appendChild(fb); q.appendChild(c); qs.appendChild(q); inputs.push([q, inp, fb]);
+    });
+    box.appendChild(qs);
+    var row = el('div', 'row'); row.style.marginTop = '12px';
+    var go = el('button', 'btn primary go', 'Egiaztatu'); go.type = 'button';
+    var sh = el('button', 'btn', 'Ver soluciones'); sh.type = 'button';
+    row.appendChild(go); row.appendChild(sh); box.appendChild(row);
+    var res = el('div'); box.appendChild(res);
+    go.onclick = function(){
+      var R = inputs.map(function(x, k){ var okv = [String(i.sol[k])].concat((i.alt || {})[k] || []); var r = i.ops ? (x[1].value ? (okv.indexOf(x[1].value) >= 0 ? { st:'ok' } : { st:'bad', sol:i.sol[k] }) : { st:'empty' }) : !i.order ? checkAny(x[1].value, okv) :  (x[1].value ? (okv.indexOf(x[1].value) >= 0 ? { st:'ok' } : { st:'bad', sol:i.sol[k] }) : { st:'empty' });
+        x[0].className = 'q ' + (r.st === 'empty' ? '' : r.st); x[2].textContent = ''; if (r.st !== 'empty'){ if (i.order || i.ops) x[2].innerHTML = r.st === 'ok' ? '' : 'Era: ' + esc(r.sol); else correction(x[2], { answer:x[1].value, sol:i.sol[k], st:r.st }); } return r; });
+      var done = R.filter(function(r){ return r.st !== 'empty'; });
+      if (!done.length){ res.className = 'res info'; res.textContent = 'Escribe al menos una respuesta.'; return; }
+      var g = grade(i, done);
+      res.className = 'res ' + (g.bad ? 'bad' : 'ok'); res.textContent = g.ok + ' de ' + R.length + ' bien' + (g.bad ? ' · ' + g.bad + ' a repasar: suben sus temas en «Gaur».' : '. Bajan sus temas en «Gaur».');
+    };
+    sh.onclick = function(){ inputs.forEach(function(x, k){ x[2].textContent = ''; if (i.order || i.ops){ x[2].innerHTML = '<span class="lbl">Solución: ' + esc(i.sol[k]) + '</span>'; return; } var S = analyse(resolveSol(i.sol[k], '')); card(x[2], { A:S.osoa, st:'ok', labA:'Zuzena', head:'solución' }); }); };
+    if (i.notaSol) box.appendChild(el('p', 'lbl', i.notaSol));
+    if (i.src !== 'aisa') renderFree(box, i, false);
+  }
+  /* diálogo como juego de rol */
+  function renderDial(box, i){
+    var who = []; i.dial.forEach(function(d){ if (who.indexOf(d[0]) < 0) who.push(d[0]); });
+    var me = CUR._me || who[who.length > 1 ? 1 : 0]; CUR._me = me;
+    if (i.src === 'aisa'){ box.appendChild(el('p', 'instr', i.title)); if (i.es) box.appendChild(el('p', 'instr-es', i.es)); }
+    box.appendChild(el('p', 'instr', 'Haz el papel de ' + me + '. Tus líneas salen en castellano: dilas en euskera.'));
+    if (i.esNota) box.appendChild(el('p', 'lbl', i.esNota));
+    var r = el('div', 'row'); r.style.marginTop = '6px'; r.appendChild(el('span', 'lbl', 'Papel:'));
+    who.forEach(function(w){ var b = el('button', 'btn small' + (w === me ? ' primary' : ''), w); b.type = 'button'; b.onclick = function(){ CUR._me = w; renderPlayer(); }; r.appendChild(b); });
+    box.appendChild(r);
+    var dl = el('div', 'dl'), ins = [];
+    i.dial.forEach(function(d, k){
+      var ln = el('div', 'ln'); ln.appendChild(el('span', 'who', d[0]));
+      if (d[0] === me){ var c = el('div', 'q'); c.style.display = 'block'; c.appendChild(el('div', 'prompt instr-es', d[2])); var inp = el('input'); inp.type = 'text'; inp.id = 'd-' + k; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Tu línea ' + (k + 1)); c.appendChild(inp); var fb = el('div', 'fb'); c.appendChild(fb); ln.appendChild(c); ins.push([c, inp, fb, d[1]]); }
+      else ln.appendChild(el('div', 'other', d[1]));
+      dl.appendChild(ln);
+    });
+    box.appendChild(dl);
+    var row = el('div', 'row'); row.style.marginTop = '12px'; var go = el('button', 'btn primary go', 'Egiaztatu'); go.type = 'button'; row.appendChild(go);
+    box.appendChild(row); var res = el('div'); box.appendChild(res);
+    go.onclick = function(){
+      var R = ins.map(function(x){ var r = check(x[1].value, x[3]); x[0].className = 'q ' + (r.st === 'empty' ? '' : r.st); x[2].textContent = ''; if (r.st !== 'empty') correction(x[2], { answer:x[1].value, sol:x[3], st:r.st }); return r; }).filter(function(r){ return r.st !== 'empty'; });
+      if (!R.length){ res.className = 'res info'; res.textContent = 'Escribe al menos una línea.'; return; }
+      var g = grade(i, R); res.className = 'res ' + (g.bad ? 'bad' : 'ok'); res.textContent = g.ok + ' de ' + ins.length + ' líneas como el libro. «Casi» = misma idea con alguna palabra distinta.';
+    };
+  }
+  /* marco de Mintzamena: un hueco, varias opciones */
+  function renderFrame(box, i){
+    box.appendChild(el('p', 'instr', 'Completa la frase con cada opción.'));
+    box.appendChild(el('p', 'instr-es', 'Modelo: ' + i.es.replace(/\{\d\}/g, '…') + '  →  ' + i.f[1].replace(/\{\d\}/g, '…')));
+    var opts = i.o[0].slice(0, 6), qs = el('div', 'qs'), ins = [];
+    opts.forEach(function(o, k){
+      var full = i.f[1].replace(/\{0\}/, o[1]).replace(/\{(\d)\}/g, function(m, n){ return i.o[+n] && i.o[+n][0] ? i.o[+n][0][1] : '…'; });
+      var cue = i.f[0].replace(/\{0\}/, o[0]).replace(/\{(\d)\}/g, function(m, n){ return i.o[+n] && i.o[+n][0] ? i.o[+n][0][0] : '…'; });
+      var q = el('div', 'q'); q.appendChild(el('span', 'n', (k + 1) + '.')); var c = el('div'); c.appendChild(el('div', 'prompt', cue));
+      var inp = el('input'); inp.type = 'text'; inp.id = 'm-' + k; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Frase ' + (k + 1)); c.appendChild(inp); var fb = el('div', 'fb'); c.appendChild(fb); q.appendChild(c); qs.appendChild(q); ins.push([q, inp, fb, full]);
+    });
+    box.appendChild(qs);
+    var row = el('div', 'row'); row.style.marginTop = '12px'; var go = el('button', 'btn primary go', 'Egiaztatu'); go.type = 'button'; row.appendChild(go); box.appendChild(row); var res = el('div'); box.appendChild(res);
+    go.onclick = function(){
+      var R = ins.map(function(x){ var r = check(x[1].value, x[3]); x[0].className = 'q ' + (r.st === 'empty' ? '' : r.st); x[2].textContent = ''; if (r.st !== 'empty') correction(x[2], { answer:x[1].value, sol:x[3], st:r.st }); return r; }).filter(function(r){ return r.st !== 'empty'; });
+      if (!R.length){ res.className = 'res info'; res.textContent = 'Escribe al menos una frase.'; return; }
+      var g = grade(i, R); res.className = 'res ' + (g.bad ? 'bad' : 'ok'); res.textContent = g.ok + ' de ' + ins.length + ' bien.';
+    };
+  }
+  /* respuesta libre corregida por la red */
+  function renderFree(box, i, main){
+    var f = el('div', main ? '' : 'free');
+    f.appendChild(el('span', 'eyebrow', 'Idatzi zeuk · escribe tú'));
+    if (main && i.src === 'aisa'){ f.appendChild(el('p', 'instr', i.title)); if (i.es) f.appendChild(el('p', 'instr-es', i.es)); if (i.model){ var md = el('p', 'model'); md.textContent = 'Modelo del libro (p. ' + i.p + '): ' + i.model; f.appendChild(md); } }
+    f.appendChild(el('p', 'lbl', main ? 'Escribe 2 o 3 frases. La red las lee con las formas del Hiztegia, marca los errores de caso y concordancia y propone el arreglo más pequeño.' : 'Usa lo de este ejercicio en 2 o 3 frases tuyas (palabras del Hiztegia).'));
+    var ta = el('textarea'); ta.id = main ? 'free-main' : 'free-' + i.id.replace(/\W/g, ''); ta.setAttribute('aria-label', 'Texto libre'); ta.value = main && i.src !== 'aisa' ? 'Gaur Ane dendara joan da. Ane ogia erosi du. Dendariari dirua eman dio.' : ''; f.appendChild(ta);
+    var go = el('button', 'btn small primary go-free', 'Aztertu'); go.type = 'button'; go.style.marginTop = '6px'; f.appendChild(go);
+    var out = el('div'); f.appendChild(out); box.appendChild(f);
+    go.onclick = function(){
+      out.textContent = '';
+      if (!TL){ out.appendChild(el('div', 'res info', 'Cargando el Hiztegia…')); return; }
+      var r = TL.aztertu(ta.value); var bad = 0;
+      r.analisiak.forEach(function(a, k){
+        var fix = a.konponbideak[0], extra = [];
+        a.ezezagunak.forEach(function(u){ extra.push(['', '«' + u.text + '» no está en el Hiztegia' + (u.iradokizunak.length ? ' · ¿' + u.iradokizunak.join(', ') + '?' : '') + '.']); });
+        a.akatsak.forEach(function(x){ extra.push(['g', x]); });
+        a.oharrak.filter(function(x){ return /sobreentiende/.test(x); }).forEach(function(x){ extra.push(['o', x]); });
+        if (a.akatsak.length) bad++;
+        card(out, { A:a.osoa, S:fix ? fix.piezak : null, st:a.akatsak.length ? 'bad' : a.ezezagunak.length ? 'near' : 'ok', labS:'Arreglo', head:r.esaldiak[k], extra:extra });
+      });
+      if (main){ DONE[i.src === 'aisa' ? i.id : 'idatzi'] = { ok:r.analisiak.length - bad, n:r.analisiak.length }; if (bad) W[13] = (W[13] || 0) + .3 * bad; saveW(); renderGaur(); }
+    };
+  }
+
+  /* ── SIMULAKROA ── */
+  var SKS = ['irakurmena', 'idazmena', 'mintzamena', 'gramatika'];
+  SKS.forEach(function(s){ var l = el('label', 'chk'); var c = el('input'); c.type = 'checkbox'; c.value = s; c.checked = s !== 'gramatika'; c.id = 's-sk-' + s; l.appendChild(c); l.appendChild(document.createTextNode(' ' + s + ' · ' + SK[s])); $('s-sk').appendChild(l); });
+  $('s-go').onclick = function(){
+    var mins = +$('s-min').value, lvl = $('s-lvl').value, sel = SKS.filter(function(s){ return $('s-sk-' + s).checked; }), plan = $('s-plan'); plan.textContent = '';
+    if (!sel.length){ plan.appendChild(el('div', 'res info', 'Elige al menos una destreza.')); return; }
+    var per = Math.floor(mins / sel.length), seed = Date.now() % 997;
+    sel.forEach(function(s, si){
+      var pool = D.items.filter(function(i){ return i.lvl === lvl && i.sk.indexOf(s) >= 0 && i.src !== 'simulakroa' && i.src !== 'koadernoa' ; });
+      var blk = el('div', 'blk'); blk.appendChild(el('b', null, s + ' · ' + per + ' min'));
+      if (!pool.length){ blk.appendChild(el('div', 'lbl', 'No hay ejercicios de esta destreza en ' + lvl + '.')); plan.appendChild(blk); return; }
+      var ul = el('ul'), t = 0, k = 0;
+      while (t < per && k < 12){ var i = pool[(seed * (si + 3) + k * 37) % pool.length]; k++; var m = i.it ? Math.max(3, i.it.length) : i.m === 'elk' ? 6 : i.m === 'ordezkatu' ? 4 : 8; if (t + m > per + 3) continue; t += m;
+        var li = el('li'); li.appendChild(document.createTextNode(SRC[i.src].eu + ' · ' + short(i.title, 70) + ' (~' + m + ' min) ')); li.appendChild(actionBtn(i)); ul.appendChild(li); }
+      blk.appendChild(ul); plan.appendChild(blk);
+    });
+    plan.appendChild(el('p', 'lbl', 'Haz los bloques en orden y con el reloj delante: los que se hacen aquí se abren con «Egin aquí» y los de los libros, en su web.'));
+  };
+
+  /* ── arranque ── */
+  fetch('lan-mahaia/katalogoa.json').then(function(r){ return r.json(); }).then(function(d){
+    D = d; TOP = d.topics;
+    renderSources(); renderGaur(); initFilters(); renderList(); show();
+  }).catch(function(e){ $('g-src').textContent = 'No se pudo cargar el catálogo: ' + e.message; });
+  fetch('bakarka-hiztegia.json').then(function(r){ return r.json(); }).then(function(hz){ var K = window.BURUKO_NEURONA; M = window.BN_MOTORRA.sortu({ hz:hz, katalogoa:K }); TL = window.TESTU_LIBREA.sortu(M, K); }).catch(function(){});
+})();
+</script>
+
+<div class="gate" id="gate" hidden>
+  <div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="eyebrow">Euskara armairua</div>
+    <h2 id="gateTitle">Nor <em>zara</em>?</h2>
+    <p class="lede">Tu nombre es la etiqueta de tu progreso; se comparte con A1 y A2.</p>
+    <form id="gateForm"><input id="gateName" type="text" autocomplete="off" placeholder="Maialen" maxlength="40" required aria-label="Tu nombre"><button type="submit">Sartu</button></form>
+    <p class="fine">No hay contraseña: solo una etiqueta para el progreso guardado.</p>
+    <button type="button" class="later" id="gateLater">Ahora no</button>
+  </div>
+</div>
+
+<script>
+/* ── perfil (compartido con A1/A2) ── */
+window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena='';
+  function emit(){var c=document.getElementById('who');if(c){c.querySelector('.nm').textContent=izena||'Sin perfil';c.querySelector('.st').textContent=izena?'Zure profila':'Toca para crear tu perfil';c.setAttribute('data-state',izena&&db?'cloud':'local');}}
+  function save(n){izena=n;try{localStorage.setItem(NAMEK,n);}catch(e){}emit();if(db)db.doc(COL+'/profila').set({izena:n,t:Date.now()})['catch'](function(){});}
+  function open(){var g=document.getElementById('gate');if(!g)return;g.hidden=false;var i=document.getElementById('gateName');i.value=izena||'';setTimeout(function(){i.focus();i.select();},30);}
+  function close(){var g=document.getElementById('gate');if(g)g.hidden=true;}
+  try{izena=localStorage.getItem(NAMEK)||'';}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    emit();
+    var f=document.getElementById('gateForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('gateName').value.trim();if(v){save(v);close();}});
+    var l=document.getElementById('gateLater');if(l)l.addEventListener('click',close);
+    var c=document.getElementById('who');if(c)c.addEventListener('click',open);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    if(window.claude&&typeof claude.use==='function'){claude.use('db').then(function(d){if(d){db=d;emit();}})['catch'](function(){});}
+  });
+  return {name:function(){return izena;}};
+})();
+</script>
+<script src="config.js"></script>
+<script src="armairua-cloud.js"></script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+</body>
+</html>
