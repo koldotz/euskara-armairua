@@ -54,7 +54,7 @@ El hiztegia de Bakarka (`bakarka-hiztegia.json`) trae unas 31.000 formas generad
 
 Solo se aplican las de estado `onartua`. Las dudas que no tienen corrección van en `zalantzak`. Las comprobaciones hechas en el nomenclátor de Euskaltzaindia van en `egiaztatuak`.
 
-En `jatorriak` están los 31 lemas que son formas declinadas de otro (*goizean* = *goiz* + *-ean*, NON; *gainera* = *gain* + *-era*, NORA). Se quedan como palabras propias y reciben un campo `jatorria` con su origen, para que el análisis de Buruko neurona explique su lectura y no los cuente como choque.
+En `jatorriak` están los 46 lemas que son formas declinadas de otro (*goizean* = *goiz* + *-ean*, NON; *soineko* = *soin* + *-eko*, NONGO; *pozik* = *poz* + *-ik*, -RIK; *gainera* = *gain* + *-era*, NORA; *mesedez* = *mesede* + *-z*, ZEREZ). Se quedan como palabras propias y reciben un campo `jatorria` con su origen, para que el análisis de Buruko neurona explique su lectura y no los cuente como choque. Trece de ellos (*euskaraz*, *oinez*, *negarrez*…) salen de una forma ZEREZ que no está en el Hiztegia y que calcula el motor; llevan la nota «forma que calcula el motor».
 
 ```
 node tools/hiztegia/salbuespenak.mjs              # comprueba

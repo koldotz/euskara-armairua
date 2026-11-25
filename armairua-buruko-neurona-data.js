@@ -183,6 +183,18 @@ var BURUKO_NEURONA = {
     'n:egoera': { es:'Estado · va con egon' },
     'n:itxura': { es:'Aspecto físico · va con izan' }
   },
+  /* notas de los casos en capas (⚠ Claude): salen en la franja «Bidea» al tocar un caso del árbol */
+  kasuOharrak: {
+    norekin:'Con quién: amonarekin. Se apoya en NOREN: amonare(n) + -kin.',
+    norentzat:'Para quién: amonarentzat = amonaren + -tzat.',
+    norengan:'El NON de los seres vivos: amonarengan = amonaren + -gan.',
+    norengana:'El NORA de los seres vivos (hacia alguien): amonarengan + -a.',
+    norengandik:'El NONDIK de los seres vivos (de parte de alguien): amonarengan + -dik.',
+    nongo:'De dónde es algo: dendako. Misma base que NON (denda·n / denda·ko).',
+    norako:'NORA + -ko, el destino como adjetivo: dendarako bidea.',
+    rik:'Partitivo, en negación y preguntas: ez dago ogirik. Sale de la forma sin artículo.',
+    zerez:'Medio o modo: egunez, goizez. Sale de la forma sin artículo + -(e)z.'
+  },
   mailak: [
     { id:'A1', es:'vocabulario A1 de armairua' },
     { id:'A2', es:'A2 · Ostalaritza' },

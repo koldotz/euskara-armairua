@@ -1340,6 +1340,216 @@
         "oharra": "zut («derecho, erguido») no está en el Hiztegia"
       },
       "egoera": "onartua"
+    },
+    {
+      "id": 203,
+      "lema": "arretaz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 202,
+        "lema": "arreta",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2195,
+      "lema": "barrez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 344,
+        "lema": "barre",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 438,
+      "lema": "berriz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 432,
+        "lema": "berri",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2220,
+      "lema": "erdaraz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 675,
+        "lema": "erdara",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2219,
+      "lema": "euskaraz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 793,
+        "lema": "euskara",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 878,
+      "lema": "garaiz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 875,
+        "lema": "garai",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 1225,
+      "lema": "itxuraz",
+      "kat": "adb",
+      "jatorria": {
+        "id": 1224,
+        "lema": "itxura",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2189,
+      "lema": "mesedez",
+      "kat": "esk",
+      "jatorria": {
+        "id": 1564,
+        "lema": "mesede",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2196,
+      "lema": "negarrez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 1605,
+        "lema": "negar",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-rez",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 1614,
+      "lema": "nekez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 1613,
+        "lema": "neke",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-z",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2218,
+      "lema": "oinez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 1653,
+        "lema": "oin",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-ez",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2221,
+      "lema": "zorionez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 2082,
+        "lema": "zorion",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-ez",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 2222,
+      "lema": "zoritxarrez",
+      "kat": "adb",
+      "jatorria": {
+        "id": 2084,
+        "lema": "zoritxar",
+        "kat": "iz",
+        "kasua": "ZEREZ",
+        "atzizkia": "-rez",
+        "oharra": "forma que calcula el motor"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 1863,
+      "lema": "soineko",
+      "kat": "iz",
+      "jatorria": {
+        "id": 1862,
+        "lema": "soin",
+        "kat": "iz",
+        "gakoa": "sg.nongo",
+        "kasua": "NONGO",
+        "atzizkia": "-eko"
+      },
+      "egoera": "onartua"
+    },
+    {
+      "id": 1790,
+      "lema": "pozik",
+      "kat": "adb",
+      "jatorria": {
+        "id": 1788,
+        "lema": "poz",
+        "kat": "iz",
+        "gakoa": "mg.rik",
+        "kasua": "-RIK",
+        "atzizkia": "-ik"
+      },
+      "egoera": "onartua"
     }
   ]
 }

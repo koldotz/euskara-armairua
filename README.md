@@ -46,7 +46,7 @@ euskara-armairua/
 ├── geruzak.html    # Guía de gramática completa (20 bloques) + «gafas de aprendizaje»
 ├── gramatika-sakonean.html  # El buscador explicado a fondo (⚠ Claude)
 ├── kasuen-zuhaitza.html     # Neurona · mural de los 17 casos
-├── buruko-neurona.html      # Neurona · motor de creación: red asociativa, puzzle y análisis (⚠ Claude)
+├── buruko-neurona.html      # Neurona · motor de creación: red asociativa conectada (foco, casos en 3 capas, conexiones a mano), puzzle y análisis (⚠ Claude)
 ├── nire-herria.html, nor-naiz.html   # Fichas A1 explicadas (se abren desde el mural)
 ├── esaldi-eraikitzailea.html         # Neurona · constructor de frases
 ├── kasuak-aurkezpena.html            # Neurona · diapositivas de los casos

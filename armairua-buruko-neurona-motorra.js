@@ -20,7 +20,25 @@
 
   var CASE_ORDER = ['nor','nork','nori','noren','norekin','norentzat','zerez','non','nongo','nondik','nora','norako','norengan','norengana','norengandik','mugagabe','rik'];
   var CASE_LBL = { nor:'NOR', nork:'NORK', nori:'NORI', noren:'NOREN', norekin:'NOREKIN', norentzat:'NORENTZAT', zerez:'ZEREZ', non:'NON', nongo:'NONGO', nondik:'NONDIK', nora:'NORA', norako:'NORAKO', norengan:'NORENGAN', norengana:'NORENGANA', norengandik:'NORENGANDIK', mugagabe:'MUGAGABE', rik:'-RIK', z:'-Z', gatik:'-GATIK' };
-  var FUNTZIOA = { nor:'NOR', nork:'subjektua (NORK)', nori:'zeharkako osagarria (NORI)', noren:'jabea (NOREN)', norekin:'konpainia (NOREKIN)', norentzat:'onuraduna (NORENTZAT)', non:'lekua (NON)', nongo:'leku-genitiboa (NONGO)', nondik:'jatorria (NONDIK)', nora:'norabidea (NORA)', norengana:'norabidea pertsonekin (NORENGANA)', rik:'partitiboa (-RIK)', z:'tresna (-Z)', gatik:'kausa (-GATIK)' };
+  var FUNTZIOA = { nor:'NOR', nork:'subjektua (NORK)', nori:'zeharkako osagarria (NORI)', noren:'jabea (NOREN)', norekin:'konpainia (NOREKIN)', norentzat:'onuraduna (NORENTZAT)', non:'lekua (NON)', nongo:'leku-genitiboa (NONGO)', nondik:'jatorria (NONDIK)', nora:'norabidea (NORA)', norako:'helburua (NORAKO)', norengan:'lekua pertsonetan (NORENGAN)', norengana:'norabidea pertsonekin (NORENGANA)', norengandik:'jatorria pertsonengandik (NORENGANDIK)', zerez:'tresna edo modua (ZEREZ)', rik:'partitiboa (-RIK)', z:'tresna (-Z)', gatik:'kausa (-GATIK)' };
+  /* los casos en capas (⚠ Claude): la capa 1 son formas simples, que trae el Hiztegia; la 2 y la 3 se
+     apoyan en una forma de la capa anterior y le añaden un sufijo. c = capa, r = fila de la columna,
+     p = de qué caso sale, suf = lo que se añade. NORENGAN, NORENGANDIK, NORAKO y ZEREZ no están en el
+     Hiztegia: el motor las calcula al momento (formak → kalkulatuak) y no las guarda. */
+  var GERUZAK = [
+    { id:'nor', c:1, r:1 }, { id:'nork', c:1, r:2 }, { id:'nori', c:1, r:3 },
+    { id:'noren', c:1, r:4 },
+    { id:'norekin', c:2, r:4, p:'noren', suf:'−n +kin' },
+    { id:'norentzat', c:2, r:5, p:'noren', suf:'+tzat' },
+    { id:'norengan', c:2, r:6, p:'noren', suf:'+gan' },
+    { id:'norengana', c:3, r:6, p:'norengan', suf:'+a' },
+    { id:'norengandik', c:3, r:7, p:'norengan', suf:'+dik' },
+    { id:'non', c:1, r:8 }, { id:'nongo', c:2, r:8, p:'non', suf:'-ko' },
+    { id:'nora', c:1, r:9 }, { id:'norako', c:2, r:9, p:'nora', suf:'+ko' },
+    { id:'nondik', c:1, r:10 },
+    { id:'mugagabe', c:1, r:11 }, { id:'rik', c:2, r:11, p:'mugagabe', suf:'+(r)ik' },
+    { id:'zerez', c:2, r:12, p:'mugagabe', suf:'+(e)z' }
+  ];
   var PERS = { ni:'1s', nik:'1s', niri:'1s', zu:'2s', zuk:'2s', zuri:'2s', hura:'3s', hark:'3s', hari:'3s', gu:'1p', guk:'1p', guri:'1p', zuek:'2p', zuei:'2p', haiek:'3p', haiei:'3p' };
   var PERS_LBL = { '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' };
   var PERS_NORK = { '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' };
@@ -117,9 +135,11 @@
       function pieza(form, gakoa, kasua, zenb, mota, lbl){ if (form) out.push({ w:e.id, form:form, gakoa:gakoa, kasua:kasua, zenb:zenb, mota:mota, lbl:lbl, pers:persOfForm(e, zenb) }); }
       if (e.cat === 'iz' || e.cat === 'izb' || (e.cat === 'izord' && e.pers)){
         ['sg','pl','mg'].forEach(function(n){ Object.keys(f[n] || {}).forEach(function(k){ pieza(f[n][k], n + '.' + k, k, n, 'izena', (CASE_LBL[k] || k) + (n === 'sg' ? '' : n === 'pl' ? ' · pl' : ' · mugagabea')); }); });
+        if (e.cat === 'iz') kalkulatuak(e).forEach(function(x){ out.push(x); });
       } else if (e.cat === 'lek'){
         pieza(e.eu, 'nor', 'nor', 'sg', 'izena', 'NOR');
         ['non','nora','nondik','nongo'].forEach(function(k){ pieza(f[k], k, k, 'sg', 'izena', CASE_LBL[k]); });
+        if (f.nora) out.push({ w:e.id, form:f.nora + 'ko', gakoa:'norako', kasua:'norako', zenb:'sg', mota:'izena', lbl:'NORAKO', pers:'3s', kalk:'nora' });
       } else if (e.cat === 'izl'){
         pieza(e.eu, 'lema', null, null, 'adj', 'izenondoa');
         pieza(f.mugatua, 'mugatua', 'nor', 'sg', 'adj', 'NOR · atributua');
@@ -137,6 +157,38 @@
       return out;
     }
     function persOfForm(e, zenb){ if (e.pers) return e.pers; if (zenb === 'pl') return '3p'; return '3s'; }
+    /* formas que el Hiztegia no trae y que salen pegando un sufijo a una que sí trae (no se guardan):
+       NORENGAN / NORENGANDIK (y NORENGANA si falta) desde NOREN, NORAKO desde NORA y ZEREZ desde la
+       forma sin artículo (+z tras vocal, +ez tras consonante, con la r fuerte del NORK: sagarrez) */
+    function kalkulatuak(e){
+      var out = [], f = e.forms || {};
+      function k(form, zenb, kasua, oin){ if (form) out.push({ w:e.id, form:form, gakoa:zenb + '.' + kasua, kasua:kasua, zenb:zenb, mota:'izena', lbl:CASE_LBL[kasua] + (zenb === 'sg' ? '' : zenb === 'pl' ? ' · pl' : ' · mugagabea'), pers:persOfForm(e, zenb), kalk:oin }); }
+      ['sg','pl'].forEach(function(n){
+        var x = f[n] || {};
+        if (e.biz && x.noren){ k(x.noren + 'gan', n, 'norengan', 'noren'); if (!x.norengana) k(x.noren + 'gana', n, 'norengana', 'noren'); k(x.noren + 'gandik', n, 'norengandik', 'noren'); }
+        if (x.nora && !x.norako) k(x.nora + 'ko', n, 'norako', 'nora');
+      });
+      var mg = f.mg || {}, nk = (f.sg || {}).nork || '';
+      if (!e.biz && mg.nor && !mg.zerez){
+        if (/[aeiou]$/i.test(mg.nor)) k(mg.nor + 'z', 'mg', 'zerez', 'mugagabe');
+        else if (/ak$/.test(nk)) k(nk.slice(0, -2) + 'ez', 'mg', 'zerez', 'mugagabe');
+      }
+      return out;
+    }
+    /* a qué casos del árbol llega una palabra: su forma en singular (o sin número) en cada caso,
+       o los huecos que abre un verbo según su marco; un adjetivo llega a NOR como atributo */
+    function kasuGakoa(p){ return p && p.zenb === 'mg' && p.kasua === 'nor' ? 'mugagabe' : p ? p.kasua : null; }
+    function kasuMapa(e){
+      var out = {}; if (!e) return out;
+      if (e.cat === 'ad'){ var s = { nor:1 }; (e.aux || []).forEach(function(a){ if (a === 'nork' || a === 'dio') s.nork = 1; if (a === 'nori' || a === 'dio') s.nori = 1; }); Object.keys(s).forEach(function(k){ out[k] = { hutsunea:true }; }); return out; }
+      formak(e).forEach(function(f){
+        if (e.cat === 'izl'){ if (f.gakoa === 'mugatua' && !out.nor) out.nor = { form:f.form, pieza:f, atrib:true }; return; }
+        if (!f.kasua) return;
+        var k = f.zenb === 'mg' ? ({ nor:'mugagabe', rik:'rik', zerez:'zerez' })[f.kasua] : f.zenb === 'pl' ? null : f.kasua;
+        if (k && !out[k]) out[k] = { form:f.form, kalk:f.kalk || null, pieza:f };
+      });
+      return out;
+    }
 
     /* ── categoría (para distinguir homógrafos: goiz sustantivo / goiz adverbio) ── */
     var KAT = { ad:'verbo', iz:'sustantivo', lek:'lugar', izl:'adjetivo', adb:'adverbio', det:'determinante', izord:'pronombre', zenb:'número', post:'posposición', jun:'conjunción', esk:'expresión', atz:'sufijo', izb:'nombre propio' };
@@ -157,6 +209,7 @@
       var e = sarrera(id), seen = {};
       return (fidx()[String(form).toLowerCase()] || []).filter(function(r){
         if (r.id === id || seen[r.id]) return false;
+        if (e && r.eu === e.eu && byId[r.id] && byId[r.id].cat === e.cat) return false;   // la misma palabra desde otra fuente (ni de los pronombres = ni del Hiztegia)
         if (e && e.jatorria && e.jatorria.id === r.id) return false;          // goizean ↔ goiz · NON: es su origen, no un choque
         var o = byId[r.id]; if (o && o.jatorria && o.jatorria.id === id) return false;
         seen[r.id] = 1; return true;
@@ -185,9 +238,21 @@
 
     /* ── activación de la red para un contexto ── */
     function eszena(id){ return K.eszenak.find(function(s){ return s.id === id; }) || K.eszenak[0]; }
+    /* ctx.loturak: conexiones hechas a mano en este contexto, {a, b, w}.
+         a = 'x:<dato del contexto>' o un nodo, b = un nodo o 'w:<nº de palabra>'.
+         Si la pareja ya está unida por el catálogo o el Hiztegia, w cambia su peso (0 la corta);
+         si no, es una conexión nueva. */
     function aktibatu(ctx){
-      var sc = eszena(ctx.eszena), raw = {}, contrib = {};
-      function add(src, w){ Object.keys(w || {}).forEach(function(k){ if (!NODES[k]) return; raw[k] = (raw[k] || 0) + w[k]; (contrib[k] = contrib[k] || []).push({ src:src, w:w[k] }); }); }
+      var sc = eszena(ctx.eszena), raw = {}, contrib = {}, AUTO = {}, LOT = {};
+      var srcOn = { eszena:1, prot:1, beste:!!ctx.beste, rola:!!ctx.rola, denbora:!!ctx.denbora, unea:!!ctx.unea, ezaugarria:!!ctx.ezaugarria, tonua:!!ctx.tonua };
+      (ctx.loturak || []).forEach(function(l){ if (l && l.a && l.b) LOT[l.a + '>' + l.b] = l; });
+      function add(src, w){ Object.keys(w || {}).forEach(function(k){
+        if (!NODES[k]) return;
+        var key = 'x:' + src + '>' + k, o = LOT[key], v = o ? (+o.w || 0) : w[k];
+        AUTO[key] = (AUTO[key] || 0) + w[k];
+        if (!v) return;
+        raw[k] = (raw[k] || 0) + v; (contrib[k] = contrib[k] || []).push({ src:src, w:v, eskuz:!!o });
+      }); }
       add('eszena', Object.assign({}, sc.w, (function(){ var x = {}; x['e:' + sc.id] = 1; return x; })()));
       add('prot', { 't:NG1':.5 });
       var beste = ctx.beste ? sarrera(ctx.beste) : null;
@@ -198,13 +263,31 @@
       var z = K.ezaugarriak.find(function(x){ return x.id === ctx.ezaugarria; });
       if (z){ var zw = {}; zw[z.nodoa] = 1; if (z.aditza !== 'ukan') zw['f:abs'] = .2; if (z.aditza === 'egon') zw['t:V3'] = .5; add('ezaugarria', zw); }
       var tn = K.tonuak.find(function(x){ return x.id === ctx.tonua; }); if (tn) add('tonua', tn.w);
+      Object.keys(LOT).forEach(function(key){
+        var l = LOT[key]; if (!/^x:/.test(l.a) || !NODES[l.b] || !(+l.w > 0) || AUTO[key] != null) return;
+        var src = l.a.slice(2); if (!srcOn[src]) return;
+        raw[l.b] = (raw[l.b] || 0) + +l.w; (contrib[l.b] = contrib[l.b] || []).push({ src:src, w:+l.w, eskuz:true, berria:true });
+      });
       var m1 = 1e-9; Object.keys(raw).forEach(function(k){ if (raw[k] > m1) m1 = raw[k]; });
       var a1 = {}; Object.keys(raw).forEach(function(k){ a1[k] = raw[k] / m1; });
       var pis = ctx.pisuak || {};
       Object.keys(pis).forEach(function(k){ if (NODES[k]) a1[k] = Math.max(0, Math.min(1, +pis[k] || 0)); });
-      var N = E.length, a2 = new Float32Array(N), m2 = 1e-9;
-      for (var i = 0; i < N; i++){ var s = 0, p = PAR[i]; for (var j = 0; j < p.length; j++) s += a1[p[j]] || 0; a2[i] = s; if (s > m2) m2 = s; }
+      var N = E.length, a2 = new Float32Array(N), m2 = 1e-9, OVR = {}, EXTRA = {}, XW = {}, lotuta = {};
+      Object.keys(LOT).forEach(function(key){
+        var l = LOT[key], m = /^w:(\d+)$/.exec(l.b), e = m ? byId[+m[1]] : null; if (!e) return;
+        if (NODES[l.a]){
+          if (PAR[e._i].indexOf(l.a) >= 0) (OVR[e._i] = OVR[e._i] || {})[l.a] = +l.w || 0;
+          else if (+l.w > 0){ (EXTRA[e._i] = EXTRA[e._i] || []).push([l.a, +l.w]); lotuta[e._i] = 1; }
+        } else if (/^x:/.test(l.a) && srcOn[l.a.slice(2)] && +l.w > 0){ XW[e._i] = Math.max(XW[e._i] || 0, +l.w); lotuta[e._i] = 1; }
+      });
+      for (var i = 0; i < N; i++){
+        var s = 0, p = PAR[i], o = OVR[i], x = EXTRA[i], j;
+        for (j = 0; j < p.length; j++) s += (a1[p[j]] || 0) * (o && o[p[j]] != null ? o[p[j]] : 1);
+        if (x) for (j = 0; j < x.length; j++) s += (a1[x[j][0]] || 0) * x[j][1];
+        a2[i] = s; if (s > m2) m2 = s;
+      }
       for (i = 0; i < N; i++) a2[i] = Math.min(1, a2[i] / m2);
+      Object.keys(XW).forEach(function(k){ a2[k] = Math.max(a2[k], XW[k]); });
       var ident = {};
       function on(eu, cat){ var e = lemma(eu, cat); if (e){ a2[e._i] = 1; ident[e._i] = 1; } }
       if (beste && typeof beste.id === 'number') { a2[beste._i] = 1; ident[beste._i] = 1; }
@@ -215,10 +298,16 @@
       if (tn) (tn.hitzak || []).forEach(function(w){ on(w, null); });
       (ctx.gehitu || []).forEach(function(id){ var e = byId[id]; if (e){ a2[e._i] = 1; ident[e._i] = 1; } });
       var ml = ctx.mailak && ctx.mailak.length && ctx.mailak.length < (K.mailak || []).length ? ctx.mailak : null;
-      if (ml) for (i = 0; i < N; i++){ if (ident[i]) continue; var lv = mailak(E[i]); if (!lv.some(function(x){ return ml.indexOf(x) >= 0; })) a2[i] = 0; }
+      if (ml) for (i = 0; i < N; i++){ if (ident[i] || lotuta[i]) continue; var lv = mailak(E[i]); if (!lv.some(function(x){ return ml.indexOf(x) >= 0; })) a2[i] = 0; }
       (ctx.isildu || []).forEach(function(id){ var e = byId[id]; if (e) a2[e._i] = 0; });
       var th = ctx.atalasea == null ? .3 : ctx.atalasea;
-      return { a1:a1, a2:a2, ident:ident, contrib:contrib, th:th, eszena:sc,
+      /* de qué nodos recibe una palabra: los del catálogo y el Hiztegia (con su peso, 0 = cortado) y los unidos a mano */
+      function gurasoak(i){
+        var out = PAR[i].map(function(n){ var v = OVR[i] && OVR[i][n] != null ? OVR[i][n] : 1; return { n:n, w:v, eskuz:!!(OVR[i] && OVR[i][n] != null), moztua:v === 0 }; });
+        (EXTRA[i] || []).forEach(function(x){ out.push({ n:x[0], w:x[1], eskuz:true, berria:true }); });
+        return out;
+      }
+      return { a1:a1, a2:a2, ident:ident, contrib:contrib, th:th, eszena:sc, auto:AUTO, xw:XW, lotuta:lotuta, gurasoak:gurasoak, srcOn:srcOn,
         pasa:function(e){ return !!e && (typeof e.id !== 'number' || a2[e._i] >= th || !!ident[e._i]); },
         balioa:function(e){ return e && typeof e.id === 'number' ? a2[e._i] : 1; } };
     }
@@ -383,9 +472,9 @@
     }
 
     return { E:E, byId:byId, lemma:lemma, sarrera:sarrera, izenBerezia:izenBerezia, PRON:PRON, NODES:NODES, PAR:PAR, mailak:mailak,
-      formak:formak, aktibatu:aktibatu, aztertu:aztertu, talkak:talkak, talkaTestua:talkaTestua, kategoria:kategoria, homografoa:homografoa, jatorria:jatorria, piezaAnalisia:piezaAnalisia, proposatu:proposatu, testua:testua,
+      formak:formak, kasuMapa:kasuMapa, kasuGakoa:kasuGakoa, GERUZAK:GERUZAK, FUNTZIOA:FUNTZIOA, aktibatu:aktibatu, aztertu:aztertu, talkak:talkak, talkaTestua:talkaTestua, kategoria:kategoria, homografoa:homografoa, jatorria:jatorria, piezaAnalisia:piezaAnalisia, proposatu:proposatu, testua:testua,
       AUX:AUX, AUXL:AUXL, auxForma:auxForma, egonForma:egonForma, eszena:eszena, CASE_ORDER:CASE_ORDER, CASE_LBL:CASE_LBL, FR_LBL:FR_LBL, kasuak:o.kasuak || null };
   }
 
-  root.BN_MOTORRA = { sortu:sortu, CASE_ORDER:CASE_ORDER, CASE_LBL:CASE_LBL };
+  root.BN_MOTORRA = { sortu:sortu, CASE_ORDER:CASE_ORDER, CASE_LBL:CASE_LBL, GERUZAK:GERUZAK };
 })(typeof window !== 'undefined' ? window : globalThis);

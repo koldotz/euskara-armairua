@@ -78,4 +78,43 @@ export default async function(t){
   t.ok(caso([ane, pz('ogi', 'nor'), vb('erosi')], /Falta el auxiliar/), 'sin auxiliar → falta el auxiliar');
   t.ok(caso([ane, pz('dendari', 'nori', 'pl'), pz('diru', 'nor'), vb('eman'), ax('die')]), '«Anek dendariei dirua eman die» pasa');
   t.ok(caso([ane, pz('denda', 'non'), pz('ogi', 'nor'), vb('erosi'), ax('zuen')]), '«Anek dendan ogia erosi zuen» pasa');
+
+  // casos en tres capas: los 17 del árbol, y cada uno sale de uno de la capa anterior
+  const G = M.GERUZAK, gid = new Set(G.map(g => g.id));
+  t.ok(G.length === 17 && c.BN_MOTORRA.CASE_ORDER.every(k => gid.has(k)), 'las capas ordenan los 17 casos del árbol');
+  t.ok(G.every(g => !g.p || (G.find(x => x.id === g.p) || {}).c === g.c - 1) && G.filter(g => g.c === 3).every(g => g.p === 'norengan'), 'cada caso de la capa 2 o 3 sale de uno de la capa anterior (la 3 cuelga de NORENGAN)');
+  // formas que calcula el motor (no están en el Hiztegia ni se guardan)
+  const fk = (eu, cat, gakoa) => M.formak(L(eu, cat)).find(f => f.gakoa === gakoa);
+  const kal = [['amona', 'iz', 'sg.norengan', 'amonarengan'], ['amona', 'iz', 'sg.norengandik', 'amonarengandik'], ['amona', 'iz', 'pl.norengan', 'amonengan'],
+    ['etxe', 'iz', 'sg.norako', 'etxerako'], ['etxe', 'iz', 'pl.norako', 'etxeetarako'], ['sagar', 'iz', 'mg.zerez', 'sagarrez'], ['egun', 'iz', 'mg.zerez', 'egunez'], ['tren', 'iz', 'mg.zerez', 'trenez']];
+  const malk = kal.filter(([eu, cat, g, want]) => { const f = fk(eu, cat, g); return !f || f.form !== want || !f.kalk; }).map(x => x[0] + ' ' + x[2] + ' → ' + ((fk(x[0], x[1], x[2]) || {}).form || '∅'));
+  t.ok(!malk.length, 'el motor calcula NORENGAN, NORENGANDIK, NORAKO y ZEREZ (amonarengan, etxerako, sagarrez, trenez…)' + (malk.length ? ' — ' + malk.join(' | ') : ''));
+  t.ok(!fk('etxe', 'iz', 'sg.norengan') && !fk('amona', 'iz', 'sg.norako') && !fk('amona', 'iz', 'mg.zerez'), 'NORENGAN solo con seres vivos; NORAKO y ZEREZ solo con lo que no lo es');
+  const lekA = M.E.find(e => e.cat === 'lek' && e.forms && e.forms.nora);
+  t.ok(M.formak(lekA).some(f => f.kasua === 'norako' && f.form === lekA.forms.nora + 'ko'), 'los lugares también tienen NORAKO (' + lekA.forms.nora + 'ko)');
+  t.ok(/NORENGAN/.test(M.piezaAnalisia(fk('amona', 'iz', 'sg.norengan')).funtzioa) && M.piezaAnalisia(fk('amona', 'iz', 'sg.norengan')).atzizkia === '-rengan', 'el análisis explica una forma calculada (amona + -rengan, NORENGAN)');
+  let malKalk = 0; for (const e of M.E) for (const f of M.formak(e)) if (f.kalk && (!f.form || /undefined|null/.test(f.form) || f.form.length < 3)) malKalk++;
+  t.ok(!malKalk, 'ninguna forma calculada sale vacía o rota en las ' + M.E.length + ' palabras');
+  // a qué casos llega cada palabra
+  const km = eu => M.kasuMapa(L(eu, null));
+  t.ok(km('amona').norengan && !km('amona').non && km('etxe').non && !km('etxe').norengan && km('etxe').norako.kalk === 'nora', 'una palabra llega a los casos de sus formas (amona → NORENGAN, etxe → NON y NORAKO)');
+  t.ok(JSON.stringify(Object.keys(M.kasuMapa(L('eman', 'ad'))).sort()) === '["nor","nori","nork"]' && M.kasuMapa(L('erosi', 'ad')).nork.hutsunea && !M.kasuMapa(L('erosi', 'ad')).nori, 'un verbo llega a los huecos de su marco (eman: NOR, NORI, NORK; erosi: NOR, NORK)');
+  t.ok(M.kasuMapa(L('urduri', 'izl')).nor.form === 'urduria', 'un adjetivo llega a NOR como atributo (urduria)');
+
+  // conexiones a mano (ctx.loturak): nuevas, con otro peso o cortadas, solo en ese contexto
+  const base = { eszena:'denda', prot:'p:Ane', beste:'', denbora:'atzo', unea:'goiz', ezaugarria:'urduri', tonua:'adeitsua', atalasea:.3, pisuak:{} };
+  const og = L('ogi', 'iz'), po = L('poltsa', 'iz'), A0 = M.aktibatu(base);
+  const A1 = M.aktibatu(Object.assign({}, base, { loturak:[{ a:'x:eszena', b:'f:arr', w:.8 }] }));
+  t.ok(!A0.a1['f:arr'] && A1.a1['f:arr'] > .5 && A1.contrib['f:arr'].some(x => x.src === 'eszena' && x.eskuz && x.berria), 'unir el contexto con un nódulo lo enciende (Dendan → Ropa y complementos)');
+  const A2 = M.aktibatu(Object.assign({}, base, { loturak:[{ a:'x:eszena', b:'f:jan', w:0 }] }));
+  t.ok(A0.a1['f:jan'] > 0 && !A2.a1['f:jan'] && A2.auto['x:eszena>f:jan'] > 0, 'cortar una conexión del catálogo apaga el nódulo y la recuerda como automática');
+  const A3 = M.aktibatu(Object.assign({}, base, { loturak:[{ a:'e:denda', b:'w:' + po.id, w:1 }] }));
+  t.ok(A0.a2[po._i] < .3 && A3.a2[po._i] >= .3 && A3.gurasoak(po._i).some(g => g.n === 'e:denda' && g.berria), 'unir una palabra a un nódulo la activa (poltsa en la tienda)');
+  const A4 = M.aktibatu(Object.assign({}, base, { loturak:[{ a:'f:jan', b:'w:' + og.id, w:0 }] }));
+  t.ok(A4.a2[og._i] < A0.a2[og._i] && A4.gurasoak(og._i).some(g => g.n === 'f:jan' && g.moztua), 'cortar una palabra de su nódulo baja su activación (ogi sin Comida y bebida)');
+  const A5 = M.aktibatu(Object.assign({}, base, { loturak:[{ a:'x:tonua', b:'w:' + po.id, w:.9 }] }));
+  t.ok(Math.abs(A5.a2[po._i] - .9) < 1e-6 && A5.lotuta[po._i], 'unir un dato del contexto con una palabra le da ese peso directamente');
+  const A6 = M.aktibatu(Object.assign({}, base, { mailak:['A2'], loturak:[{ a:'e:denda', b:'w:' + po.id, w:1 }] }));
+  t.ok(A6.a2[po._i] > 0, 'una palabra unida a mano no la quita el filtro de niveles');
+  t.ok(M.aktibatu(Object.assign({}, base, { beste:'', loturak:[{ a:'x:beste', b:'f:arr', w:1 }] })).a1['f:arr'] == null, 'si el dato del contexto está vacío, su conexión no cuenta');
 }
