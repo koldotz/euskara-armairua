@@ -238,8 +238,8 @@ footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid va
     <div class="panel"><span class="eyebrow">Todo lo publicado, en un sitio</span><div class="sources" id="g-src"><span class="loading">cargando el catálogo…</span></div></div>
     <div class="cols">
       <div class="panel"><span class="eyebrow">Hoy te toca</span><div class="recs" id="g-recs"></div><p class="lbl" style="margin-top:10px" id="g-recwhy"></p></div>
-      <div class="panel"><span class="eyebrow">Tus fallos aquí · por tema de Geruzak</span><div class="bars" id="g-bars"></div>
-        <p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; «Hoy te toca» empieza por los temas más altos.</p>
+      <div class="panel"><span class="eyebrow">Tus fallos · por tema de Geruzak</span><div class="bars" id="g-bars"></div>
+        <p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; también los de <a href="sarea-mintzatzen.html#gidoia">Sarea mintzatzen</a>, porque la cuenta es la misma. «Hoy te toca» empieza por los temas más altos.</p>
         <div class="row" style="margin-top:8px"><button class="btn small" id="g-reset" type="button">Empezar de cero</button></div></div>
     </div>
   </section>
@@ -294,6 +294,7 @@ footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid va
   </footer>
 </div>
 
+<script src="armairua-pisuak.js"></script>
 <script src="armairua-buruko-neurona-data.js"></script>
 <script src="armairua-buruko-neurona-motorra.js"></script>
 <script src="armairua-testu-librea.js"></script>
@@ -328,9 +329,9 @@ footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid va
 
   /* pesos de fallos por tema (ejemplo de partida) */
   var BASE = {};
-  var W = store('euskara-lanmahaia-pisuak') || Object.assign({}, BASE);
+  var W = window.PISUAK ? PISUAK.gaiak(store('euskara-lanmahaia-pisuak')) : (store('euskara-lanmahaia-pisuak') || Object.assign({}, BASE));
   var DONE = store('euskara-lanmahaia-eginak') || {};
-  function saveW(){ store('euskara-lanmahaia-pisuak', W); store('euskara-lanmahaia-eginak', DONE); }
+  function saveW(){ if (window.PISUAK) PISUAK.gordeGaiak(W); else store('euskara-lanmahaia-pisuak', W); store('euskara-lanmahaia-eginak', DONE); }
 
   /* ── GAUR ── */
   function renderSources(){

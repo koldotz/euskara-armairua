@@ -124,4 +124,6 @@ Si se cambia un artifact en claude.ai: descargar sus ficheros a una carpeta (pá
 - el catálogo en `lan-mahaia/katalogoa.json`, con los enlaces al propio sitio en relativo, y las imágenes en `lan-mahaia/img/`;
 - `testu-librea.js` como `armairua-testu-librea.js`.
 
+- los pesos de los fallos por tema se leen y se guardan con `armairua-pisuak.js` (`euskara-pisuak`), la cuenta compartida con Sarea mintzatzen; la primera vez recoge los que hubiera en `euskara-lanmahaia-pisuak`.
+
 Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la maqueta. Después: subir la versión de `sw.js` y pasar `npm test` (la prueba `e2e/lan-mahaia` hace los ejercicios de Aisa con sus soluciones).

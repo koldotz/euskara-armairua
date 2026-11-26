@@ -2,7 +2,7 @@
 // funcionan, cada ejercicio de Aisa que se hace en la página sale bien con sus
 // soluciones (y uno mal sale mal), las imágenes de Aisa cargan, «Idatzi zeuk»
 // corrige con el analizador y lo hecho se guarda en las claves que viajan con
-// el perfil (euskara-lanmahaia-*).
+// el perfil (euskara-lanmahaia-eginak y, los pesos, euskara-pisuak).
 import fs from 'fs';
 import path from 'path';
 
@@ -23,7 +23,7 @@ export default async function(t){
   const A = K.filter(i => i.src === 'aisa' && i.play);
   const p = await t.tab({ width:1280, height:900 });
   await p.go(t.base + '/lan-mahaia.html', 300);
-  await p.ev(`localStorage.removeItem('euskara-lanmahaia-eginak'); localStorage.removeItem('euskara-lanmahaia-pisuak')`);
+  await p.ev(`localStorage.removeItem('euskara-lanmahaia-eginak'); localStorage.removeItem('euskara-lanmahaia-pisuak'); localStorage.removeItem('euskara-pisuak')`);
   await p.go(t.base + '/lan-mahaia.html', 2500);
   await p.ev(`window.__open = ${OPEN}; window.__set = ${SET}`);
 
@@ -69,7 +69,7 @@ export default async function(t){
   // lo hecho se guarda en las claves del perfil
   const done = await p.ev(`Object.keys(JSON.parse(localStorage.getItem('euskara-lanmahaia-eginak') || '{}')).length`);
   t.ok(done >= A.length - 5, 'lo hecho queda en euskara-lanmahaia-eginak (' + done + ')');
-  t.ok(await p.ev(`Object.keys(JSON.parse(localStorage.getItem('euskara-lanmahaia-pisuak') || '{}')).length > 0`), 'los fallos suben sus temas en euskara-lanmahaia-pisuak');
+  t.ok(await p.ev(`Object.keys((JSON.parse(localStorage.getItem('euskara-pisuak') || '{}').g) || {}).length > 0`), 'los fallos suben sus temas en euskara-pisuak, la cuenta compartida con Sarea mintzatzen');
 
   // las imágenes recortadas de Aisa cargan
   const conImg = K.filter(i => i.img && i.play);

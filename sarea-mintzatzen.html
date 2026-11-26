@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Euskara Armairua — Sarea mintzatzen: la red que habla. 1 Esaldia: el verbo en el centro y el auxiliar como espejo. 2 Elkarrizketa: pregunta = caso, del zu al ni, el foco antes del verbo y preguntas reales de Mintzamena. 3 Gidoia: las situaciones de Mintzamena como guion, frases para escribir y Sortu con los pesos de tus fallos.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<title>Sarea mintzatzen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: la cabecera del sitio; debajo, las pestañas de la red que habla. En «Esaldia», a la izquierda
+   se monta la frase (escena, tiempo, verbo y huecos) y a la derecha se ve el camino que recorre la red
+   hasta el auxiliar. Colores de los casos: los de Kasuen zuhaitza y Buruko neurona. */
+:root{
+  --ground:#EDEEEA; --surface:#F8F9F6; --surface-2:#E4E7E0; --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42; --leaf:#5F7A2E; --leaf-soft:#E3EBD2;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE; --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD;
+  --shadow:0 1px 2px rgba(23,27,24,.06), 0 8px 24px -14px rgba(23,27,24,.28);
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:4px; --topbar:66px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark }
+*,*::before,*::after{box-sizing:border-box}
+[hidden]:not([hidden=until-found]){display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+button,select,input,label,.eyebrow,.lbl,nav{font-family:var(--f-ui)}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.hub{position:sticky; top:0; z-index:80; background:var(--surface); border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1400px; margin:0 auto; padding:0 22px; display:flex; align-items:center; gap:16px; min-height:var(--topbar)}
+.hub .brand{display:flex; flex-direction:column; justify-content:center; gap:1px; padding-right:20px; border-right:1px solid var(--line); flex:none}
+.hub .brand a{display:flex; align-items:center; gap:6px; text-decoration:none; color:inherit}
+.hub .brand .home{font-family:var(--f-mono); color:var(--muted); font-size:15px}
+.hub .brand b{font-family:var(--f-display); font-size:18px; font-weight:700; letter-spacing:-.01em}
+.hub .brand b em{font-style:normal; color:var(--iron)}
+.hub .brand span{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted)}
+.hub .ctx{flex:none; display:flex; align-items:center; gap:8px; font-family:var(--f-ui); font-size:14.5px; font-weight:600; color:var(--ink-2)}
+.hub .spacer{flex:1}
+.hub .who{flex:none; display:flex; align-items:center; gap:8px; background:none; border:1px solid var(--line); border-radius:var(--r); padding:6px 11px; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--ink-2)}
+.hub .who:hover{border-color:var(--line-strong); background:var(--surface-2)}
+.hub .who .dot{width:7px; height:7px; border-radius:50%; background:var(--line-strong); flex:none}
+.hub .who[data-state="cloud"] .dot{background:var(--ok)}
+.hub .who .nm{font-weight:600; color:var(--ink)}
+.hub .who .st{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+.hub .who .stack{display:flex; flex-direction:column; align-items:flex-start; line-height:1.25}
+@media (max-width:860px){:root{--topbar:56px} .hub .in{gap:10px; padding:0 14px} .hub .brand span,.hub .ctx,.hub .who .st{display:none}}
+.gate{position:fixed; inset:0; z-index:200; background:rgba(12,15,12,.62); display:grid; place-items:center; padding:22px}
+.gate .gbox{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r); box-shadow:var(--shadow); padding:30px 30px 24px; max-width:440px; width:100%}
+.gate h2{font-size:28px; margin-bottom:4px} .gate h2 em{font-style:normal; color:var(--iron)}
+.gate .lede{font-family:var(--f-ui); font-size:14.5px; color:var(--ink-2); margin-top:10px}
+.gate form{display:flex; gap:8px; margin-top:18px}
+.gate input{flex:1; min-width:0; font-family:var(--f-ui); font-size:15px; padding:9px 12px; border:1px solid var(--line-strong); border-radius:var(--r); background:var(--ground); color:var(--ink)}
+.gate input:focus{outline:2px solid var(--sea); outline-offset:1px; border-color:var(--sea)}
+.gate button[type="submit"]{font-family:var(--f-ui); font-size:14px; font-weight:600; padding:9px 18px; cursor:pointer; border:1px solid var(--sea); border-radius:var(--r); background:var(--sea); color:#fff}
+.gate .fine{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+.gate .later{display:inline-block; margin-top:12px; background:none; border:0; padding:0; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:26px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px))}
+.hero .eyebrow,.eyebrow{font:600 11px/1.2 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(30px,4.4vw,42px);margin-top:6px}
+.hero h1 em{font-style:normal;color:var(--iron)}
+.hero .lede{font-family:var(--f-ui);font-size:15.5px;color:var(--ink-2);max-width:78ch;margin-top:10px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:22px 0 18px;border-bottom:1px solid var(--line)}
+nav.tabs a,nav.tabs span{display:flex;gap:8px;align-items:baseline;padding:9px 14px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:-1px}
+nav.tabs .n{font:12px var(--f-mono)}
+nav.tabs a[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+nav.tabs span{opacity:.6;cursor:default}
+nav.tabs small{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.view{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){ .view{grid-template-columns:minmax(0,1fr)} #v-esaldia > div:last-child{order:-1}
+  #v-elkarrizketa > div{display:contents} #v-elkarrizketa .panel{margin-top:0} #kp-dlg{order:1} #kp-tx{order:2} #kp-mz{order:3} #kp-qt{order:4} }
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:var(--shadow)}
+.panel + .panel{margin-top:16px}
+.panel > .eyebrow{display:block;margin-bottom:10px}
+.grp{margin-top:12px}
+.grp:first-of-type{margin-top:0}
+.gl{font:600 12px/1.3 var(--f-ui);color:var(--ink-2);margin-bottom:6px}
+.gl span{font-weight:400;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.chip:hover{border-color:var(--sea)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip small{font:11px var(--f-mono);opacity:.75}
+.more{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.more input{flex:1;min-width:0}
+input[type=text],select{font:inherit;font-size:14px;color:var(--ink);background:var(--ground);border:1px solid var(--line-strong);border-radius:var(--r);padding:6px 8px;max-width:100%}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}
+.slot{border:1px dashed var(--line-strong);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.slot b{font:600 12px var(--f-mono);letter-spacing:.04em}
+.slot b span{font:400 11.5px var(--f-ui);color:var(--muted);letter-spacing:0}
+.slot select{width:100%}
+.slot .row{display:flex;gap:6px;flex-wrap:wrap}
+.slot small{font:12px/1.35 var(--f-ui);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
+.seg button{font:500 12px var(--f-mono);padding:4px 8px;border:0;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button[disabled]{opacity:.4;cursor:default}
+.btn{font:500 14px/1.2 var(--f-ui);padding:7px 12px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--sea)}
+.btn.primary{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn.small{font-size:13px;padding:5px 10px}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.lbl{font-size:12.5px;color:var(--muted)}
+/* colores de los casos */
+.c-nor{color:var(--sea)} .c-nork{color:var(--plum)} .c-nori{color:var(--rose)} .c-noren{color:var(--blue)} .c-norekin{color:var(--teal)}
+.c-leku{color:var(--gold)} .c-norengan{color:var(--brown)} .c-aux{color:var(--ink-2)} .c-verb{color:var(--ink)} .c-other{color:var(--muted)}
+/* cadena tiempo → aspecto → marco → auxiliar */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.chain .lk{border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;background:var(--ground);display:flex;flex-direction:column;gap:2px;min-width:0}
+.chain .lk small{font:11px var(--f-ui);color:var(--muted)}
+.chain .lk span{font:500 14px var(--f-mono);overflow-wrap:anywhere}
+.chain .ar{align-self:center;color:var(--muted)}
+/* la frase, con el espejo del auxiliar */
+.sent{position:relative;padding:26px 4px 8px;overflow-x:auto;margin-top:8px}
+.sent svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.pcs{display:flex;flex-wrap:wrap;gap:12px 8px;align-items:flex-start;position:relative}
+.pc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.pc .f{font:500 19px var(--f-mono);padding:4px 9px;border-radius:var(--r);border:1.5px solid currentColor;white-space:nowrap;background:var(--surface)}
+.pc .k{font:600 10.5px var(--f-mono);letter-spacing:.04em}
+.pc .s{font:11px var(--f-mono);color:var(--muted)}
+.pc.bad .f{background:var(--iron-soft);border-style:dashed;color:var(--iron)}
+.pc input{font:500 18px var(--f-mono);width:7.5em;padding:4px 8px;border:1.5px dashed var(--ink-2);border-radius:var(--r);background:var(--ground);color:var(--ink);text-align:center}
+.mirror{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:3px}
+.mirror i{font:normal 500 10.5px var(--f-mono);padding:2px 5px;border-radius:var(--r);border:1px solid currentColor;white-space:nowrap}
+.plain{font:500 15px var(--f-mono);color:var(--ink-2);margin-top:10px;overflow-wrap:anywhere}
+.msg{font:14px/1.45 var(--f-ui);padding:8px 10px;border-radius:var(--r);margin-top:10px}
+.msg.bad{background:var(--iron-soft);color:var(--iron)}
+.msg.ok{background:var(--sea-soft);color:var(--ok)}
+.msg.info{background:var(--surface-2);color:var(--ink)}
+.layers{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font:13px var(--f-mono)}
+.layers .ly{padding:2px 6px;border-radius:var(--r);background:var(--surface)}
+.layers .ly b{color:var(--brown)}
+.breaks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.zuk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.qtable{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.qtable div{border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;display:flex;flex-direction:column;background:var(--ground)}
+.qtable div b{font:500 14px var(--f-mono)}
+.qtable div small{font:11px var(--f-mono)}
+.dlg{display:flex;flex-direction:column;gap:10px}
+.turn{display:flex;gap:10px;align-items:flex-start}
+.turn .who{font:600 12px var(--f-mono);min-width:64px;padding-top:9px;color:var(--muted);text-align:right}
+.bubble{border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px;background:var(--ground);font:500 17px var(--f-mono);min-height:44px;flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bubble.me{background:var(--surface);border-style:dashed}
+.bubble .gw{text-decoration:underline;text-underline-offset:4px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tile{font:500 15px var(--f-mono);padding:5px 10px;border-radius:var(--r);border:1.5px solid currentColor;background:var(--surface);cursor:pointer}
+.tile[disabled]{opacity:.3;cursor:default}
+.mzq{margin-top:10px;border-left:3px solid var(--sea);padding:4px 0 4px 12px}
+.mzq b{display:block;font:500 17px var(--f-mono)}
+.mzq small{font:13px var(--f-ui);color:var(--muted)}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:6px;margin-top:10px}
+.stage{border:1px solid var(--line-strong);border-radius:var(--r);padding:7px 9px;background:var(--surface);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stage small{font:11px var(--f-mono);color:var(--muted)}
+.stage span{font:500 13.5px var(--f-ui);overflow-wrap:anywhere}
+.stage[aria-pressed="true"]{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);background:var(--sea-soft)}
+.rows{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.rows li{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:1px}
+.rows li b{font:500 14.5px var(--f-mono);white-space:pre-line;overflow-wrap:anywhere}
+.rows li span{font:13px var(--f-ui);color:var(--muted);white-space:pre-line}
+.rows li small{font:12px var(--f-mono);color:var(--sea)}
+.miss{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.miss span{font:500 12px var(--f-mono);padding:2px 6px;border-radius:var(--r);background:var(--gold-soft);color:var(--gold)}
+.prompt{font:500 16px var(--f-ui);color:var(--ink-2)}
+.diff{display:flex;flex-wrap:wrap;gap:4px 6px;font:500 16px var(--f-mono);margin-top:8px}
+.diff .op-plus{color:var(--iron);text-decoration:line-through dashed}
+.diff .op-minus{color:var(--ok);border-bottom:2px solid var(--ok)}
+.drill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:17px}
+.drill .lem{font:500 18px var(--f-mono)}
+.drill .mono{font-family:var(--f-mono)}
+.drill input{font:500 17px var(--f-mono);width:min(220px,100%)}
+.layers-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layers-st span{font:500 12px var(--f-mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted)}
+.layers-st span.on{border-color:var(--sea);color:var(--sea);background:var(--sea-soft)}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font:12px var(--f-mono);margin-top:12px}
+.bars .bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--sea);transition:width .3s}
+.bars .hot{color:var(--sea);font-weight:600}
+.bars .off{opacity:.45}
+@media (prefers-reduced-motion:reduce){ .bars .bar i{transition:none} }
+.src-note{margin-top:36px;font:12.5px/1.55 var(--f-ui);color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+#sm-loading{font-family:var(--f-ui);color:var(--muted);font-style:italic}
+@media (max-width:520px){ .pc .f{font-size:16px;padding:3px 7px} .chip{font-size:13px} nav.tabs a,nav.tabs span{padding:8px 9px;font-size:14px;gap:5px} nav.tabs .n,nav.tabs .es{display:none} }
+</style>
+</head>
+<body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#kasuak" title="Neurona · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Neurona · Sarea mintzatzen</span></div>
+  <div class="ctx"><i>🗣️</i>Sareak hitz egiten du</div>
+  <div class="spacer"></div>
+  <button type="button" class="who" id="who" data-state="local" aria-label="Perfil"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Solo en este navegador</span></span></button>
+</div></div>
+
+<main class="wrap" id="sm-app" aria-busy="true">
+  <header class="hero">
+    <div class="eyebrow">Neurona · esaldia, elkarrizketa, gidoia</div>
+    <h1>Sarea <em>mintzatzen</em></h1>
+    <p class="lede">La red que habla, en tres planos. <b>Esaldia</b>: el verbo en el centro; cada hueco deja pasar solo lo que encaja y el auxiliar es el espejo de quién ocupa cada hueco. <b>Elkarrizketa</b>: la frase se vuelve pregunta; la pregunta dice el caso, el auxiliar pasa del zu al ni y lo que responde va justo antes del verbo. <b>Gidoia</b>: las situaciones de Mintzamena en orden, sus frases para escribir y Sortu, que te pregunta por tu caso más débil. El motor genera las frases; la corrección sale de las formas reales del Hiztegia.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Pestañas">
+    <a href="#esaldia"><span class="n">1</span>Esaldia<span class="es"> · la frase</span></a>
+    <a href="#elkarrizketa"><span class="n">2</span>Elkarrizketa<span class="es"> · la conversación</span></a>
+    <a href="#gidoia"><span class="n">3</span>Gidoia<span class="es"> · el guion</span></a>
+  </nav>
+
+  <p id="sm-loading">Cargando el Hiztegia…</p>
+
+  <section class="view" id="v-esaldia" hidden>
+    <div>
+      <div class="panel">
+        <span class="eyebrow">Muntatu · monta la frase</span>
+        <div class="grp"><div class="gl">Eszena <span>· dónde pasa</span></div><div class="chips" id="sm-eszena"></div></div>
+        <div class="grp"><div class="gl">Noiz <span>· cuándo: elige el aspecto del verbo y el tiempo del auxiliar</span></div><div class="chips" id="sm-denbora"></div></div>
+        <div class="grp"><div class="gl">Aditza <span>· los verbos de la escena</span></div><div class="chips" id="sm-aditza"></div>
+          <div class="more"><input type="text" id="sm-beste" list="sm-aditzak" placeholder="Otro verbo del Hiztegia…" autocomplete="off" aria-label="Otro verbo del Hiztegia"><datalist id="sm-aditzak"></datalist><button type="button" class="btn small" id="sm-beste-go">Hartu</button></div>
+          <p class="lbl" id="sm-beste-msg" aria-live="polite"></p></div>
+        <div class="grp" id="sm-markoa-g"><div class="gl">Markoa <span>· el marco del auxiliar</span></div><div class="chips" id="sm-markoa"></div></div>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Hutsuneak · los huecos del marco</span>
+        <div class="slots" id="sm-slots"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <span class="eyebrow">Sarearen bidea · el camino hasta el auxiliar</span>
+        <div class="chain" id="sm-chain"></div>
+        <div class="sent" id="sm-sent"><svg class="wires" id="sm-wires" aria-hidden="true"></svg><div class="pcs" id="sm-pcs"></div></div>
+        <p class="plain" id="sm-plain"></p>
+        <div id="sm-msgs" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="btn primary small" id="sm-aldaera" title="El motor cambia un hueco o el tiempo y la frase sigue bien">↻ Beste bat</button>
+          <button type="button" class="btn small" id="sm-berria" title="Una frase nueva de la escena">✦ Esaldi berria</button>
+          <button type="button" class="btn small" id="sm-zuk" aria-pressed="false" title="Escribe tú el auxiliar">✎ Zuk osatu</button>
+          <span class="lbl" id="sm-gen" aria-live="polite"></span>
+        </div>
+        <div class="zuk" id="sm-zuk-box" hidden><button type="button" class="btn small primary" id="sm-zuk-go">Egiaztatu</button><span class="lbl">Escribe el auxiliar en su casilla y comprueba.</span></div>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Hautsi · rompe la frase y mira dónde se rompe</span>
+        <div class="breaks" id="sm-breaks"></div>
+        <p class="lbl" id="sm-breaks-note" style="margin-top:8px">Solo salen los errores que el análisis detecta en esta frase.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-elkarrizketa" hidden>
+    <div>
+      <div class="panel" id="kp-qt">
+        <span class="eyebrow">Galdetzailea = kasua · la pregunta dice el caso</span>
+        <div class="qtable" id="k-qt"></div>
+      </div>
+      <div class="panel" id="kp-tx">
+        <span class="eyebrow">Txanda · el turno sale de tu frase</span>
+        <p class="plain" id="k-esaldia"></p>
+        <div class="actions" style="margin-top:8px"><a class="btn small" href="#esaldia">✎ Cambiar la frase</a><button type="button" class="btn small" id="k-berria">✦ Otra frase de la escena</button></div>
+        <div class="grp"><div class="gl">Galdetu · pregunta por</div><div class="chips" id="k-ask"></div></div>
+        <div class="grp"><div class="gl">Pertsonak · quién habla</div><div class="chips" id="k-pers"></div></div>
+        <div class="grp"><div class="gl">Nola erantzun · cómo respondes</div><div class="chips" id="k-modua"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" id="kp-dlg">
+        <span class="eyebrow">Elkarrizketa · responde a la pregunta</span>
+        <div class="dlg">
+          <div class="turn"><span class="who" id="k-who"></span><div class="bubble" id="k-q"></div></div>
+          <div class="turn"><span class="who">zu</span><div class="bubble me" id="k-a" aria-live="polite"></div></div>
+        </div>
+        <div class="tiles" id="k-tiles"></div>
+        <div class="more" id="k-write" hidden><input type="text" id="k-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe la respuesta" placeholder="Idatzi erantzuna…"></div>
+        <div class="actions"><button type="button" class="btn primary small" id="k-check">Egiaztatu</button><button type="button" class="btn small" id="k-reset">Ezabatu</button><button type="button" class="btn small" id="k-show">Ikusi erantzuna</button></div>
+        <div id="k-res" aria-live="polite"></div>
+      </div>
+      <div class="panel" id="kp-mz">
+        <span class="eyebrow">Mintzamenako galderak · preguntas reales para responder escribiendo</span>
+        <div class="chips" id="k-mz-g"></div>
+        <div class="mzq" id="k-mz-q"></div>
+        <div class="more"><input type="text" id="k-mz-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="Idatzi zure erantzuna…"></div>
+        <div class="actions"><button type="button" class="btn primary small" id="k-mz-go">Egiaztatu</button><button type="button" class="btn small" id="k-mz-next">↻ Beste galdera bat</button><span class="lbl" id="k-mz-n"></span></div>
+        <div id="k-mz-res" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-gidoia" hidden>
+    <div>
+      <div class="panel">
+        <span class="eyebrow">Gidoia · las situaciones en orden</span>
+        <div class="chips" id="g-gidoia"></div>
+        <p class="lbl" id="g-oharra" style="margin-top:8px"></p>
+        <div class="stages" id="g-etapak"></div>
+      </div>
+      <div class="panel" id="g-etapa"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <span class="eyebrow">Probatu · escribe la frase de Mintzamena</span>
+        <p class="prompt" id="g-pr-es"></p>
+        <div class="more"><input type="text" id="g-pr-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La frase en euskera" placeholder="Euskaraz…"></div>
+        <div class="actions"><button type="button" class="btn primary small" id="g-pr-go">Egiaztatu</button><button type="button" class="btn small" id="g-pr-next">↻ Beste bat</button><button type="button" class="btn small" id="g-pr-show">Ikusi</button></div>
+        <div id="g-pr-res" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Sortu · escribe la forma</span>
+        <div class="drill"><span class="lem" id="s-lem">…</span><span>+</span><b class="mono" id="s-case">…</b><span>→</span><input type="text" id="s-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Forma declinada"></div>
+        <div class="actions"><button type="button" class="btn primary small" id="s-go">Egiaztatu</button><button type="button" class="btn small" id="s-hint">Pista</button><button type="button" class="btn small" id="s-next">↻ Beste bat</button></div>
+        <div id="s-res" aria-live="polite"></div>
+        <p class="lbl" id="s-why" style="margin-top:8px"></p>
+        <div class="layers-st" id="s-geruzak"></div>
+        <div class="bars" id="s-bars"></div>
+        <p class="lbl" style="margin-top:8px">Una sola cuenta de fallos para toda la web (<code>euskara-pisuak</code>, viaja con tu perfil): la suben y la bajan Elkarrizketa, «Zuk osatu», Sortu y Lan-mahaia; un fallo de un caso sube también su tema de Geruzak, que es lo que mira «Hoy te toca» en Lan-mahaia. Los fallos de frase van además a Nire akatsak.</p>
+        <div class="actions"><button type="button" class="btn small" id="s-reset">Poner los pesos a cero</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="src-note">Las palabras, sus formas y las tablas de auxiliares son del Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Los casos y sus colores son de Kasuen zuhaitza; NORENGAN, NORENGANA y NORENGANDIK las calcula el motor de Buruko neurona. Las escenas, sus verbos y quién ocupa cada hueco salen del catálogo de Buruko neurona (⚠ Claude, pendiente de revisar). El análisis es el de Buruko neurona más dos reglas del analizador de texto libre («dos NOR» y «dos NORK»). Con NORI, el objeto va en singular: las formas de objeto plural (<i>dizkio</i>…) no están en el Hiztegia y se han dejado fuera. Elkarrizketa y Gidoia usan las frases de Mintzamena («Modelos de conversaciones castellano-euskera», Gobierno Vasco, 2015, material público): las preguntas reales, las situaciones en el orden del libro y sus frases para practicar. El guion «Dendan» junta cinco situaciones en un orden propuesto por Claude (⚠). Las capas de Sortu y el tema de cada caso son ⚠ Claude. Nada se copia de los libros comerciales.</footer>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="eyebrow">Euskara armairua</div>
+    <h2 id="gateTitle">Nor <em>zara</em>?</h2>
+    <p class="lede">Tu nombre es la etiqueta de tu progreso; se comparte con A1 y A2.</p>
+    <form id="gateForm"><input id="gateName" type="text" autocomplete="off" placeholder="Maialen" maxlength="40" required aria-label="Tu nombre"><button type="submit">Sartu</button></form>
+    <p class="fine">No hay contraseña: solo una etiqueta para el progreso guardado.</p>
+    <button type="button" class="later" id="gateLater">Ahora no</button>
+  </div>
+</div>
+<script>
+/* ── perfil (compartido con A1/A2) ── */
+window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena='';
+  function emit(){var c=document.getElementById('who');if(c){c.querySelector('.nm').textContent=izena||'Sin perfil';c.querySelector('.st').textContent=izena?'Zure profila':'Toca para crear tu perfil';c.setAttribute('data-state',izena&&db?'cloud':'local');}}
+  function save(n){izena=n;try{localStorage.setItem(NAMEK,n);}catch(e){}emit();if(db)db.doc(COL+'/profila').set({izena:n,t:Date.now()})['catch'](function(){});}
+  function open(){var g=document.getElementById('gate');if(!g)return;g.hidden=false;var i=document.getElementById('gateName');i.value=izena||'';setTimeout(function(){i.focus();i.select();},30);}
+  function close(){var g=document.getElementById('gate');if(g)g.hidden=true;}
+  try{izena=localStorage.getItem(NAMEK)||'';}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    emit();
+    var f=document.getElementById('gateForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('gateName').value.trim();if(v){save(v);close();}});
+    var l=document.getElementById('gateLater');if(l)l.addEventListener('click',close);
+    var c=document.getElementById('who');if(c)c.addEventListener('click',open);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    if(window.claude&&typeof claude.use==='function'){claude.use('db').then(function(d){if(d){db=d;emit();}})['catch'](function(){});}
+  });
+  return {name:function(){return izena;}};
+})();
+</script>
+<script src="armairua-buruko-neurona-data.js"></script>
+<script src="armairua-buruko-neurona-motorra.js"></script>
+<script src="armairua-testu-librea.js"></script>
+<script src="armairua-a1-mintzamena-data.js"></script>
+<script src="armairua-akatsak.js"></script>
+<script src="armairua-pisuak.js"></script>
+<script src="armairua-sarea-mintzatzen-motorra.js"></script>
+<script src="armairua-sarea-mintzatzen.js"></script>
+<script src="config.js"></script>
+<script src="armairua-cloud.js"></script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+</body>
+</html>

@@ -89,8 +89,8 @@ h = rep(h, '<div class="eyebrow">Maqueta · armairua</div>', '<div class="eyebro
 h = rep(h, /<p class="lead">Una sola mesa de trabajo[^<]*<\/p>/, '<p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>', 'entradilla');
 h = rep(h, '\n    <a href="#bidea" data-v="bidea">Por dónde empezar</a>', '', 'pestaña Bidea');
 h = rep(h, /\n  <!-- BIDEA -->[\s\S]*?\n  <\/section>\n/, '', 'vista Bidea');
-h = rep(h, '<span class="eyebrow">Nire akatsak · por tema de Geruzak</span>', '<span class="eyebrow">Tus fallos aquí · por tema de Geruzak</span>');
-h = rep(h, /<p class="lbl" style="margin-top:10px">Ejemplo: empieza con fallos[^<]*<\/p>/, '<p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; «Hoy te toca» empieza por los temas más altos.</p>', 'nota de los fallos');
+h = rep(h, '<span class="eyebrow">Nire akatsak · por tema de Geruzak</span>', '<span class="eyebrow">Tus fallos · por tema de Geruzak</span>');
+h = rep(h, /<p class="lbl" style="margin-top:10px">Ejemplo: empieza con fallos[^<]*<\/p>/, '<p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; también los de <a href="sarea-mintzatzen.html#gidoia">Sarea mintzatzen</a>, porque la cuenta es la misma. «Hoy te toca» empieza por los temas más altos.</p>', 'nota de los fallos');
 h = rep(h, '>Volver al ejemplo</button>', '>Empezar de cero</button>');
 h = rep(h, "suben sus temas en Nire akatsak.' : '. Bajan sus temas en Nire akatsak.')", "suben sus temas en «Gaur».' : '. Bajan sus temas en «Gaur».')", 'mensaje de corrección');
 h = rep(h, '<span class="lbl">Con el mismo reloj, pausa y entrega que ya tienen los simulacros del cuaderno.</span>', '<span class="lbl">Un plan orientativo por destreza y tiempo, con ejercicios del catálogo.</span>');
@@ -106,6 +106,10 @@ h = rep(h, "var VIEWS = ['gaur', 'ariketak', 'egin', 'simulakroa', 'bidea'];", "
 h = rep(h, 'var BASE = { 13:3, 12:2, 17:1 };', 'var BASE = {};');
 h = h.replace(/'lan-mahaia-(pisuak|eginak)'/g, "'euskara-lanmahaia-$1'");
 if ((h.match(/'euskara-lanmahaia-/g) || []).length !== 4) throw new Error('claves de progreso: se esperaban 4');
+// pesos por tema compartidos con Sarea mintzatzen (armairua-pisuak.js, «euskara-pisuak»); la primera vez recoge los de Lan-mahaia
+h = rep(h, "var W = store('euskara-lanmahaia-pisuak') || Object.assign({}, BASE);", "var W = window.PISUAK ? PISUAK.gaiak(store('euskara-lanmahaia-pisuak')) : (store('euskara-lanmahaia-pisuak') || Object.assign({}, BASE));", 'pesos compartidos (lectura)');
+h = rep(h, "function saveW(){ store('euskara-lanmahaia-pisuak', W);", "function saveW(){ if (window.PISUAK) PISUAK.gordeGaiak(W); else store('euskara-lanmahaia-pisuak', W);", 'pesos compartidos (escritura)');
+h = rep(h, '<script src="armairua-buruko-neurona-data.js"></script>', '<script src="armairua-pisuak.js"></script>\n<script src="armairua-buruko-neurona-data.js"></script>', 'script de los pesos');
 h = rep(h, "    if (t1){\n", `    if (!t1){
       picks.push([dayPick(cand(function(i){ return i.play && i.m !== 'elk'; }), 1), 'Para empezar: el ejercicio del día']);
       picks.push([dayPick(cand(function(i){ return i.play && i.m === 'elk'; }), 2), 'Un diálogo: tú haces uno de los papeles']);
