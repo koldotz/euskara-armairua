@@ -20,7 +20,8 @@
   var K = window.BURUKO_NEURONA, M = null, TL = null, S = null, ST = null, MZ = window.A1_MINTZAMENA || null;
   var VIEWS = ['esaldia', 'elkarrizketa', 'gidoia'];
   var KS = { kasua:null, zu:true, modua:'fitxak', aukeratuak:[], emaitza:null, ikusi:false };
-  var MQ = { taldea:null, i:0, emaitza:null, sorta:null }, GP = { row:null, emaitza:null, ikusi:false }, SG = { g:null, emaitza:null, pista:0 };
+  var MQ = { taldea:null, i:0, emaitza:null, sorta:null }, GP = { row:null, emaitza:null, ikusi:false }, SG = { g:null, emaitza:null, pista:0, errepasoa:null };
+  var EO = null;   // Elkarrizketa osoa: { E, urratsa, log:[], ondo, guztira }
   var PIS = window.PISUAK || { huts:function(){}, ondo:function(){}, pisua:function(){ return 0; }, garbitu:function(){} };
   function akatsa(eu, es){ try { if (window.AKATSAK && AKATSAK.fail) AKATSAK.fail('Sarea mintzatzen', eu, es); } catch (e) {} }
   function auxGaia(fr){ return fr === 'dio' || fr === 'nori' ? 13 : fr === 'nor' ? 9 : 10; }
@@ -54,8 +55,10 @@
       ST = saved || { v:1, esaldia:null };
       if (!baliozkoa(ST.esaldia)) ST.esaldia = S.hasiera(bnTestuingurua());
       ST.sortu = ST.sortu || { zuzen:{}, denak:false };
+      ST.sortu.n = ST.sortu.n || 0; ST.sortu.errepasoa = ST.sortu.errepasoa || [];
       ST.gidoia = ST.gidoia || { id:(S.GIDOIAK.find(function(g){ return g.eszena === ST.esaldia.eszena; }) || S.GIDOIAK[0]).id, etapa:0 };
-      window.SM = { M:M, S:S, egoera:function(){ return ST; }, render:render, txanda:function(){ return KG; }, probatu:function(){ return GP.row; }, sortu:function(){ return SG.g; } };
+      ST.eginak = ST.eginak || {};   // frases de Mintzamena escritas bien, por situación
+      window.SM = { M:M, S:S, egoera:function(){ return ST; }, render:render, txanda:function(){ return KG; }, probatu:function(){ return GP.row; }, sortu:function(){ return SG.g; }, osoa:function(){ return EO; } };
       $('sm-loading').hidden = true; $('sm-app').removeAttribute('aria-busy');
       var dl = $('sm-aditzak'); S.ADITZAK.forEach(function(e){ var o = el('option'); o.value = e.eu; o.label = e.es; dl.appendChild(o); });
       wire(); wireK(); wireG(); window.addEventListener('hashchange', show); show();
@@ -280,6 +283,9 @@
     $('k-in').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); kEgiaztatu(); } });
     $('k-mz-go').onclick = mzEgiaztatu;
     $('k-mz-in').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); mzEgiaztatu(); } });
+    $('eo-start').onclick = function(){ EO = { E:S.elkarrizketaOsoa(MZ, ST.esaldia.eszena, rnd, { prot:bnTestuingurua().prot }), urratsa:0, log:[], ondo:0, guztira:0 }; renderEo(); setTimeout(function(){ $('eo-in').focus(); }, 0); };
+    $('eo-go').onclick = eoErantzun;
+    $('eo-in').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); eoErantzun(); } });
     $('k-mz-next').onclick = function(){ MQ.i = (MQ.i + 1 + Math.floor(rnd() * 3)) % Math.max(1, (MQ.sorta || []).length); MQ.emaitza = null; $('k-mz-in').value = ''; renderMz(); };
   }
   function kBerria(){ KS.aukeratuak = []; KS.emaitza = null; KS.ikusi = false; var i = $('k-in'); if (i) i.value = ''; }
@@ -335,7 +341,51 @@
     if (KG.falta) res.appendChild(el('div', 'msg info', 'Con estas personas y este tiempo el auxiliar no está en las tablas del Hiztegia. Cambia la frase o elige «hura → hura».'));
     if (KS.emaitza) KS.emaitza.mezuak.forEach(function(m){ res.appendChild(el('div', 'msg ' + (KS.emaitza.ok ? 'ok' : 'bad'), m)); });
     if (KS.ikusi) res.appendChild(el('div', 'msg info', 'Modelo: «' + KG.testua + '»' + (KG.flip ? ' — la pregunta va a ti (' + KG.qaux + '), así que respondes con ' + KG.aaux + '.' : '') + ' También vale la respuesta corta: «' + KG.erantzuna[0].form + '».'));
-    renderMz();
+    renderMz(); renderEo();
+  }
+  /* pasos: 0 = saludo, 1..n = preguntas del motor, n+1 = dar las gracias, n+2 = fin */
+  function eoGaldera(){
+    var E = EO.E, n = E.txandak.length, u = EO.urratsa;
+    if (u === 0) return { hiztuna:E.agurra.eu, oharra:'Saluda tú también.' };
+    if (u <= n){ var G = E.txandak[u - 1]; return { G:G }; }
+    if (u === n + 1) return { hiztuna:null, oharra:'Da las gracias para despedirte.' };
+    return null;
+  }
+  function renderEo(){
+    var log = $('eo-log'); log.textContent = '';
+    $('eo-start').textContent = EO ? '↻ Beste elkarrizketa bat' : '▶ Hasi elkarrizketa';
+    if (!EO){ $('eo-write').hidden = true; $('eo-n').textContent = ''; return; }
+    var E = EO.E;
+    function turn(who, content, me){ var d = el('div', 'turn'); d.appendChild(el('span', 'who', who)); var b = el('div', 'bubble' + (me ? ' me' : '')); if (typeof content === 'string') b.textContent = content; else bubble(b, content, true); d.appendChild(b); log.appendChild(d); }
+    EO.log.forEach(function(x){
+      if (x.hiztuna) turn(E.hiztuna, x.hiztuna); else if (x.G) turn(E.hiztuna, x.G.galdera);
+      turn('zu', x.erantzuna, true);
+      x.mezuak.forEach(function(m){ log.appendChild(el('div', 'note ' + (x.ok ? 'ok' : 'bad'), m)); });
+      if (!x.ok && x.eredua) log.appendChild(el('div', 'note info', 'Por ejemplo: «' + x.eredua + '»'));
+    });
+    var q = eoGaldera();
+    if (q){
+      if (q.hiztuna) turn(E.hiztuna, q.hiztuna); else if (q.G) turn(E.hiztuna, q.G.galdera);
+      if (q.oharra) log.appendChild(el('div', 'note info', q.oharra));
+      $('eo-write').hidden = false; $('eo-in').value = '';
+    } else {
+      turn(E.hiztuna, (E.erantzuna ? E.erantzuna.eu + ' ' : '') + 'Agur!');
+      var sm = el('div', 'sum', EO.ondo + ' de ' + EO.guztira + ' respuestas bien.' + (EO.ondo === EO.guztira ? ' Zorionak!' : ' Los fallos han subido sus casos en tu cuenta de fallos.'));
+      log.appendChild(sm); $('eo-write').hidden = true;
+    }
+    $('eo-n').textContent = q ? 'Paso ' + (EO.urratsa + 1) + ' de ' + (E.txandak.length + 2) : '';
+    log.scrollTop = log.scrollHeight;
+  }
+  function eoErantzun(){
+    if (!EO) return; var q = eoGaldera(); if (!q) return;
+    var v = $('eo-in').value.trim(); if (!v) return;
+    var E = EO.E, n = E.txandak.length, u = EO.urratsa, r, x = { erantzuna:v, mezuak:[] };
+    if (u === 0){ r = S.formulaZuzendu(E.agurrak, v); x.hiztuna = E.agurra.eu; x.ok = r.ok; x.mezuak = [r.ok ? '✓ Saludo de Mintzamena.' : 'Un saludo de Mintzamena: ' + E.agurrak.slice(0, 4).map(function(a){ return '«' + a.eu + '»'; }).join(', ') + '…']; }
+    else if (u <= n){ var G = q.G; r = S.idatziaZuzendu(G, v); x.G = G; x.ok = r.ok; x.mezuak = r.mezuak; x.eredua = G.testua;
+      var kk = G.kasua === 'denbora' ? null : G.kasua; if (r.ok){ if (kk) PIS.ondo(kk); } else { if (kk) PIS.huts(kk); akatsa(G.testua, G.galderaTestua); } }
+    else { r = S.formulaZuzendu(E.eskerrak, v, E.erantzuna ? [E.erantzuna.eu] : []); x.hiztuna = null; x.ok = r.ok; x.mezuak = [r.ok ? '✓ Eskerrak.' : 'Para dar las gracias: ' + r.aukerak.slice(0, 3).map(function(a){ return '«' + a.eu + '»'; }).join(', ') + '.']; }
+    EO.log.push(x); EO.guztira++; if (x.ok) EO.ondo++; EO.urratsa++;
+    renderEo(); setTimeout(function(){ var i = $('eo-in'); if (i && !$('eo-write').hidden) i.focus(); }, 0);
   }
   function renderMz(){
     var gs = mzTaldeak();
@@ -385,11 +435,15 @@
     var gb = $('g-gidoia'); gb.textContent = '';
     S.GIDOIAK.forEach(function(g){ gb.appendChild(chip(g.ic + ' ' + g.eu, g.id === ST.gidoia.id, function(){ ST.gidoia = { id:g.id, etapa:0 }; GP.row = null; GP.emaitza = null; SG.g = null; save(); renderG(); }, g.es)); });
     var G = S.GIDOIAK.find(function(g){ return g.id === ST.gidoia.id; }) || S.GIDOIAK[0];
-    $('g-oharra').textContent = G.oharra;
+    $('g-oharra').textContent = G.oharra + ' Una etapa queda hecha (✓) con tres frases suyas escritas bien en «Probatu».';
     var es = S.etapak(MZ, G.id), sb = $('g-etapak'); sb.textContent = '';
-    es.forEach(function(s, i){ var b = el('button', 'stage'); b.type = 'button'; b.setAttribute('aria-pressed', i === ST.gidoia.etapa); b.appendChild(el('small', null, (i + 1) + ' · ' + s.id + ' · ' + s.es)); b.appendChild(el('span', null, s.eu));
+    var eginda = 0;
+    es.forEach(function(s, i){ var nE = (ST.eginak[s.id] || []).length, done = nE >= 3; if (done) eginda++;
+      var b = el('button', 'stage' + (done ? ' done' : '')); b.type = 'button'; b.setAttribute('aria-pressed', i === ST.gidoia.etapa); b.appendChild(el('small', null, (i + 1) + ' · ' + s.id + ' · ' + s.es)); b.appendChild(el('span', null, s.eu));
+      if (nE) b.appendChild(el('span', 'ok', (done ? '✓ ' : '') + nE + (nE === 1 ? ' frase' : ' frases')));
       b.onclick = function(){ ST.gidoia.etapa = i; GP.row = null; GP.emaitza = null; GP.ikusi = false; $('g-pr-in').value = ''; save(); renderG(); }; sb.appendChild(b); });
     var s = etapa(), d = $('g-etapa'); d.textContent = '';
+    $('g-oharra').textContent += ' Llevas ' + eginda + ' de ' + es.length + '.';
     if (!s) return;
     var h = el('span', 'eyebrow', (ST.gidoia.etapa + 1) + '. etapa · ' + s.eu + ' · ' + s.es); d.appendChild(h);
     var lk = el('p', 'lbl'); lk.appendChild(document.createTextNode('Mintzamena, situación ' + s.id + ', p. ' + s.p + ' · ')); var a = el('a', null, 'abrir en A1 · Mintzamena'); a.href = 'a1.html#mz-' + s.id; lk.appendChild(a); d.appendChild(lk);
@@ -404,9 +458,12 @@
     renderProbatu(s); renderSortu();
   }
   function renderProbatu(s){
-    var pr = S.praktikak(s);
-    var same = GP.row ? pr.find(function(r){ return r.eu === GP.row.eu && r.es === GP.row.es; }) : null;   // las filas se recrean en cada repintado: se buscan por su texto
-    GP.row = same || (pr.length ? pr[Math.floor(rnd() * pr.length)] : null);
+    var pr = S.praktikakOsoak(s), egin = ST.eginak[s.id] || [];
+    var same = GP.row ? pr.find(function(r){ return r.id === GP.row.id; }) : null;   // las filas se recrean en cada repintado: se buscan por su id
+    var falta = pr.filter(function(r){ return egin.indexOf(r.id) < 0; });   // primero las que aún no has escrito bien
+    var pool = falta.length ? falta : pr;
+    GP.row = same || (pool.length ? pool[Math.floor(rnd() * pool.length)] : null);
+    $('g-pr-n').textContent = pr.length ? egin.length + ' de ' + pr.length + ' frases de esta situación escritas bien' + (pr.some(function(r){ return r.ordezkatu; }) ? ' (contando cada opción de las casillas de sustitución).' : '.') : '';
     if (!same){ GP.emaitza = null; GP.ikusi = false; }
     var pes = $('g-pr-es'); pes.textContent = GP.row ? GP.row.es : 'Esta situación no tiene frases sueltas para practicar.';
     var res = $('g-pr-res'); res.textContent = '';
@@ -418,25 +475,29 @@
       if (!e.ok) res.appendChild(df);
       (e.akatsak || []).forEach(function(a){ res.appendChild(el('div', 'msg bad', 'Análisis de lo que has escrito: ' + a)); });
     }
-    if (GP.ikusi || (GP.emaitza && !GP.emaitza.ok)) res.appendChild(el('div', 'msg info', 'Mintzamena: «' + GP.row.eu + '»'));
+    if (GP.ikusi || (GP.emaitza && !GP.emaitza.ok)) res.appendChild(el('div', 'msg info', 'Mintzamena: «' + GP.row.eu + '»' + (GP.row.ordezkatu ? ' (frase de una casilla de sustitución)' : '')));
     $('g-pr-show').textContent = GP.ikusi ? 'Ezkutatu' : 'Ikusi';
   }
   function gpEgiaztatu(){
     if (!GP.row) return; var v = $('g-pr-in').value; if (!v.trim()) return;
-    var r = S.konparatu(GP.row.eu, v);
+    var r = S.konparatuOnena(GP.row.variantes, v);
     r.akatsak = r.ok ? [] : TL.analizatuEsaldia(v).akatsak;
     GP.emaitza = r;
-    if (r.ok) PIS.ondo('aux', 10); else akatsa(GP.row.eu, GP.row.es);
+    var sid = etapa().id;
+    if (r.ok){ var eg = ST.eginak[sid] = ST.eginak[sid] || []; if (eg.indexOf(GP.row.id) < 0) eg.push(GP.row.id); save(); }
+    else akatsa(r.eredua || GP.row.eu, GP.row.es);
     renderG();
   }
   function renderSortu(){
     var n = geruzak();
-    if (!SG.g || S.geruzaDe(SG.g.k) > n) SG.g = S.sortuGaldera(ST.gidoia.id, function(k){ return PIS.pisua(k); }, n, rnd, SG.g);
+    if (!SG.g || S.geruzaDe(SG.g.k) > n) sortuHurrengoa();
     var g = SG.g;
     $('s-lem').textContent = g.e.eu; $('s-case').textContent = M.CASE_LBL[g.k] + ' (sg)'; $('s-case').className = 'mono ' + (CC[g.k] || 'c-leku');
     $('s-why').textContent = g.zergatik + (SG.pista ? ' Pista: empieza por «' + g.erantzunak[0].slice(0, SG.pista) + '…».' : '');
     var res = $('s-res'); res.textContent = '';
     if (SG.emaitza) res.appendChild(el('div', 'msg ' + (SG.emaitza.ok ? 'ok' : 'bad'), SG.emaitza.mezua));
+    var R = ST.sortu.errepasoa;
+    $('s-rep').textContent = R.length ? 'Repaso espaciado: ' + R.length + (R.length === 1 ? ' forma pendiente' : ' formas pendientes') + ' (' + R.slice(0, 6).map(function(x){ return (S.ent(x.w) || {}).eu + ' · ' + M.CASE_LBL[x.k]; }).join(', ') + (R.length > 6 ? '…' : '') + '). Lo fallado vuelve a las 3 preguntas; acertado, a las 8, y sale.' : '';
     var gz = $('s-geruzak'); gz.textContent = '';
     [1, 2, 3].forEach(function(c){ var sp = el('span', c <= n ? 'on' : '', (c <= n ? '● ' : '○ ') + 'capa ' + c + (c === 1 ? ' · formas simples' : c === 2 ? ' · sobre NOREN, NON…' : ' · NORENGANA, NORENGANDIK')); gz.appendChild(sp); });
     var tog = el('button', 'btn small', ST.sortu.denak ? 'Abrir capa a capa' : 'Abrir todas las capas'); tog.type = 'button'; tog.onclick = function(){ ST.sortu.denak = !ST.sortu.denak; SG.g = null; save(); renderG(); }; gz.appendChild(tog);
@@ -445,12 +506,30 @@
     var ks = S.SORTU_K[1].concat(S.SORTU_K[2], S.SORTU_K[3]), w = ks.map(function(k){ return PIS.pisua(k); }), mx = Math.max(3, Math.max.apply(null, w));
     ks.forEach(function(k, i){ var off = S.geruzaDe(k) > n, nm = el('span', (g.k === k ? 'hot' : '') + (off ? ' off' : ''), M.CASE_LBL[k]), b = el('div', 'bar' + (off ? ' off' : '')), ii = el('i'); ii.style.width = (w[i] / mx * 100) + '%'; b.appendChild(ii); bars.appendChild(nm); bars.appendChild(b); bars.appendChild(el('span', off ? 'off' : '', String(w[i]))); });
   }
+  /* la siguiente pregunta: primero un repaso que toque (lo fallado vuelve a las 3 preguntas; acertado, a las 8; y sale), si no, el caso más débil */
+  function sortuHurrengoa(prev){
+    var R = ST.sortu.errepasoa, due = R.find(function(x){ return x.noiz <= ST.sortu.n; }), g = null;
+    if (due){ g = S.sortuItema(due.w, due.k, 'Repaso: «' + (S.ent(due.w) || {}).eu + '» en ' + M.CASE_LBL[due.k] + ' se te resistió hace un rato.'); if (!g) R.splice(R.indexOf(due), 1); }
+    SG.errepasoa = g ? due : null;
+    SG.g = g || S.sortuGaldera(ST.gidoia.id, function(k){ return PIS.pisua(k); }, geruzak(), rnd, prev || SG.g);
+  }
   function sEgiaztatu(){
     if (!SG.g) return;
     var r = S.sortuZuzendu(SG.g, $('s-in').value); if (!r) return;
     SG.emaitza = r;
-    if (r.ok){ PIS.ondo(SG.g.k); var c = S.geruzaDe(SG.g.k); ST.sortu.zuzen[c] = (ST.sortu.zuzen[c] || 0) + 1; save(); var prev = SG.g; SG.g = S.sortuGaldera(ST.gidoia.id, function(k){ return PIS.pisua(k); }, geruzak(), rnd, prev); SG.pista = 0; $('s-in').value = ''; }
-    else { PIS.huts(SG.g.k); akatsa(SG.g.erantzunak[0], SG.g.e.eu + ' + ' + M.CASE_LBL[SG.g.k]); }
+    ST.sortu.n++;
+    var R = ST.sortu.errepasoa, it = R.find(function(x){ return String(x.w) === String(SG.g.e.id) && x.k === SG.g.k; });
+    if (r.ok){
+      PIS.ondo(SG.g.k); var c = S.geruzaDe(SG.g.k); ST.sortu.zuzen[c] = (ST.sortu.zuzen[c] || 0) + 1;
+      /* solo cuenta como repaso cuando la forma ha vuelto a salir; acertarla en el reintento inmediato no la saca */
+      if (it && SG.errepasoa === it){ if (it.kutxa >= 2) R.splice(R.indexOf(it), 1); else { it.kutxa = 2; it.noiz = ST.sortu.n + 8; } }
+      save(); var prev = SG.g; sortuHurrengoa(prev); SG.pista = 0; $('s-in').value = '';
+    } else {
+      PIS.huts(SG.g.k); akatsa(SG.g.erantzunak[0], SG.g.e.eu + ' + ' + M.CASE_LBL[SG.g.k]);
+      if (it){ it.kutxa = 1; it.noiz = ST.sortu.n + 3; } else R.push({ w:SG.g.e.id, k:SG.g.k, kutxa:1, noiz:ST.sortu.n + 3 });
+      if (R.length > 40) R.splice(0, R.length - 40);
+      save();
+    }
     renderG();
     if (r.ok) $('s-res').firstChild && ($('s-res').firstChild.textContent = r.mezua + ' Otra:');
   }

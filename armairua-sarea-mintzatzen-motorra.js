@@ -100,6 +100,22 @@
       if (fr === 'nori') s.push({ k:'nor', eu:'NOR', es:'qué', taldeak:T.objektuak });
       s.push({ k:'norekin', eu:'NOREKIN', es:'con quién', taldeak:T.pertsonak, h:true });
       s.push({ k:'lek', eu:'Lekua', es:'dónde · adónde · de dónde', taldeak:pl.lekuak, h:true, lek:['non', 'nora', 'nondik'] });
+      /* para generar (Beste bat, Esaldi berria, Elkarrizketa osoa), solo lo que encaja con el verbo: los objetos de su
+         patrón, los lugares de la propia escena y, como destino u origen, personas solo con un verbo de movimiento (NOR) */
+      var sc = eszena(st.eszena), objR = r && r.obj ? r.obj.map(function(w){ return lem(w, 'iz'); }).filter(Boolean) : null;
+      var lekE = uniq(sc.lekua.map(function(w){ return lem(w, 'iz') || lem(w, 'lek'); }));
+      var mugi = fr === 'nor' && (st.lekK === 'nora' || st.lekK === 'nondik');
+      var pers = lauak(T.pertsonak), rolFam = uniq(sc.rolak.map(function(w){ return lem(w, 'iz'); }).concat(K.familia.map(function(w){ return lem(w, 'iz'); })));
+      s.forEach(function(x){
+        if (x.k === 'nor' && fr !== 'nor') x.ausaz = r ? (r.nor === 'O' ? objR : r.nor ? rolFam : null) : null;
+        if (x.k === 'lek') x.ausaz = mugi ? lekE.concat(rolFam) : lekE;
+        /* personas: el papel del patrón (R = el de la escena: dendari, zerbitzari…; P o F = nombres, pronombres y familia) */
+        var rol = r && (x.k === 'nork' || x.k === 'nori' || x.k === 'norekin' || (x.k === 'nor' && fr === 'nor')) ? r[x.k] : null;
+        var rolak = uniq(sc.rolak.map(function(w){ return lem(w, 'iz'); }));
+        if (rol === 'R' && rolak.length) x.ausaz = rolak;
+        else if (rol === 'P' || rol === 'F') x.ausaz = pers.filter(function(id){ return rolak.indexOf(id) < 0; });
+        if (!x.ausaz || !x.ausaz.length) x.ausaz = x.k === 'nor' && fr !== 'nor' && r && !r.nor ? [] : lauak(x.taldeak);
+      });
       return s;
     }
 
@@ -181,7 +197,7 @@
       for (var n = 0; n < 40; n++){
         var x = JSON.parse(JSON.stringify(st)), zer = pick(['h', 'h', 'h', 'denbora']);
         if (zer === 'denbora'){ x.denbora = pick(K.denbora.filter(function(d){ return d.id !== st.denbora; })).id; }
-        else { var s = pick(hs), alt = lauak(s.taldeak).filter(function(id){ return String(id) !== String(st.h[s.k]); }); if (!alt.length) continue; x.h[s.k] = pick(alt); }
+        else { var s = pick(hs), alt = s.ausaz.filter(function(id){ return String(id) !== String(st.h[s.k]); }); if (!alt.length) continue; x.h[s.k] = pick(alt); }
         if (ona(x)) return { st:x, zer:zer === 'denbora' ? 'denbora' : s.k };
       }
       return null;
@@ -190,7 +206,7 @@
       var pick = ausazkoa(rnd), lista = eszenakoAditzak(scId);
       for (var n = 0; n < 60; n++){
         var a = pick(lista), st = hasiera({ eszena:scId, aditza:a.id, markoa:a.markoa, denbora:pick(K.denbora).id, prot:(o && o.prot) });
-        hutsuneak(st).forEach(function(s){ if (st.h[s.k] && rnd() < .6){ var c = lauak(s.taldeak); var v = c[Math.floor(rnd() * c.length)]; var y = JSON.parse(JSON.stringify(st)); y.h[s.k] = v; if (ona(y)) st = y; } });
+        hutsuneak(st).forEach(function(s){ if (st.h[s.k] && rnd() < .6 && s.ausaz.length){ var c = s.ausaz; var v = c[Math.floor(rnd() * c.length)]; var y = JSON.parse(JSON.stringify(st)); y.h[s.k] = v; if (ona(y)) st = y; } });
         if (ona(st)) return st;
       }
       return hasiera({ eszena:scId });
@@ -459,12 +475,67 @@
       return { ok:false, mezua:'«' + v + '»' + (o ? ' es ' + o.lbl + ' de «' + G.e.eu + '».' : ' no es una forma de «' + G.e.eu + '».') + ' Era «' + G.erantzunak[0] + '».' };
     }
     function geruzaDe(k){ for (var c = 1; c <= 3; c++) if (SORTU_K[c].indexOf(k) >= 0) return c; return 1; }
+    /* una pregunta concreta de Sortu (para el repaso de lo fallado) */
+    function sortuItema(eId, k, zergatik){ var e = ent(eId); if (!e) return null; var er = erantzunak(e, k); return er.length ? { e:e, k:k, erantzunak:er, zergatik:zergatik || '' } : null; }
+
+    /* ── Probatu también con las casillas de sustitución: una fila por opción, con sus alternativas «a / b» ── */
+    function praktikakOsoak(sit){
+      var out = praktikak(sit).map(function(r){ return { id:sit.id + '|' + r.eu, es:r.es, eu:r.eu, variantes:[r.eu] }; });
+      errenkadak(sit).forEach(function(r){
+        if (r.mota !== 'ordezkatu' || !r.o || r.o.length !== 1 || (r.eu.match(/\{\d\}/g) || []).length !== 1) return;
+        r.o[0].forEach(function(op){
+          var alts = String(op[1]).split(' / ').map(function(x){ return x.trim(); }).filter(Boolean);
+          var vs = alts.map(function(a){ return r.eu.replace('{0}', a); });
+          if (tokenak(vs[0]).length > 14) return;
+          out.push({ id:sit.id + '|' + r.eu + '|' + op[1], es:r.es.replace('{0}', op[0]), eu:vs.join(' / '), variantes:vs, ordezkatu:true });
+        });
+      });
+      return out;
+    }
+    /* comparar con la mejor de varias variantes */
+    function konparatuOnena(variantes, testua){
+      var best = null;
+      variantes.forEach(function(v){ var r = konparatu(v, testua); r.eredua = v; if (!best || r.ok || (!best.ok && r.asmatuak - r.diff.length / 100 > best.asmatuak - best.diff.length / 100)) if (!best || !best.ok) best = r; });
+      return best;
+    }
+
+    /* ═════════ Elkarrizketa osoa: una conversación entera de la escena ═════════
+       agurra (Mintzamena o01) → turnos que genera el motor con palabras de la escena (zu → ni) →
+       eskerrak (Mintzamena o08) → «Ez horregatik. Agur!» */
+    function formulak(MZ, sitId){ var s = sitBilatu(MZ, sitId); if (!s) return []; var out = []; errenkadak(s).forEach(function(r){ if (r.mota === 'esaldia') r.variantes.forEach(function(v){ out.push({ eu:v, es:r.es }); }); }); return out; }
+    function formulaZuzendu(aukerak, testua, baztertu){
+      var t = String(testua || '').trim(); if (!t) return null;
+      var ok = aukerak.filter(function(a){ return !(baztertu || []).some(function(b){ return tokenak(b).join(' ') === tokenak(a.eu).join(' '); }); });
+      var r = konparatuOnena(ok.map(function(a){ return a.eu; }), t);
+      return { ok:!!(r && r.ok), eredua:r ? r.eredua : '', diff:r ? r.diff : [], aukerak:ok };
+    }
+    function elkarrizketaOsoa(MZ, scId, rnd, o){
+      rnd = rnd || Math.random; o = o || {};
+      var sc = eszena(scId), n = o.txandak || 4, txandak = [], erabiliak = {}, kasuak = {};
+      for (var i = 0; i < 80 && txandak.length < n; i++){
+        var st = berria(sc.id, rnd, { prot:o.prot }), ad = String(st.aditza) + st.markoa;
+        if (erabiliak[ad] && i < 60) continue;
+        var aukerak = argudioak(eraiki(st).piezak).map(gakoaDe).filter(function(k){ return k !== 'denbora'; });
+        var hautagaiak = aukerak.filter(function(k){ return !kasuak[k]; });
+        var k = (hautagaiak.length ? hautagaiak : aukerak)[Math.floor(rnd() * Math.max(1, (hautagaiak.length ? hautagaiak : aukerak).length))];
+        if (!k) continue;
+        var G = galdetu(st, { kasua:k, zu:true });
+        if (G.falta) continue;
+        G.st = st; txandak.push(G); erabiliak[ad] = 1; kasuak[k] = (kasuak[k] || 0) + 1;
+      }
+      var hiztuna = sc.rolak[0] || 'lagun';
+      var agurrak = formulak(MZ, 'o01'), eskerrak = formulak(MZ, 'o08');
+      var agurra = agurrak.find(function(a){ return /egun on/i.test(a.eu); }) || agurrak[0];
+      return { eszena:sc.id, hiztuna:hiztuna, agurra:agurra, agurrak:agurrak, eskerrak:eskerrak,
+        erantzuna:eskerrak.find(function(a){ return /horregatik/i.test(a.eu); }) || null, txandak:txandak };
+    }
 
     return { ent:ent, bizia:bizia, pieza:pieza, ADITZAK:ADITZAK,
       galderaAukerak:galderaAukerak, galdetu:galdetu, galdetzailea:galdetzailea, erantzunaZuzendu:erantzunaZuzendu, idatziaZuzendu:idatziaZuzendu, gakoaDe:gakoaDe,
       galderaMota:galderaMota, mzGalderak:mzGalderak, mzZuzendu:mzZuzendu,
       GIDOIAK:GIDOIAK, etapak:etapak, errenkadak:errenkadak, faltaHiztegian:faltaHiztegian, praktikak:praktikak, konparatu:konparatu,
-      SORTU_K:SORTU_K, sortuHitzak:sortuHitzak, sortuGaldera:sortuGaldera, sortuZuzendu:sortuZuzendu, geruzaDe:geruzaDe, tokenak:tokenak, markoak:markoak, eszenakoAditzak:eszenakoAditzak, eredua:eredua, taldeak:taldeak, hutsuneak:hutsuneak,
+      SORTU_K:SORTU_K, sortuHitzak:sortuHitzak, sortuGaldera:sortuGaldera, sortuZuzendu:sortuZuzendu, geruzaDe:geruzaDe, tokenak:tokenak,
+      sortuItema:sortuItema, praktikakOsoak:praktikakOsoak, konparatuOnena:konparatuOnena, formulak:formulak, formulaZuzendu:formulaZuzendu, elkarrizketaOsoa:elkarrizketaOsoa, markoak:markoak, eszenakoAditzak:eszenakoAditzak, eredua:eredua, taldeak:taldeak, hutsuneak:hutsuneak,
       hasiera:hasiera, eraiki:eraiki, ebaluatu:ebaluatu, testua:testua, ona:ona, aldaera:aldaera, berria:berria, HAUSTURAK:HAUSTURAK, hautsi:hautsi, hausturak:hausturak,
       auxIrakurketak:auxIrakurketak, auxAzalpena:auxAzalpena, auxZuzendu:auxZuzendu, PERS_LBL:PERS_LBL, PERS_NORK:PERS_NORK, PERS_NORI:PERS_NORI, BIZI:BIZI };
   }

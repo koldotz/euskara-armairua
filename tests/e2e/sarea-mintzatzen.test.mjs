@@ -100,7 +100,7 @@ export default async function(t){
   t.ok(await p.ev(`document.querySelectorAll('#g-etapak .stage').length === 5 && document.querySelectorAll('#g-etapa .rows li').length > 5`), 'el guion Dendan tiene sus 5 etapas y las frases de la primera');
   await p.ev(`document.querySelectorAll('#g-etapak .stage')[1].click()`); await p.sleep(200);
   t.ok(/d01/.test(await p.ev(`document.querySelector('#g-etapa').textContent`)) && await p.ev(`!!document.querySelector('#g-etapa a[href="a1.html#mz-d01"]')`), 'la etapa 2 es d01 · Janari-dendan, con su enlace a Mintzamena en A1');
-  await p.ev(`document.getElementById('g-pr-in').value = SM.probatu().eu; document.getElementById('g-pr-go').click()`); await p.sleep(150);
+  await p.ev(`document.getElementById('g-pr-in').value = SM.probatu().variantes[0]; document.getElementById('g-pr-go').click()`); await p.sleep(150);
   t.ok(await p.ev(`!!document.querySelector('#g-pr-res .msg.ok')`), '«Probatu»: la frase de Mintzamena escrita bien sale bien');
   await p.ev(`document.getElementById('g-pr-in').value = 'zerbait txarto'; document.getElementById('g-pr-go').click()`); await p.sleep(150);
   t.ok(await p.ev(`!!document.querySelector('#g-pr-res .msg.bad') && !!document.querySelector('#g-pr-res .diff')`), 'escrita mal: lo que falta y lo que sobra, palabra a palabra');
@@ -110,6 +110,23 @@ export default async function(t){
   await p.ev(`document.getElementById('s-in').value = SM.sortu().erantzunak[0]; document.getElementById('s-go').click()`); await p.sleep(150);
   t.ok(await p.ev(`!!document.querySelector('#s-res .msg.ok')`) && await p.ev(`JSON.stringify([SM.sortu().e.eu, SM.sortu().k])`) !== s1, 'la forma buena sale bien y pasa a otra palabra');
   t.ok(await p.ev(`document.querySelectorAll('#s-bars .bar').length === 13 && document.querySelectorAll('#s-geruzak span.on').length >= 1`), 'las barras de los 13 casos y las capas abiertas');
+
+  // etapa hecha con tres frases bien
+  for (let i = 0; i < 2; i++) { await p.ev(`document.getElementById('g-pr-next').click()`); await p.sleep(80); await p.ev(`document.getElementById('g-pr-in').value = SM.probatu().variantes[0]; document.getElementById('g-pr-go').click()`); await p.sleep(120); }
+  t.ok(await p.ev(`document.querySelectorAll('#g-etapak .stage')[1].classList.contains('done') && (SM.egoera().eginak.d01 || []).length >= 3`), 'con tres frases escritas bien, la etapa d01 queda hecha (✓)');
+  // repaso espaciado: lo fallado vuelve a las 3 preguntas
+  const fallo = await p.ev(`(function(){ var g = SM.sortu(); document.getElementById('s-in').value = 'xx'; document.getElementById('s-go').click(); return g.e.eu + '|' + g.k; })()`); await p.sleep(100);
+  t.ok(/pendiente/.test(await p.ev(`document.getElementById('s-rep').textContent`)), 'la forma fallada entra en el repaso: ' + fallo);
+  const vistas = [];
+  for (let i = 0; i < 4; i++) { vistas.push(await p.ev(`SM.sortu().e.eu + '|' + SM.sortu().k`)); await p.ev(`document.getElementById('s-in').value = SM.sortu().erantzunak[0]; document.getElementById('s-go').click()`); await p.sleep(100); }
+  t.ok(vistas.slice(1).includes(fallo), 'y vuelve a salir al cabo de unas preguntas: ' + vistas.join(', '));
+
+  // ═════════ Elkarrizketa osoa
+  await p.ev(`location.hash = 'elkarrizketa'`); await p.sleep(250);
+  await p.ev(`document.getElementById('eo-start').click()`); await p.sleep(150);
+  const pasos = await p.ev(`(function(){ var E = SM.osoa().E; return JSON.stringify(['Egun on!'].concat(E.txandak.map(function(G, i){ return i === 1 ? G.erantzuna[1].form + ' ' + G.aaux + ' ' + G.erantzuna[0].form : G.testua; })).concat(['Eskerrik asko'])); })()`);
+  for (const a of JSON.parse(pasos)) { await p.ev(`document.getElementById('eo-in').value = ${JSON.stringify(a)}; document.getElementById('eo-go').click()`); await p.sleep(80); }
+  t.ok(/5 de 6/.test(await p.ev(`document.querySelector('#eo-log .sum').textContent`)) && /Agur/.test(await p.ev(`document.getElementById('eo-log').textContent`)) && await p.ev(`document.getElementById('eo-write').hidden`), 'una conversación entera: saludo, cuatro turnos (uno con el foco detrás del verbo, mal), gracias y «Ez horregatik. Agur!» → 5 de 6');
 
   t.ok(!p.errs.length, 'sin errores de JavaScript' + (p.errs.length ? ' — ' + p.errs.slice(0, 2).join(' | ') : ''));
   await p.close();

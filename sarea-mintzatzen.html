@@ -81,7 +81,7 @@ nav.tabs span{opacity:.6;cursor:default}
 nav.tabs small{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
 .view{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:960px){ .view{grid-template-columns:minmax(0,1fr)} #v-esaldia > div:last-child{order:-1}
-  #v-elkarrizketa > div{display:contents} #v-elkarrizketa .panel{margin-top:0} #kp-dlg{order:1} #kp-tx{order:2} #kp-mz{order:3} #kp-qt{order:4} }
+  #v-elkarrizketa > div{display:contents} #v-elkarrizketa .panel{margin-top:0} #kp-dlg{order:1} #kp-tx{order:2} #kp-osoa{order:3} #kp-mz{order:4} #kp-qt{order:5} }
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:var(--shadow)}
 .panel + .panel{margin-top:16px}
 .panel > .eyebrow{display:block;margin-bottom:10px}
@@ -159,6 +159,12 @@ input[type=text],select{font:inherit;font-size:14px;color:var(--ink);background:
 .tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tile{font:500 15px var(--f-mono);padding:5px 10px;border-radius:var(--r);border:1.5px solid currentColor;background:var(--surface);cursor:pointer}
 .tile[disabled]{opacity:.3;cursor:default}
+.log{margin-top:10px;max-height:520px;overflow:auto}
+.log .note{font:13px/1.4 var(--f-ui);margin-left:74px;padding:4px 8px;border-radius:var(--r)}
+.log .note.ok{background:var(--sea-soft);color:var(--ok)} .log .note.bad{background:var(--iron-soft);color:var(--iron)} .log .note.info{background:var(--surface-2);color:var(--ink)}
+.log .sum{font:500 14px/1.5 var(--f-ui);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.stage .ok{font:600 11px var(--f-mono);color:var(--ok)}
+.stage.done{border-color:var(--ok)}
 .mzq{margin-top:10px;border-left:3px solid var(--sea);padding:4px 0 4px 12px}
 .mzq b{display:block;font:500 17px var(--f-mono)}
 .mzq small{font:13px var(--f-ui);color:var(--muted)}
@@ -285,6 +291,13 @@ input[type=text],select{font:inherit;font-size:14px;color:var(--ink);background:
         <div class="actions"><button type="button" class="btn primary small" id="k-check">Egiaztatu</button><button type="button" class="btn small" id="k-reset">Ezabatu</button><button type="button" class="btn small" id="k-show">Ikusi erantzuna</button></div>
         <div id="k-res" aria-live="polite"></div>
       </div>
+      <div class="panel" id="kp-osoa">
+        <span class="eyebrow">Elkarrizketa osoa · una conversación entera de la escena</span>
+        <p class="lbl">Saludo y despedida de Mintzamena; en medio, cuatro preguntas que genera el motor con palabras de la escena. Responde escribiendo, como en una conversación de verdad: frase entera o corta.</p>
+        <div class="dlg log" id="eo-log"></div>
+        <div class="more" id="eo-write" hidden><input type="text" id="eo-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="Idatzi…"><button type="button" class="btn primary small" id="eo-go">Erantzun</button></div>
+        <div class="actions"><button type="button" class="btn small primary" id="eo-start">▶ Hasi elkarrizketa</button><span class="lbl" id="eo-n" aria-live="polite"></span></div>
+      </div>
       <div class="panel" id="kp-mz">
         <span class="eyebrow">Mintzamenako galderak · preguntas reales para responder escribiendo</span>
         <div class="chips" id="k-mz-g"></div>
@@ -313,6 +326,7 @@ input[type=text],select{font:inherit;font-size:14px;color:var(--ink);background:
         <div class="more"><input type="text" id="g-pr-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La frase en euskera" placeholder="Euskaraz…"></div>
         <div class="actions"><button type="button" class="btn primary small" id="g-pr-go">Egiaztatu</button><button type="button" class="btn small" id="g-pr-next">↻ Beste bat</button><button type="button" class="btn small" id="g-pr-show">Ikusi</button></div>
         <div id="g-pr-res" aria-live="polite"></div>
+        <p class="lbl" id="g-pr-n" style="margin-top:8px"></p>
       </div>
       <div class="panel">
         <span class="eyebrow">Sortu · escribe la forma</span>
@@ -320,6 +334,7 @@ input[type=text],select{font:inherit;font-size:14px;color:var(--ink);background:
         <div class="actions"><button type="button" class="btn primary small" id="s-go">Egiaztatu</button><button type="button" class="btn small" id="s-hint">Pista</button><button type="button" class="btn small" id="s-next">↻ Beste bat</button></div>
         <div id="s-res" aria-live="polite"></div>
         <p class="lbl" id="s-why" style="margin-top:8px"></p>
+        <p class="lbl" id="s-rep"></p>
         <div class="layers-st" id="s-geruzak"></div>
         <div class="bars" id="s-bars"></div>
         <p class="lbl" style="margin-top:8px">Una sola cuenta de fallos para toda la web (<code>euskara-pisuak</code>, viaja con tu perfil): la suben y la bajan Elkarrizketa, «Zuk osatu», Sortu y Lan-mahaia; un fallo de un caso sube también su tema de Geruzak, que es lo que mira «Hoy te toca» en Lan-mahaia. Los fallos de frase van además a Nire akatsak.</p>

@@ -143,4 +143,31 @@ export default async function(t){
   t.ok(g0[13] === 3 && JSON.parse(store['euskara-pisuak']).g[12] === 2, 'la primera vez recoge los pesos viejos de Lan-mahaia');
   P.gordeGaiak({ 13:1.5, 6:0 });
   t.ok(JSON.stringify(JSON.parse(store['euskara-pisuak']).g) === '{"13":1.5}', 'Lan-mahaia guarda sus temas en la misma cuenta');
+
+  // ═════════ Elkarrizketa osoa
+  let eoN = 0; const eoBad = []; seed = 21;
+  for (let i = 0; i < 120; i++) {
+    const sc = K.eszenak[i % K.eszenak.length].id, E = S.elkarrizketaOsoa(MZ, sc, rnd);
+    eoN += E.txandak.length;
+    if (E.txandak.length !== 4) eoBad.push(sc + ': ' + E.txandak.length + ' turnos');
+    E.txandak.forEach(G => { if (!S.idatziaZuzendu(G, G.testua).ok || !S.idatziaZuzendu(G, G.erantzuna[0].form).ok) eoBad.push(sc + ': ' + G.testua); });
+    if (new Set(E.txandak.map(G => String(G.st.aditza) + G.st.markoa)).size < 3) eoBad.push(sc + ': verbos repetidos');
+  }
+  t.ok(!eoBad.length, `120 conversaciones enteras, ${eoN} turnos: cuatro por conversación, verbos variados, y la respuesta modelo y la corta salen bien` + (eoBad.length ? ' — ' + eoBad.slice(0, 3).join(' | ') : ''));
+  const E1 = S.elkarrizketaOsoa(MZ, 'jatetxea', rnd);
+  t.ok(E1.hiztuna === 'zerbitzari' && /egun on/i.test(E1.agurra.eu) && /horregatik/i.test(E1.erantzuna.eu), 'en el restaurante habla el camarero; saludo y respuesta de Mintzamena (o01, o08)');
+  t.ok(E1.txandak.every(G => G.txandak === undefined && !/ohea|anbulatorio|farmazia/i.test(G.testua)), 'el generador no mezcla cosas ni lugares de otras escenas en el restaurante: ' + E1.txandak.map(G => G.testua).join(' | '));
+  t.ok(S.formulaZuzendu(E1.agurrak, 'kaixo').ok && S.formulaZuzendu(E1.eskerrak, 'mila esker', [E1.erantzuna.eu]).ok && !S.formulaZuzendu(E1.eskerrak, 'ez horregatik', [E1.erantzuna.eu]).ok, 'saludar y dar las gracias con fórmulas de Mintzamena («Ez horregatik» no vale para dar las gracias)');
+  // generación coherente: con jan en casa, solo comidas; con joan, el destino puede ser una persona
+  let jan = []; seed = 2;
+  for (let i = 0; i < 200; i++) { const st = S.berria('etxea', rnd); const B = S.eraiki(st); if (B.info.ve.eu === 'jan') jan.push(B.piezak.find(p => p.slot === 'NOR').lemma); }
+  t.ok(jan.length > 5 && jan.every(w => ['gosari', 'bazkari', 'afari'].includes(w)), 'en casa, «jan» solo genera comidas del patrón: ' + [...new Set(jan)].join(', '));
+
+  // ═════════ Probatu con las casillas de sustitución y repaso de Sortu
+  const d01 = S.etapak(MZ, 'denda')[1], po = S.praktikakOsoak(d01);
+  t.ok(po.some(r => r.ordezkatu) && new Set(po.map(r => r.id)).size === po.length, `d01 da ${po.length} frases para «Probatu», con las opciones de las casillas de sustitución, cada una con su id`);
+  const alt = po.find(r => r.variantes.length > 1);
+  t.ok(!alt || S.konparatuOnena(alt.variantes, alt.variantes[1]).ok, 'una opción con alternativas («a / b») acepta cualquiera de ellas');
+  const it = S.sortuItema(M.lemma('amona', 'iz').id, 'nori', 'Repaso');
+  t.ok(it && it.erantzunak[0] === 'amonari' && S.sortuZuzendu(it, 'amonari').ok, 'Sortu puede volver a preguntar una forma concreta (repaso): amona + NORI → amonari');
 }
