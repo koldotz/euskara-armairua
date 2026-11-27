@@ -2,7 +2,7 @@
    Cachea las páginas y datos del sitio para que funcione sin conexión
    (uso en clase). Estrategia: stale-while-revalidate para el mismo origen;
    las fuentes/CDN y Supabase van siempre a la red (fuera de scope).      */
-var CACHE = 'armairua-v26';
+var CACHE = 'armairua-v27';
 var ASSETS = [
   'index.html', 'ikasgela.html', 'gramatika.html', 'glosario.html', 'geruzak.html',
   'a1.html', 'a2.html',
@@ -10,7 +10,7 @@ var ASSETS = [
   'gramatika-sakonean.html', 'bakarka-hiztegia.html', 'bakarka-hiztegia.json',
   'bakarka-1-sintesia.html', 'bakarka-3-sintesia.html',
   'buruko-neurona.html', 'armairua-buruko-neurona-data.js', 'armairua-buruko-neurona-motorra.js', 'armairua-buruko-neurona.js',
-  'lan-mahaia.html', 'lan-mahaia/katalogoa.json', 'armairua-testu-librea.js',
+  'lan-mahaia.html', 'lan-mahaia/katalogoa.json', 'lan-mahaia-udazkena.html', 'armairua-testu-librea.js',
   'sarea-mintzatzen.html', 'armairua-sarea-mintzatzen-motorra.js', 'armairua-sarea-mintzatzen.js', 'armairua-pisuak.js',
   'armairua-gramatika-data.js', 'armairua-glosario.js', 'armairua-export.js',
   'armairua-a1-plan.js', 'armairua-a1-data.js', 'armairua-esaldiak-data.js',

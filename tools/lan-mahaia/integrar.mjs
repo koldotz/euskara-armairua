@@ -86,7 +86,7 @@ ${hubCss.join('\n')}
 
 // textos de maqueta → textos de la web
 h = rep(h, '<div class="eyebrow">Maqueta · armairua</div>', '<div class="eyebrow">Tresnak · ariketen mahaia</div>');
-h = rep(h, /<p class="lead">Una sola mesa de trabajo[^<]*<\/p>/, '<p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>', 'entradilla');
+h = rep(h, /<p class="lead">Una sola mesa de trabajo[^<]*<\/p>/, '<p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>\n    <p class="lead">También: <a href="lan-mahaia-udazkena.html"><b>Udazkena · Euskaltegia</b></a>, las fichas de clase de este otoño (A1 y B1) y Arian A1, con la infografía de casos, el motor de auxiliares y el glosario.</p>', 'entradilla');
 h = rep(h, '\n    <a href="#bidea" data-v="bidea">Por dónde empezar</a>', '', 'pestaña Bidea');
 h = rep(h, /\n  <!-- BIDEA -->[\s\S]*?\n  <\/section>\n/, '', 'vista Bidea');
 h = rep(h, '<span class="eyebrow">Nire akatsak · por tema de Geruzak</span>', '<span class="eyebrow">Tus fallos · por tema de Geruzak</span>');
