@@ -46,6 +46,8 @@ export default async function(t){
       }
     }
   }
+  const sinEs = []; Object.values(D.e).forEach(ts => Object.values(ts).forEach(l => l.forEach(x => { if (!x[3] || !/\p{L}/u.test(x[3])) sinEs.push(x[0]); })));
+  t.ok(!sinEs.length, 'cada frase lleva su traducción al castellano' + (sinEs.length ? ' — faltan ' + sinEs.length + ': ' + sinEs.slice(0, 3).join(' | ') : ''));
   t.ok(n > 0, n + ' frases públicas para ' + Object.keys(D.e).length + ' verbos');
   t.ok(!bad.length, 'cada frase tiene el verbo en la forma de su tiempo y un auxiliar compatible' + (bad.length ? ' — ' + bad.slice(0, 3).join(' | ') : ''));
   t.ok(!err.length, 'el analizador de armairua las lee sin errores' + (err.length ? ' — ' + err.slice(0, 3).join(' | ') : ''));

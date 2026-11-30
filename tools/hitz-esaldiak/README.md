@@ -17,6 +17,10 @@ Se aplica la norma de armairua: **los libros comerciales no se usan**.
 - Primero se eligen las del material que armairua ya publica (Aisa, Ostalaritza y Mintzamena) y después las de **exámenes, fichas del euskaltegi y unidades de HABE**.
 - En el nombre de la fuente se quitan los nombres de personas y los restos de Word (`LABEL` en `bilatu.mjs`).
 
+## Traducción al castellano
+
+Debajo de cada frase va su traducción, sola y sin análisis. Mintzamena y Ostalaritza traen la suya; las demás están en `itzulpenak.json` (hechas por Claude el 30-11-2026). Si al volver a generar sale una frase nueva, `bilatu.mjs` avisa y la prueba falla hasta que se añade su traducción a ese fichero.
+
 ## Volver a generar
 
 1. **Corpus de texto.** Hay que hacerlo una vez, o cuando cambie la carpeta EUS. Va en `~/.armairua-corpus` y se monta con los scripts de `tools/procedencia`:

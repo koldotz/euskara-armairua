@@ -42,6 +42,7 @@ export default async function(t){
   t.ok(ex.n > 0 && ex.pz > ex.n * 2, 'etorri: frases de los documentos con sus piezas (' + ex.n + ' frases, ' + ex.pz + ' piezas, tiempos ' + ex.ts + ')');
   t.ok(ex.aux > 0 && ex.gram, 'cada frase explica el tiempo y el auxiliar se lee como espejo de sus argumentos');
   t.ok(ex.cnt > 0, 'la tabla de tiempos dice cuántas frases hay de cada tiempo');
+  t.ok(await p.ev(`[...document.querySelectorAll('#exs .ex')].every(c => { const e = c.querySelector('.ex-es'); return e && e.textContent.trim() && e.previousElementSibling.classList.contains('pcs') && !e.querySelector('.pz'); })`), 'cada frase lleva debajo su traducción al castellano, sola y sin piezas');
   await p.ev(`document.querySelector('#drawer td.cnt a').click()`); await p.sleep(400);
   if (shots) { await p.ev(`document.querySelector('#exs').scrollIntoView()`); await p.sleep(300); await p.shot(path.join(shots, 'ficha-frases.png')); }
   await p.ev(`document.querySelector('.kat[data-c="iz"]').click()`); await p.sleep(150);

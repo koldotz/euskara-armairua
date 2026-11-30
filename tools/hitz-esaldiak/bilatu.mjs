@@ -30,6 +30,8 @@ import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const C = (process.env.CORPUS_DIR || process.env.HOME + '/.armairua-corpus') + '/';
 const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// traducciones al castellano hechas a mano (por Claude) para las frases que no la traen
+const ITZ = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/hitz-esaldiak/itzulpenak.json'), 'utf8')).frases;
 const MAX_PUB = 3, MAX_PRIV = 3;
 
 // ── motor y analizador de armairua
@@ -224,7 +226,8 @@ for (const [h, ids] of Object.entries(cand)) {
       const hasV = a.ps.some(p => p.mota === 'aditza' || (t === 'si' && p.mota === 'aux'));
       if (!hasV) continue;
       if (pub === false && (OUT.pub[k] && (OUT.pub[k][t] || []).some(y => norm(y[0]) === norm(x.eu)))) continue;
-      chosen.push([x.eu, x.s, x.p, x.es].filter((v, j) => j < 3 || v));
+      // [eu, fuente, página, castellano, 1 si la traducción es de Claude]
+      chosen.push(x.es ? [x.eu, x.s, x.p, x.es] : [x.eu, x.s, x.p, ITZ[x.eu] || '', ITZ[x.eu] ? 1 : 0]);
     }
     if (chosen.length) { const o = pub ? OUT.pub : OUT.priv; (o[k] = o[k] || {})[t] = chosen; stats.onartuak += chosen.length; }
   }
@@ -244,13 +247,15 @@ const today = new Date().toISOString().slice(0, 10);
 const ALL = {};
 [OUT.pub, OUT.priv].forEach(o => Object.keys(o).forEach(k => Object.keys(o[k]).forEach(t => { ((ALL[k] = ALL[k] || {})[t] = ALL[k][t] || []).push(...o[k][t]); })));
 const P = pack(ALL);
-const head = desc => `/* ══ Armairua · Hitz-motorra — ${desc}\n   Generado por tools/hitz-esaldiak/bilatu.mjs el ${today}. No editar a mano.\n   Cada frase: [euskera, índice de fuente, página del PDF o null, castellano si la fuente lo trae].\n   Tiempos: oa presente perfecto · oh presente habitual · ge futuro · le pasado · lh pasado habitual · si sintético. */\n`;
+const head = desc => `/* ══ Armairua · Hitz-motorra — ${desc}\n   Generado por tools/hitz-esaldiak/bilatu.mjs el ${today}. No editar a mano.\n   Cada frase: [euskera, índice de fuente, página del PDF o null, castellano, 1 si la traducción es de Claude (si no, viene del documento)].\n   Tiempos: oa presente perfecto · oh presente habitual · ge futuro · le pasado · lh pasado habitual · si sintético. */\n`;
 fs.writeFileSync(path.join(ROOT, 'armairua-hitz-esaldiak.js'), head('frases sueltas de los documentos (material público, exámenes, fichas del euskaltegi y HABE; sin libros comerciales)') + 'var HITZ_ESALDIAK = ' + JSON.stringify({ bertsioa: 2, sortua: today, ...P }) + ';\n');
 // el antiguo fichero local ya no se usa
 fs.rmSync(path.join(ROOT, 'pribatua/hitz-esaldiak-pribatua.js'), { force: true });
 
 // ── informe
 const TL_ES = { oa: 'presente perfecto', oh: 'presente habitual', ge: 'futuro', le: 'pasado', lh: 'pasado habitual', si: 'sintético' };
+const sinItz = []; Object.values(ALL).forEach(ts => Object.values(ts).forEach(l => l.forEach(x => { if (!x[3]) sinItz.push(x[0]); })));
+if (sinItz.length) console.log('⚠ frases sin traducción (añadirlas a itzulpenak.json):\n  ' + sinItz.join('\n  '));
 const rep = { ...stats, publikoak: 0, pribatuak: 0, aditzak: 0, aditzDenborak: 0, denboraka: {}, zerrenda: {} };
 const all = new Set([...Object.keys(OUT.pub), ...Object.keys(OUT.priv)]);
 all.forEach(k => {

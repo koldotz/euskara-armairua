@@ -233,7 +233,7 @@ table.f td.k{font:600 11.5px var(--f-mono);color:var(--c,var(--ink-2));border-le
 .ex .pz b{font-size:15px}
 .ex-g{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font:13px/1.45 var(--f-ui);color:var(--ink-2)}
 .ex-g b{font:600 10.5px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
-.ex-es{font:italic 13.5px var(--f-ui);color:var(--ink-2);margin-top:6px}
+.ex-es{font:italic 14px/1.4 var(--f-ui);color:var(--ink-2);margin:2px 0 8px;padding-left:2px}
 .ex-src{font:12px var(--f-ui);color:var(--muted);margin-top:6px}
 table.f td.cnt a{font:600 12px var(--f-ui);color:var(--sea);text-decoration:none;white-space:nowrap}
 @media (max-width:980px){ .mapa,.tl,.bgrid{grid-template-columns:minmax(0,1fr)} .side{position:static} .kats{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:6px} .kat .b{display:none} }
@@ -261,7 +261,7 @@ table.f td.cnt a{font:600 12px var(--f-ui);color:var(--sea);text-decoration:none
   <section id="v-mapa"><div class="empty">Cargando el Hiztegia…</div></section>
   <section id="v-taldeak" hidden></section>
   <section id="v-bidea" hidden></section>
-  <footer class="small" style="margin-top:28px;max-width:100ch">Palabras, categorías, subcategorías, auxiliares y formas: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Las palabras de la lista A1 y de A2 · Ostalaritza que no están en él llevan la categoría deducida de su tema (borde discontinuo) y no tienen formas: no se generan sin revisar. Niveles de la ruta: A1 = lista A1 del curso; A2 = Bakarka 1 y A2 · Ostalaritza; B1 = Bakarka 3. Las cifras por nivel (≈1.500 / 2.500 / 3.250 palabras) son orientativas (Milton y Alexiou 2009, no son del euskera). Las frases bajo cada verbo son frases sueltas, sacadas de su ejercicio, de tus documentos de euskera sin libros comerciales (<code>tools/hitz-esaldiak</code>): Aisa, Ostalaritza, Mintzamena, exámenes, fichas del euskaltegi y unidades de HABE. El análisis de cada frase es el del motor de armairua. Tu progreso y tus grupos se guardan en <code>euskara-hitz-motorra</code> y viajan con tu perfil.</footer>
+  <footer class="small" style="margin-top:28px;max-width:100ch">Palabras, categorías, subcategorías, auxiliares y formas: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Las palabras de la lista A1 y de A2 · Ostalaritza que no están en él llevan la categoría deducida de su tema (borde discontinuo) y no tienen formas: no se generan sin revisar. Niveles de la ruta: A1 = lista A1 del curso; A2 = Bakarka 1 y A2 · Ostalaritza; B1 = Bakarka 3. Las cifras por nivel (≈1.500 / 2.500 / 3.250 palabras) son orientativas (Milton y Alexiou 2009, no son del euskera). Las frases bajo cada verbo son frases sueltas, sacadas de su ejercicio, de tus documentos de euskera sin libros comerciales (<code>tools/hitz-esaldiak</code>): Aisa, Ostalaritza, Mintzamena, exámenes, fichas del euskaltegi y unidades de HABE. La traducción al castellano viene del documento en Mintzamena y Ostalaritza; las demás son de Claude. El análisis de cada frase es el del motor de armairua. Tu progreso y tus grupos se guardan en <code>euskara-hitz-motorra</code> y viajan con tu perfil.</footer>
 </main>
 <aside id="drawer" class="drawer" hidden aria-label="Ficha de la palabra"></aside>
 <div id="tray" class="tray" hidden></div>
@@ -474,7 +474,7 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
     if (EXC[k]) return EXC[k];
     var out = {};
     var D = window.HITZ_ESALDIAK;
-    if (D && D.e && D.e[k]) Object.keys(D.e[k]).forEach(function(t){ D.e[k][t].forEach(function(y){ (out[t] = out[t] || []).push({ eu:y[0], src:D.iturriak[y[1]] || '', p:y[2], es:y[3] || '' }); }); });
+    if (D && D.e && D.e[k]) Object.keys(D.e[k]).forEach(function(t){ D.e[k][t].forEach(function(y){ (out[t] = out[t] || []).push({ eu:y[0], src:D.iturriak[y[1]] || '', p:y[2], es:y[3] || '', cl:y[4] === 1 }); }); });
     return (EXC[k] = out);
   }
   var TN = { oa:['Presente perfecto', 'orainaldi burutua'], oh:['Presente habitual', 'orainaldi ez burutua'], ge:['Futuro', 'geroaldia'], le:['Pasado', 'lehenaldi burutua'], lh:['Pasado habitual', 'lehenaldi ez burutua'], si:['Forma sintética', 'aditz trinkoa'] };
@@ -539,13 +539,15 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
         var pcs = el('div', 'pcs'); pcs.innerHTML = '<svg class="wires" aria-hidden="true"></svg>';
         a.osoa.forEach(function(p){ pcs.appendChild(pieceEl(p)); });
         c.appendChild(pcs);
+        esLine(c, x);
         var ul = el('ul', 'ex-g'); gram(a, t, w).forEach(function(l){ var li = el('li'); li.appendChild(el('b', null, l[0])); li.appendChild(document.createTextNode(l[1])); ul.appendChild(li); }); c.appendChild(ul);
-      } else c.appendChild(el('p', null, x.eu));
-    } else c.appendChild(el('p', null, x.eu));
-    if (x.es) c.appendChild(el('div', 'ex-es', '«' + x.es + '»'));
+      } else { c.appendChild(el('p', null, x.eu)); esLine(c, x); }
+    } else { c.appendChild(el('p', null, x.eu)); esLine(c, x); }
     var s = el('div', 'ex-src', x.src + (x.p ? ' · p. ' + x.p : '')); c.appendChild(s);
     return c;
   }
+  /* la traducción va justo debajo de la frase en euskera, sola y sin análisis */
+  function esLine(c, x){ if (!x.es) return; var d = el('div', 'ex-es', x.es); d.lang = 'es'; d.title = x.cl ? 'Traducción de Claude' : 'Traducción del documento'; c.appendChild(d); }
   function renderEx(w){
     var box = $('exs'); if (!box) return;
     var L = exList(w.k), ts = ['oa', 'oh', 'ge', 'le', 'lh', 'si'].filter(function(t){ return L[t] && L[t].length; });
