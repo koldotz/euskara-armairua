@@ -1,0 +1,201 @@
+{
+ "_": "Frases descartadas tras la revisión a mano (30-11-2026): incorrectas a propósito en las fichas de teoría o de corregir, cortadas, rotas por el OCR o metalingüísticas. bilatu.mjs no las vuelve a elegir.",
+ "frases": [
+  [
+   "Noiz ordainduko duzue otsailaren",
+   "cortada"
+  ],
+  [
+   "Ematen al duzue",
+   "cortada"
+  ],
+  [
+   "Egin ahal izan nuen Eziiz izan nuen egin",
+   "OCR roto"
+  ],
+  [
+   "Non aurkitu ditut esatea ahaztu zait.",
+   "incorrecta (ditudan)"
+  ],
+  [
+   "Zurekin lan egin egon nintzen",
+   "incorrecta"
+  ],
+  [
+   "Nik ekarri dut ere.",
+   "incorrecta (ere mal colocado: ficha de teoría)"
+  ],
+  [
+   "Ekarri du zuen",
+   "OCR roto"
+  ],
+  [
+   "Patata handik ekarri zuten ere.",
+   "incorrecta (ere mal colocado: ficha de teoría)"
+  ],
+  [
+   "Zer eta diruari ematen diozu halako balio handia?",
+   "dudosa"
+  ],
+  [
+   "Erabiltzen duzu edo erabili izan dugu landareen oliorik?",
+   "dudosa"
+  ],
+  [
+   "Joan da, etorri da, eraman du",
+   "lista, no frase"
+  ],
+  [
+   "Zertan? galderari erantzuten dio eta, horregatik, jarduera adierazten du.",
+   "metalingüística"
+  ],
+  [
+   "Nola? galderari erantzuten dio eta, beraz, bidea edo modua adierazten du.",
+   "metalingüística"
+  ],
+  [
+   "Ez diot erantzun deitu.",
+   "incorrecta"
+  ],
+  [
+   "Lurrera erori da eta negarrez. hasi da.",
+   "puntuación rota"
+  ],
+  [
+   "Guk ez dugu erosiko ere.",
+   "incorrecta (ere mal colocado)"
+  ],
+  [
+   "Galdegaia aditzetan: Esan dio eta esan egin dio",
+   "metalingüística"
+  ],
+  [
+   "Opariak eskaintzen ditugu senideak, lagunak eta lankideak.",
+   "incorrecta (senideei…)"
+  ],
+  [
+   "Zapia eskaini zion malkoak",
+   "dudosa"
+  ],
+  [
+   "Nik ez dizut eskatu iluna.",
+   "dudosa"
+  ],
+  [
+   "Ea Bermeora noiz etorriko da galdetu diot.",
+   "incorrecta (etorriko den)"
+  ],
+  [
+   "Urrian ezagutu zuten elkar eta hiru ezkondu ziren.",
+   "dudosa (OCR)"
+  ],
+  [
+   "Azken 15 urteetan elizan sartu ez eta orain, elizan ezkondu da Koldo.",
+   "dudosa"
+  ],
+  [
+   "Eguzkia batzuetan azaldu da, baina beste joera batzuetan hodeiek ezkutatu dute",
+   "dudosa"
+  ],
+  [
+   "Galdu zen ume",
+   "cortada"
+  ],
+  [
+   "Hartu ez hartu gelditu zen",
+   "dudosa"
+  ],
+  [
+   "Mirenek gehienetan autobusa hartu, lotan geratzen da eta.",
+   "dudosa"
+  ],
+  [
+   "Atariko geratu naiz lagunekin.",
+   "incorrecta"
+  ],
+  [
+   "Gure auzora doa, baina ez da heltzen gure",
+   "cortada"
+  ],
+  [
+   "Ere bai han hil zuen behia.",
+   "incorrecta"
+  ],
+  [
+   "Bere herria ezagutzen gabe hil zen",
+   "incorrecta (ezagutu gabe)"
+  ],
+  [
+   "Gure haurrek ez dute ikasten mundura",
+   "dudosa"
+  ],
+  [
+   "Ez, lagunek ez ikusi dituzte gurasoak.",
+   "incorrecta"
+  ],
+  [
+   "Hitzetik hortzera ikusten dut mutil hori.",
+   "uso dudoso del modismo (ejercicio)"
+  ],
+  [
+   "Beti edan izan da garagardoa Euskal Herrian.",
+   "izan aspectual, no el verbo izan"
+  ],
+  [
+   "Eman hala jaten zuten belarra.",
+   "dudosa"
+  ],
+  [
+   "Non jarriko duzu lapikoa, sua",
+   "cortada"
+  ],
+  [
+   "Hainbat mutilei kontatu diezu hori.",
+   "incorrecta (hainbat mutili)"
+  ],
+  [
+   "Berehala pasatuko da du gora",
+   "OCR roto"
+  ],
+  [
+   "Ez duzu sinetsiko, baina jende pentsatzen du horrela.",
+   "incorrecta (jendeak)"
+  ],
+  [
+   "Sukaldaria aldatu dute, baina lehengo tabernan bezain prestatzen du dena.",
+   "dudosa"
+  ],
+  [
+   "Ez nuen ulertu Elgoibarren Hitzak egin gaitu",
+   "rota"
+  ],
+  [
+   "Ez dut ezer ez ulertu",
+   "incorrecta"
+  ],
+  [
+   "Zure semea gurekin, etxeko atarian bakarrik aurkitu dugu eta.",
+   "fragmento"
+  ],
+  [
+   "Ez dut gogoratzen noiz",
+   "cortada"
+  ],
+  [
+   "Ederra da baserri hura, baina oso garestia da haserretuko naiz",
+   "incoherente"
+  ],
+  [
+   "Praka laburrak laster, berokia jantzi dut",
+   "dudosa"
+  ],
+  [
+   "Goizean Partenon ikusi dugu eta orain lasai gaude Atenasekin kaleetan.",
+   "dudosa"
+  ],
+  [
+   "Kontatu argazkia aurkitu dugu barruan",
+   "rota"
+  ]
+ ]
+}

@@ -22,6 +22,14 @@ export default async function(t){
   t.ok(await p.ev(`!document.getElementById('drawer').hidden && /etorri naiz/.test(document.getElementById('drawer').textContent)`), 'la ficha de etorri enseña «etorri naiz» con su auxiliar');
   t.ok(await p.ev(`/nator/.test(document.getElementById('drawer').textContent)`), 'y su tabla sintética (nator…)');
   if (shots) await p.shot(path.join(shots, 'ficha-verbo.png'));
+  // frases de los documentos bajo la ficha, analizadas con el motor
+  await p.sleep(400);
+  const ex = JSON.parse(await p.ev(`JSON.stringify({ n: document.querySelectorAll('#exs .ex').length, pz: document.querySelectorAll('#exs .ex .pz').length, aux: document.querySelectorAll('#exs .ex .pz.k-aux .mirror i').length, gram: [...document.querySelectorAll('#exs .ex-g')].every(u => /Tiempo/.test(u.textContent)), ts: [...document.querySelectorAll('#exs .ext')].map(s => s.id).join(','), cnt: document.querySelectorAll('#drawer td.cnt a').length })`));
+  t.ok(ex.n > 0 && ex.pz > ex.n * 2, 'etorri: frases de los documentos con sus piezas (' + ex.n + ' frases, ' + ex.pz + ' piezas, tiempos ' + ex.ts + ')');
+  t.ok(ex.aux > 0 && ex.gram, 'cada frase explica el tiempo y el auxiliar se lee como espejo de sus argumentos');
+  t.ok(ex.cnt > 0, 'la tabla de tiempos dice cuántas frases hay de cada tiempo');
+  await p.ev(`document.querySelector('#drawer td.cnt a').click()`); await p.sleep(400);
+  if (shots) { await p.ev(`document.querySelector('#exs').scrollIntoView()`); await p.sleep(300); await p.shot(path.join(shots, 'ficha-frases.png')); }
   await p.ev(`document.querySelector('.kat[data-c="iz"]').click()`); await p.sleep(150);
   await p.ev(`[...document.querySelectorAll('#main .w')].find(b => b.textContent === 'etxe').click()`); await p.sleep(150);
   t.ok(await p.ev(`/etxetik/.test(document.getElementById('drawer').textContent) && /etxeetan/.test(document.getElementById('drawer').textContent)`), 'la ficha de etxe enseña su declinación (etxetik, etxeetan)');
@@ -58,6 +66,10 @@ export default async function(t){
   await m.ev(`[...document.querySelectorAll('#main .w')].find(b => b.textContent === 'etxe').click()`); await m.sleep(200);
   t.ok(await m.ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'móvil: sin desbordamiento con la ficha abierta');
   if (shots) await m.shot(path.join(shots, 'movil.png'));
+  await m.ev(`document.querySelector('.kat[data-c="ad"]').click()`); await m.sleep(200);
+  await m.ev(`[...document.querySelectorAll('#main .w')].find(b => b.textContent === 'etorri').click()`); await m.sleep(600);
+  t.ok(await m.ev(`document.querySelectorAll('#exs .ex').length > 0 && document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'móvil: la ficha de etorri con sus frases no desborda');
+  if (shots) { await m.ev(`document.querySelector('#exs').scrollIntoView()`); await m.sleep(300); await m.shot(path.join(shots, 'movil-frases.png')); }
   t.ok(!m.errs.length, 'móvil: sin errores de JavaScript');
   await m.close();
 }

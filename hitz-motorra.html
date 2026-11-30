@@ -200,6 +200,41 @@ table.f td.k{font:600 11.5px var(--f-mono);color:var(--c,var(--ink-2));border-le
 .card.done .acts .ok{background:var(--ok);color:#fff}
 .dayhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
 .dayhead h3{font-size:20px}
+/* ── corrección por piezas: misma estética que Buruko neurona y Sarea mintzatzen ── */
+.k-nor{--c:var(--sea); --cs:var(--sea-soft)} .k-nork{--c:var(--plum); --cs:var(--plum-soft)} .k-nori{--c:var(--rose); --cs:var(--rose-soft)}
+.k-noren,.k-norentzat{--c:var(--blue); --cs:var(--blue-soft)} .k-norekin{--c:var(--teal); --cs:var(--teal-soft)} .k-zerez{--c:var(--leaf); --cs:var(--leaf-soft)}
+.k-non,.k-nora,.k-nondik,.k-nongo,.k-norako{--c:var(--gold); --cs:var(--gold-soft)} .k-norengan,.k-norengana,.k-norengandik{--c:var(--brown); --cs:var(--brown-soft)}
+.k-mugagabe{--c:var(--mug); --cs:var(--mug-soft)} .k-rik{--c:var(--iron); --cs:var(--iron-soft)}
+.k-aditza,.k-aux{--c:var(--ink-2); --cs:var(--surface-2)} .k-adj{--c:var(--sea); --cs:var(--surface-2)} .k-beste{--c:var(--mug); --cs:var(--mug-soft)} .k-unk{--c:var(--line-strong); --cs:transparent}
+.pcs{position:relative; display:flex; flex-wrap:wrap; gap:14px 6px; align-items:flex-start; padding-top:16px; min-width:0}
+.pcs svg.wires{position:absolute; inset:0; pointer-events:none; overflow:visible}
+.pz{position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:5px 9px 4px; background:var(--cs,var(--surface-2)); border-bottom:3px solid var(--c,var(--line-strong)); border-radius:3px 3px 1px 1px; min-width:0}
+.pz b{font:600 16.5px var(--f-body); color:var(--ink); white-space:nowrap}
+.pz small{font:500 9.5px var(--f-mono); letter-spacing:.04em; text-transform:uppercase; color:var(--c,var(--muted)); white-space:nowrap}
+.pz em{font:normal 10px var(--f-mono); color:var(--muted); white-space:nowrap}
+.pz em i{font-style:normal; color:var(--c); font-weight:600}
+.pz.bad{outline:1.5px dashed var(--iron); outline-offset:1px; background:var(--iron-soft)}
+.pz.fix{outline:1.5px solid var(--ok); outline-offset:1px}
+.pz.miss{background:transparent; outline:1.5px dashed var(--ok); outline-offset:1px}
+.pz.miss b{color:var(--ok)}
+.mirror{display:flex; gap:3px; flex-wrap:wrap; justify-content:center; margin-top:2px}
+.mirror i{font:normal 500 9.5px var(--f-mono); padding:1px 4px; border-radius:3px; border:1px solid var(--c); color:var(--c); white-space:nowrap}
+.exs{margin-top:20px;border-top:2px solid var(--ink);padding-top:10px}
+.exs > h3{font:700 19px var(--f-display);color:var(--ink);margin:0}
+.exs .note{margin-top:4px}
+.ext{margin-top:14px}
+.ext h4{font:600 14px var(--f-ui);color:var(--ink);margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ext h4 small{font:500 12px var(--f-mono);color:var(--muted)}
+.ex{border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:var(--r);background:var(--ground);padding:6px 10px 10px;margin-top:8px}
+.ex.priv{border-left-color:var(--gold)}
+.ex .pcs{gap:12px 5px}
+.ex .pz b{font-size:15px}
+.ex-g{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font:13px/1.45 var(--f-ui);color:var(--ink-2)}
+.ex-g b{font:600 10.5px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.ex-es{font:italic 13.5px var(--f-ui);color:var(--ink-2);margin-top:6px}
+.ex-src{font:12px var(--f-ui);color:var(--muted);margin-top:6px}
+.ex-src .pv{font:600 11px var(--f-ui);color:var(--gold);margin-left:6px}
+table.f td.cnt a{font:600 12px var(--f-ui);color:var(--sea);text-decoration:none;white-space:nowrap}
 @media (max-width:980px){ .mapa,.tl,.bgrid{grid-template-columns:minmax(0,1fr)} .side{position:static} .kats{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:6px} .kat .b{display:none} }
 @media (max-width:600px){ .drawer{top:auto;height:82vh;width:100%;border-left:0;border-top:1px solid var(--line-strong);border-radius:10px 10px 0 0} .clusters{columns:1} .cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} }
 </style>
@@ -225,7 +260,7 @@ table.f td.k{font:600 11.5px var(--f-mono);color:var(--c,var(--ink-2));border-le
   <section id="v-mapa"><div class="empty">Cargando el Hiztegia…</div></section>
   <section id="v-taldeak" hidden></section>
   <section id="v-bidea" hidden></section>
-  <footer class="small" style="margin-top:28px;max-width:100ch">Palabras, categorías, subcategorías, auxiliares y formas: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Las palabras de la lista A1 y de A2 · Ostalaritza que no están en él llevan la categoría deducida de su tema (borde discontinuo) y no tienen formas: no se generan sin revisar. Niveles de la ruta: A1 = lista A1 del curso; A2 = Bakarka 1 y A2 · Ostalaritza; B1 = Bakarka 3. Las cifras por nivel (≈1.500 / 2.500 / 3.250 palabras) son orientativas (Milton y Alexiou 2009, no son del euskera). Tu progreso y tus grupos se guardan en <code>euskara-hitz-motorra</code> y viajan con tu perfil.</footer>
+  <footer class="small" style="margin-top:28px;max-width:100ch">Palabras, categorías, subcategorías, auxiliares y formas: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Las palabras de la lista A1 y de A2 · Ostalaritza que no están en él llevan la categoría deducida de su tema (borde discontinuo) y no tienen formas: no se generan sin revisar. Niveles de la ruta: A1 = lista A1 del curso; A2 = Bakarka 1 y A2 · Ostalaritza; B1 = Bakarka 3. Las cifras por nivel (≈1.500 / 2.500 / 3.250 palabras) son orientativas (Milton y Alexiou 2009, no son del euskera). Las frases bajo cada verbo salen de tus documentos de euskera sin libros comerciales (<code>tools/hitz-esaldiak</code>): en la web, las de Aisa, Ostalaritza y Mintzamena; en tu ordenador, además, las de exámenes, fichas y unidades de HABE. El análisis de cada frase es el del motor de armairua. Tu progreso y tus grupos se guardan en <code>euskara-hitz-motorra</code> y viajan con tu perfil.</footer>
 </main>
 <aside id="drawer" class="drawer" hidden aria-label="Ficha de la palabra"></aside>
 <div id="tray" class="tray" hidden></div>
@@ -261,6 +296,21 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
 <script src="armairua-a1-data.js"></script>
 <script src="armairua-a2-ostalaritza-data.js"></script>
 <script src="armairua-hitz-motorra.js"></script>
+<script src="armairua-buruko-neurona-data.js"></script>
+<script src="armairua-buruko-neurona-motorra.js"></script>
+<script src="armairua-testu-librea.js"></script>
+<script src="armairua-hitz-esaldiak.js"></script>
+<script>
+/* Frases de exámenes, fichas y unidades de HABE: están solo en tu ordenador (pribatua/,
+   fuera del repositorio) y solo se leen cuando la página se abre desde él o desde tu red de casa. */
+(function(){
+  var h = location.hostname;
+  var local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h) ||
+              /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.local$/.test(h);
+  if (!local) return;
+  document.write('<scr' + 'ipt src="pribatua/hitz-esaldiak-pribatua.js"></scr' + 'ipt>');
+})();
+</script>
 <script>
 /* ── Hitz-motorra · interfaz. Lógica en armairua-hitz-motorra.js; progreso y grupos en euskara-hitz-motorra (viaja con el perfil) ── */
 (function(){
@@ -379,6 +429,8 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="dsel">' + (inSel(k) ? '− Quitar de la selección' : '+ Añadir a la selección') + '</button><button type="button" class="btn' + (known(k) ? ' pri' : '') + '" id="dknow">' + (known(k) ? '✓ Aprendida' : 'Marcar como aprendida') + '</button></div>' +
       formak(w);
     d.hidden = false;
+    renderEx(w);
+    d.onclick = function(e){ var a = e.target.closest('[data-ex]'); if (!a) return; e.preventDefault(); var t = $('ex-' + a.dataset.ex); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); };
     $('dx').onclick = function(){ d.hidden = true; };
     $('dsel').onclick = function(){ toggleSel(k); ficha(k); if (!$('v-mapa').hidden) main(); };
     $('dknow').onclick = function(){ if (known(k)) delete st.ikasi[k]; else H.markatu(st.ikasi, k, true); save(); ficha(k); if (!$('v-mapa').hidden) main(); };
@@ -400,16 +452,116 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
       h += '<div class="sect"><h3>Formas del verbo</h3><table class="f"><tbody>' + VF.filter(function(x){ return f[x[0]]; }).map(function(x){ return row('', x[1], [f[x[0]]]); }).join('') + '</tbody></table></div>';
       var g = H.auxTaldea(e), ax = g === 'bi' ? ['nor', 'nork'] : AUXP[g] ? [g] : [];
       if (ax.length && f.partizipioa) {
-        h += '<div class="sect"><h3>Con su auxiliar · 1.ª persona</h3><div class="scroll"><table class="f"><thead><tr><th></th>' + ax.map(function(a){ return '<th>' + esc(H.AUX[a].eu) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-          [['Presente perfecto', 'partizipioa', 0], ['Presente habitual', 'burutugabea', 0], ['Futuro', 'geroa', 0], ['Pasado', 'partizipioa', 1], ['Pasado habitual', 'burutugabea', 1]].map(function(r){
-            return row('', r[0], ax.map(function(a){ return f[r[1]] ? f[r[1]] + ' ' + AUXP[a][r[2]] : ''; }));
+        var EXL = exList(w.k), anyEx = Object.keys(EXL).length;
+        h += '<div class="sect"><h3>Con su auxiliar · 1.ª persona</h3><div class="scroll"><table class="f"><thead><tr><th></th>' + ax.map(function(a){ return '<th>' + esc(H.AUX[a].eu) + '</th>'; }).join('') + (anyEx ? '<th>Documentos</th>' : '') + '</tr></thead><tbody>' +
+          [['Presente perfecto', 'partizipioa', 0, 'oa'], ['Presente habitual', 'burutugabea', 0, 'oh'], ['Futuro', 'geroa', 0, 'ge'], ['Pasado', 'partizipioa', 1, 'le'], ['Pasado habitual', 'burutugabea', 1, 'lh']].map(function(r){
+            var tr = row('', r[0], ax.map(function(a){ return f[r[1]] ? f[r[1]] + ' ' + AUXP[a][r[2]] : ''; })), n = (EXL[r[3]] || []).length;
+            return anyEx ? tr.replace(/<\/tr>$/, '<td class="cnt">' + (n ? '<a href="#" data-ex="' + r[3] + '">' + n + (n > 1 ? ' frases' : ' frase') + ' ↓</a>' : '') + '</td></tr>') : tr;
           }).join('') + '</tbody></table></div><p class="note">Auxiliar según el Hiztegia: ' + esc((e.aux || []).join(', ')) + '. Con NOR-NORI-NORK la frase es «nik hari»: eman diot.</p></div>';
       }
       var cj = (hz.conjugations || []).filter(function(c){ return c.eu.split(/[ (]/)[0] === w.eu; });
-      cj.forEach(function(c){ h += '<div class="sect"><h3>Sintético · ' + esc(c.eu) + '</h3><table class="f"><tbody>' + c.pers.map(function(p, i){ return row('', p, [c.f[i]]); }).join('') + '</tbody></table></div>'; });
+      var nsi = (exList(w.k).si || []).length;
+      cj.forEach(function(c){ h += '<div class="sect"><h3>Sintético · ' + esc(c.eu) + (nsi ? ' <a href="#" data-ex="si" style="font:600 12px var(--f-ui);color:var(--sea);text-decoration:none">' + nsi + (nsi > 1 ? ' frases' : ' frase') + ' ↓</a>' : '') + '</h3><table class="f"><tbody>' + c.pers.map(function(p, i){ return row('', p, [c.f[i]]); }).join('') + '</tbody></table></div>'; });
+      if (Object.keys(exList(w.k)).length) h += '<div class="exs" id="exs"></div>';
     }
     return h || '<div class="sect"><p class="note">Sin formas en el Hiztegia.</p></div>';
   }
+
+  /* ── frases de los documentos (armairua-hitz-esaldiak.js y, solo en local, pribatua/) analizadas con el motor de armairua ── */
+  var BM = null, TL = null, EXC = {};
+  function motor(){ if (!TL && hz && window.BN_MOTORRA && window.TESTU_LIBREA) { try { BM = BN_MOTORRA.sortu({ hz:hz, katalogoa:window.BURUKO_NEURONA }); TL = TESTU_LIBREA.sortu(BM, window.BURUKO_NEURONA); } catch (e) { BM = TL = null; } } return TL; }
+  function exList(k){
+    if (EXC[k]) return EXC[k];
+    var out = {};
+    [[window.HITZ_ESALDIAK, false], [window.HITZ_ESALDIAK_PRIBATUA, true]].forEach(function(x){
+      var D = x[0]; if (!D || !D.e || !D.e[k]) return;
+      Object.keys(D.e[k]).forEach(function(t){ D.e[k][t].forEach(function(y){ (out[t] = out[t] || []).push({ eu:y[0], src:D.iturriak[y[1]] || '', p:y[2], es:y[3] || '', priv:x[1] }); }); });
+    });
+    return (EXC[k] = out);
+  }
+  var TN = { oa:['Presente perfecto', 'orainaldi burutua'], oh:['Presente habitual', 'orainaldi ez burutua'], ge:['Futuro', 'geroaldia'], le:['Pasado', 'lehenaldi burutua'], lh:['Pasado habitual', 'lehenaldi ez burutua'], si:['Forma sintética', 'aditz trinkoa'] };
+  var FRL = { nor:'NOR (izan)', nork:'NOR-NORK (*edun)', nori:'NOR-NORI', dio:'NOR-NORI-NORK' };
+  var PL = { '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' }, PNORK = { '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' }, PNORI = { '1s':'niri', '2s':'zuri', '3s':'hari', '1p':'guri', '2p':'zuei', '3p':'haiei' };
+  var ROLE = { non:'dónde / cuándo', nora:'adónde', nondik:'de dónde', nongo:'de dónde (origen)', noren:'de quién', norekin:'con quién', norentzat:'para quién', norengana:'hacia quién', norengan:'en quién', norengandik:'de quién (origen)', rik:'partitivo', mugagabe:'sin artículo', zerez:'de qué / con qué' };
+  function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function kKey(p){ if (p.mota === 'aux') return 'aux'; if (p.mota === 'aditza') return 'aditza'; if (p.mota === 'ezezaguna') return 'unk'; if (p.mota === 'adj') return 'adj'; if (p.kasua) return BM.kasuGakoa(p); return 'beste'; }
+  function kLbl(p){ var k = kKey(p); if (k === 'aux') return 'laguntzailea'; if (k === 'aditza') return 'aditza'; if (k === 'unk') return '·'; if (k === 'adj') return 'izenondoa'; if (/^ez$/i.test(p.form)) return 'ezezkoa'; if (p.kasua) return BM.CASE_LBL[k] + (p.zenb === 'pl' ? ' · pl' : ''); var e = typeof p.w === 'number' ? BM.byId[p.w] : null; return e ? BM.kategoria(e) : 'hitza'; }
+  function lemOf(p){ var e = p.w != null && p.mota !== 'aux' ? BM.sarrera(p.w) : null; return e ? e.eu : ''; }
+  function auxRead(form){ return (BM.AUX[String(form).toLowerCase()] || [])[0] || null; }
+  function auxDesc(r){ if (!r) return ''; var x = []; if (r.NORK) x.push('NORK ' + PNORK[r.NORK]); if (r.NORI) x.push('NORI ' + PNORI[r.NORI]); if (r.NOR) x.push('NOR ' + PL[r.NOR]); return x.join(' · '); }
+  function pieceEl(p){
+    var k = kKey(p), d = el('div', 'pz k-' + k);
+    d.appendChild(el('b', null, p.form)); d.appendChild(el('small', null, kLbl(p)));
+    var l = lemOf(p);
+    if (l && p.kasua && l.toLowerCase() !== p.form.toLowerCase()) { var i = 0, f = p.form.toLowerCase(), lw = l.toLowerCase(); while (i < lw.length && i < f.length && lw[i] === f[i]) i++; var em = el('em'); em.appendChild(document.createTextNode(l + ' + ')); em.appendChild(el('i', null, '-' + p.form.slice(i))); d.appendChild(em); }
+    else if (l && l.toLowerCase() !== p.form.toLowerCase()) d.appendChild(el('em', null, l));
+    if (p.kasua === 'nor' || p.kasua === 'nork' || p.kasua === 'nori') d.dataset.case = p.kasua.toUpperCase();
+    if (k === 'aux') { var r = auxRead(p.form); if (r) { var mi = el('div', 'mirror'); [['NORK', r.NORK, PNORK, 'k-nork'], ['NORI', r.NORI, PNORI, 'k-nori'], ['NOR', r.NOR, PL, 'k-nor']].forEach(function(x){ if (!x[1]) return; var t = el('i', x[3], x[0] + ' ' + x[2][x[1]]); t.dataset.tag = x[0]; mi.appendChild(t); }); d.appendChild(mi); } }
+    return d;
+  }
+  function wires(pcs){
+    var svg = pcs.querySelector('svg.wires'); if (!svg || !pcs.offsetParent) return; svg.innerHTML = '';
+    var R = pcs.getBoundingClientRect(); svg.setAttribute('width', pcs.scrollWidth); svg.setAttribute('height', pcs.scrollHeight);
+    pcs.querySelectorAll('.mirror i[data-tag]').forEach(function(t){
+      var src = pcs.querySelector('.pz[data-case="' + t.dataset.tag + '"]'); if (!src) return;
+      var a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+      var x1 = a.left + a.width / 2 - R.left, y1 = a.top - R.top, x2 = b.left + b.width / 2 - R.left, y2 = b.top - R.top;
+      var top = Math.min(y1, y2) - 12 - Math.min(26, Math.abs(x2 - x1) * .05);
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + top + ', ' + x2 + ' ' + top + ', ' + x2 + ' ' + (y2 - 1));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', getComputedStyle(t).color); path.setAttribute('stroke-width', 1.3); path.setAttribute('opacity', '.7');
+      svg.appendChild(path);
+    });
+  }
+  /* explicación: tiempo y marco · sintaxis (función de cada caso) · léxico (lema = castellano) */
+  function gram(a, t, w){
+    var ps = a.osoa || [], aux = ps.filter(function(p){ return p.mota === 'aux'; })[0], vb = ps.filter(function(p){ return p.mota === 'aditza'; })[0], r = aux ? auxRead(aux.form) : null, li = [];
+    if (t === 'si') li.push(['Tiempo', 'Forma sintética de ' + w.eu + (aux ? ': «' + aux.form + '»' : '') + (r ? ' · ' + (r.ald === 'lehen' ? 'pasado' : 'presente') + ' · ' + auxDesc(r) : '')]);
+    else li.push(['Tiempo', TN[t][0] + ' (' + TN[t][1] + ')' + (vb ? ': «' + vb.form + '»' : '') + (aux ? ' + «' + aux.form + '»' : '') + (r ? ' · auxiliar ' + (FRL[r.fr] || r.fr) + ', ' + auxDesc(r) : '')]);
+    if (ps.some(function(p){ return /^ez$/i.test(p.form); })) li[0][1] += ' · negativa: el auxiliar va delante del verbo';
+    var sx = ps.filter(function(p){ return p.kasua; }).map(function(p){
+      var k = kKey(p), role = '';
+      if (p.kasua === 'nor') role = r && (r.fr === 'nor' || r.fr === 'nori') ? 'sujeto' : 'objeto';
+      else if (p.kasua === 'nork') role = 'sujeto que actúa';
+      else if (p.kasua === 'nori') role = 'a quién';
+      else role = ROLE[k] || ROLE[p.kasua] || '';
+      return (BM.CASE_LBL[k] || p.kasua.toUpperCase()) + ' ' + p.form + (role ? ' (' + role + ')' : '');
+    });
+    if (sx.length) li.push(['Sintaxis', sx.join(' · ')]);
+    var seen = {}, lx = [];
+    ps.forEach(function(p){ if (p.mota === 'aux' || typeof p.w !== 'number') return; var e = BM.sarrera(p.w); if (!e || seen[e.eu] || !e.es) return; seen[e.eu] = 1; lx.push(e.eu + ' = ' + String(e.es).split(/[;(]/)[0].trim()); });
+    if (lx.length) li.push(['Léxico', lx.join(' · ')]);
+    return li;
+  }
+  function exCard(x, t, w){
+    var c = el('div', 'ex' + (x.priv ? ' priv' : '')), tl = motor();
+    if (tl) {
+      var a = null; try { a = tl.analizatuEsaldia(x.eu); } catch (e) {}
+      if (a && a.osoa && a.osoa.length) {
+        var pcs = el('div', 'pcs'); pcs.innerHTML = '<svg class="wires" aria-hidden="true"></svg>';
+        a.osoa.forEach(function(p){ pcs.appendChild(pieceEl(p)); });
+        c.appendChild(pcs);
+        var ul = el('ul', 'ex-g'); gram(a, t, w).forEach(function(l){ var li = el('li'); li.appendChild(el('b', null, l[0])); li.appendChild(document.createTextNode(l[1])); ul.appendChild(li); }); c.appendChild(ul);
+      } else c.appendChild(el('p', null, x.eu));
+    } else c.appendChild(el('p', null, x.eu));
+    if (x.es) c.appendChild(el('div', 'ex-es', '«' + x.es + '»'));
+    var s = el('div', 'ex-src', x.src + (x.p ? ' · p. ' + x.p : '')); if (x.priv) s.appendChild(el('span', 'pv', 'solo en tu ordenador')); c.appendChild(s);
+    return c;
+  }
+  function renderEx(w){
+    var box = $('exs'); if (!box) return;
+    var L = exList(w.k), ts = ['oa', 'oh', 'ge', 'le', 'lh', 'si'].filter(function(t){ return L[t] && L[t].length; });
+    if (!ts.length) { box.remove(); return; }
+    box.innerHTML = '<h3>Frases de los documentos</h3><p class="note">Frases reales de tus documentos de euskera (sin libros comerciales), una por tiempo encontrado. El análisis es el del motor de armairua: caso de cada palabra, lema y terminación, y el auxiliar como espejo de sus argumentos.</p>';
+    ts.forEach(function(t){
+      var sec = el('div', 'ext'); sec.id = 'ex-' + t;
+      var h = el('h4', null, TN[t][0]); h.appendChild(el('small', null, TN[t][1] + ' · ' + L[t].length + (L[t].length > 1 ? ' frases' : ' frase'))); sec.appendChild(h);
+      L[t].forEach(function(x){ sec.appendChild(exCard(x, t, w)); });
+      box.appendChild(sec);
+    });
+    requestAnimationFrame(function(){ box.querySelectorAll('.pcs').forEach(wires); });
+  }
+  window.addEventListener('resize', function(){ var b = $('exs'); if (b) requestAnimationFrame(function(){ b.querySelectorAll('.pcs').forEach(wires); }); });
 
   /* ── 2 · Taldeak ── */
   function grp(id){ return id === '_sel' ? { izena:'Selección sin guardar', hitzak:sel.slice(), tmp:true } : st.taldeak[id]; }
@@ -544,7 +696,7 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('drawer').hidden = true; });
     route();
     fetch('bakarka-hiztegia.json').then(function(r){ if (!r.ok) throw new Error('bakarka-hiztegia.json'); return r.json(); }).then(function(j){
-      hz = j; U = H.eraiki(j, window.A1_DATA, window.A2_OSTALARITZA);
+      hz = j; U = H.eraiki(j, window.A1_DATA, window.A2_OSTALARITZA); setTimeout(motor, 60);
       var formas = {}; U.W.forEach(function(w){ formas[H.norm(w.eu)] = 1; });
       $('lede').textContent = 'Las ' + fmt(U.W.length) + ' palabras de armairua (' + fmt(Object.keys(formas).length) + ' formas distintas) por categoría: verbos por auxiliar, sustantivos por campo y rasgo, y cada una con sus declinaciones. Haz grupos con un toque y sigue la ruta de A1 a B1.';
       route();
