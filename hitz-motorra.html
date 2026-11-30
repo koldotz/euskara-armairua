@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Euskara Armairua — Hitz-motorra: todas las palabras de armairua por categoría (verbos por auxiliar, sustantivos por campo y rasgo), con sus declinaciones a mano, grupos que se hacen con un toque y una ruta de 30 días de A1 a B1 con repaso espaciado.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<title>Hitz-motorra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cabecera del sitio y tres pestañas. Mapa: categorías a la izquierda, bloques por faceta a la derecha
+   (verbos por auxiliar con los colores de los casos: NOR sea, NORK plum, NORI rose…), ficha lateral con las formas.
+   Taldeak: grupos guardados con sus tablas. Bidea: línea de experiencia, repaso y los días de la ruta. */
+:root{
+  --ground:#EDEEEA; --surface:#F8F9F6; --surface-2:#E4E7E0; --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42; --leaf:#5F7A2E; --leaf-soft:#E3EBD2;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE; --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD;
+  --shadow:0 1px 2px rgba(23,27,24,.06), 0 8px 24px -14px rgba(23,27,24,.28);
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:4px; --topbar:66px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --leaf:#A9C473; --leaf-soft:#263318;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; color-scheme:dark }
+*,*::before,*::after{box-sizing:border-box}
+[hidden]:not([hidden=until-found]){display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+button,select,input,label,.eyebrow,.lbl,nav{font-family:var(--f-ui)}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.hub{position:sticky; top:0; z-index:80; background:var(--surface); border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1400px; margin:0 auto; padding:0 22px; display:flex; align-items:center; gap:16px; min-height:var(--topbar)}
+.hub .brand{display:flex; flex-direction:column; justify-content:center; gap:1px; padding-right:20px; border-right:1px solid var(--line); flex:none}
+.hub .brand a{display:flex; align-items:center; gap:6px; text-decoration:none; color:inherit}
+.hub .brand .home{font-family:var(--f-mono); color:var(--muted); font-size:15px}
+.hub .brand b{font-family:var(--f-display); font-size:18px; font-weight:700; letter-spacing:-.01em}
+.hub .brand b em{font-style:normal; color:var(--iron)}
+.hub .brand span{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted)}
+.hub .ctx{flex:none; display:flex; align-items:center; gap:8px; font-family:var(--f-ui); font-size:14.5px; font-weight:600; color:var(--ink-2)}
+.hub .spacer{flex:1}
+.hub .who{flex:none; display:flex; align-items:center; gap:8px; background:none; border:1px solid var(--line); border-radius:var(--r); padding:6px 11px; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--ink-2)}
+.hub .who:hover{border-color:var(--line-strong); background:var(--surface-2)}
+.hub .who .dot{width:7px; height:7px; border-radius:50%; background:var(--line-strong); flex:none}
+.hub .who[data-state="cloud"] .dot{background:var(--ok)}
+.hub .who .nm{font-weight:600; color:var(--ink)}
+.hub .who .st{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+.hub .who .stack{display:flex; flex-direction:column; align-items:flex-start; line-height:1.25}
+@media (max-width:860px){:root{--topbar:56px} .hub .in{gap:10px; padding:0 14px} .hub .brand span,.hub .ctx,.hub .who .st{display:none}}
+.gate{position:fixed; inset:0; z-index:200; background:rgba(12,15,12,.62); display:grid; place-items:center; padding:22px}
+.gate .gbox{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r); box-shadow:var(--shadow); padding:30px 30px 24px; max-width:440px; width:100%}
+.gate h2{font-size:28px; margin-bottom:4px} .gate h2 em{font-style:normal; color:var(--iron)}
+.gate .lede{font-family:var(--f-ui); font-size:14.5px; color:var(--ink-2); margin-top:10px}
+.gate form{display:flex; gap:8px; margin-top:18px}
+.gate input{flex:1; min-width:0; font-family:var(--f-ui); font-size:15px; padding:9px 12px; border:1px solid var(--line-strong); border-radius:var(--r); background:var(--ground); color:var(--ink)}
+.gate input:focus{outline:2px solid var(--sea); outline-offset:1px; border-color:var(--sea)}
+.gate button[type="submit"]{font-family:var(--f-ui); font-size:14px; font-weight:600; padding:9px 18px; cursor:pointer; border:1px solid var(--sea); border-radius:var(--r); background:var(--sea); color:#fff}
+.gate .fine{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+.gate .later{display:inline-block; margin-top:12px; background:none; border:0; padding:0; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+.wrap{max-width:1400px;margin:0 auto;padding:22px max(16px, env(safe-area-inset-right, 0px)) 120px max(16px, env(safe-area-inset-left, 0px))}
+.eyebrow{font:600 11px/1.2 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(28px,4vw,40px);margin-top:4px}
+.hero h1 em{font-style:normal;color:var(--iron)}
+.hero .lede{font-family:var(--f-ui);font-size:15px;color:var(--ink-2);max-width:82ch;margin-top:8px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 16px;border-bottom:1px solid var(--line)}
+nav.tabs a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}
+nav.tabs a[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+nav.tabs .n{font:12px var(--f-mono)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;box-shadow:var(--shadow)}
+.small{font-family:var(--f-ui);font-size:13px;color:var(--muted)}
+.btn{font:600 13.5px var(--f-ui);padding:7px 12px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--sea)}
+.btn.pri{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:7px 6px}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=search],input[type=number],input[type=date],select{font:15px var(--f-ui);color:var(--ink);background:var(--ground);border:1px solid var(--line-strong);border-radius:var(--r);padding:7px 9px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
+.seg button{font:600 13px var(--f-ui);padding:7px 11px;border:0;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+/* mapa */
+.mapa{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.side{position:sticky;top:calc(var(--topbar) + 12px)}
+.kats{display:grid;gap:2px;margin-top:10px}
+.kat{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:7px 9px;border-radius:var(--r);font:500 14px var(--f-ui)}
+.kat:hover{background:var(--surface-2)}
+.kat[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.kat .c{font:12px var(--f-mono);opacity:.8}
+.kat .b{grid-column:1/-1;height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.kat .b i{display:block;height:4px;border-radius:2px;background:currentColor;opacity:.55}
+.kat:focus-visible{outline:2px solid var(--sea)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.et{font:600 12.5px var(--f-ui);padding:4px 9px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;color:var(--ink-2)}
+.et[aria-pressed="true"]{color:#fff;border-color:transparent}
+.et[data-et=A1][aria-pressed="true"]{background:var(--sea)}.et[data-et=A2][aria-pressed="true"]{background:var(--gold)}.et[data-et=B1][aria-pressed="true"]{background:var(--plum)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar h2{font-size:24px}
+.bar h2 small{font:500 14px var(--f-ui);color:var(--muted);margin-left:6px}
+.facets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clusters{columns:3 300px;column-gap:14px}
+.cl{break-inside:avoid;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c,var(--line-strong));border-radius:var(--r);padding:10px 12px 12px}
+.cl header{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.cl h3{font-size:17px;line-height:1.2}
+.cl h3 .code{font:600 11px var(--f-mono);color:var(--c,var(--muted));margin-right:5px;vertical-align:1px}
+.cl .d{font:12.5px/1.35 var(--f-ui);color:var(--muted);margin-top:2px}
+.cl .n{font:600 13px var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.cl .meter{display:flex;gap:2px;height:5px;margin:0 0 9px}
+.cl .meter span{border-radius:2px}
+.addall{font:600 12px var(--f-ui);padding:3px 8px;border-radius:var(--r);border:1px dashed var(--line-strong);background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.addall:hover{border-color:var(--sea);color:var(--sea)}
+.ws{display:flex;flex-wrap:wrap;gap:4px}
+.w{font:500 14px/1.2 var(--f-ui);padding:4px 8px 4px 7px;border-radius:3px;border:1px solid var(--line);background:var(--ground);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.w::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sea);flex:none}
+.w[data-et=A2]::before{background:var(--gold)}.w[data-et=B1]::before{background:var(--plum)}
+.w.inf{border-style:dashed}
+.w:hover{border-color:var(--ink-2)}
+.w[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.w.known{box-shadow:inset 0 -2px 0 var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:13px var(--f-ui);color:var(--muted);margin:2px 0 14px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.empty{font:14px var(--f-ui);color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line-strong);border-radius:var(--r)}
+/* bandeja de selección */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:var(--surface);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.tray .in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tray b{font:700 15px var(--f-ui)}
+.tray input{background:var(--surface);color:var(--ink);min-width:180px;flex:1}
+.tray .btn{border-color:transparent}
+.tray .btn.ghost{color:var(--surface)}
+/* ficha lateral */
+.drawer{position:fixed;top:var(--topbar);right:0;bottom:0;width:min(440px,100%);z-index:95;background:var(--surface);border-left:1px solid var(--line-strong);box-shadow:-12px 0 30px -18px rgba(0,0,0,.4);overflow:auto;padding:18px 18px calc(90px + env(safe-area-inset-bottom,0px))}
+.drawer .x{position:absolute;top:10px;right:10px}
+.drawer h2{font-size:30px;padding-right:44px}
+.drawer .es{font:16px var(--f-ui);color:var(--ink-2);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.tag{font:500 12px var(--f-ui);padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.tag.aux{background:var(--c-soft,var(--surface-2));color:var(--c,var(--ink-2));font-weight:700}
+.sect{margin-top:16px}
+.sect h3{font:600 13px var(--f-ui);color:var(--ink-2);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table.f{border-collapse:collapse;width:100%;font:14px var(--f-ui)}
+table.f th,table.f td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.f th{font-size:12px;color:var(--muted);font-weight:600}
+table.f td.k{font:600 11.5px var(--f-mono);color:var(--c,var(--ink-2));border-left:3px solid var(--c,var(--line));background:var(--c-soft,transparent)}
+.note{font:13px/1.45 var(--f-ui);color:var(--muted);margin-top:8px}
+/* taldeak */
+.tl{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.glist{display:grid;gap:6px}
+.gi{all:unset;cursor:pointer;display:block;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.gi b{font:600 15px var(--f-ui);display:block}
+.gi span{font:12.5px var(--f-ui);color:var(--muted)}
+.gi[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--iron)}
+.ghead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ghead h2{font-size:26px}
+.tsect{margin-top:18px}
+.tsect h3{font-size:18px;margin-bottom:6px}
+/* bidea */
+.bfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-top:2px solid var(--ink);margin-bottom:16px}
+.bfig div{padding:10px 14px 4px 0;border-right:1px solid var(--line)}
+.bfig div:last-child{border-right:0}
+.bfig b{display:block;font:700 clamp(24px,3vw,32px)/1.1 var(--f-display);white-space:nowrap}
+.bfig span{font:13px var(--f-ui);color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12.5px var(--f-ui);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.cfg{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;font:13px var(--f-ui);color:var(--ink-2)}
+.cfg label{display:grid;gap:3px}
+.cfg .chk{display:flex;gap:6px;align-items:center}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px;margin-top:12px}
+.day{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 7px 7px;display:grid;gap:3px;position:relative;overflow:hidden}
+.day b{font:700 15px var(--f-ui)}
+.day span{font:11px var(--f-mono);color:var(--muted)}
+.day i{display:block;height:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.day i u{display:block;height:5px;border-radius:2px;background:var(--c)}
+.day{border-top:3px solid var(--c)}
+.day.today{outline:2px solid var(--iron);outline-offset:1px}
+.day[aria-pressed="true"]{background:var(--surface-2);border-color:var(--ink)}
+.day .ms{position:absolute;top:4px;right:5px;font:700 10px var(--f-mono);color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px;display:grid;gap:6px;align-content:start;border-left:3px solid var(--c,var(--line-strong))}
+.card .eu{all:unset;cursor:pointer;font:600 18px/1.2 var(--f-display);overflow-wrap:anywhere}
+.card .meta{font:11.5px var(--f-mono);color:var(--muted)}
+.card .tr{font:14px var(--f-ui);color:var(--ink-2);min-height:1.2em}
+.card .tr.hid{color:transparent;background:repeating-linear-gradient(90deg,var(--surface-2) 0 6px,transparent 6px 9px);border-radius:2px}
+.card .acts{display:flex;gap:5px}
+.card .acts button{flex:1;font:600 12.5px var(--f-ui);padding:5px 6px;border-radius:3px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.card .acts .ok{border-color:var(--ok);color:var(--ok)}
+.card.done{background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-left-color:var(--ok)}
+.card.done .acts .ok{background:var(--ok);color:#fff}
+.dayhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.dayhead h3{font-size:20px}
+@media (max-width:980px){ .mapa,.tl,.bgrid{grid-template-columns:minmax(0,1fr)} .side{position:static} .kats{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:6px} .kat .b{display:none} }
+@media (max-width:600px){ .drawer{top:auto;height:82vh;width:100%;border-left:0;border-top:1px solid var(--line-strong);border-radius:10px 10px 0 0} .clusters{columns:1} .cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} }
+</style>
+</head>
+<body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#hiztegiak" title="Hiztegia · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Hiztegia · Hitz-motorra</span></div>
+  <div class="ctx"><i>🧭</i>Hitz guztiak, mapan</div>
+  <div class="spacer"></div>
+  <button type="button" class="who" id="who" data-state="local" aria-label="Perfil"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Solo en este navegador</span></span></button>
+</div></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Hiztegia · motor visual</div>
+    <h1>Hitz-<em>motorra</em></h1>
+    <p class="lede" id="lede">Todas las palabras de armairua por categoría, con sus declinaciones, grupos y una ruta de A1 a B1.</p>
+  </header>
+  <nav class="tabs" aria-label="Hitz-motorra">
+    <a href="#mapa" aria-current="page"><span class="n">1</span>Mapa</a>
+    <a href="#taldeak" aria-current="false"><span class="n">2</span>Taldeak · grupos</a>
+    <a href="#bidea" aria-current="false"><span class="n">3</span>Bidea · A1 → B1</a>
+  </nav>
+  <section id="v-mapa"><div class="empty">Cargando el Hiztegia…</div></section>
+  <section id="v-taldeak" hidden></section>
+  <section id="v-bidea" hidden></section>
+  <footer class="small" style="margin-top:28px;max-width:100ch">Palabras, categorías, subcategorías, auxiliares y formas: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>). Las palabras de la lista A1 y de A2 · Ostalaritza que no están en él llevan la categoría deducida de su tema (borde discontinuo) y no tienen formas: no se generan sin revisar. Niveles de la ruta: A1 = lista A1 del curso; A2 = Bakarka 1 y A2 · Ostalaritza; B1 = Bakarka 3. Las cifras por nivel (≈1.500 / 2.500 / 3.250 palabras) son orientativas (Milton y Alexiou 2009, no son del euskera). Tu progreso y tus grupos se guardan en <code>euskara-hitz-motorra</code> y viajan con tu perfil.</footer>
+</main>
+<aside id="drawer" class="drawer" hidden aria-label="Ficha de la palabra"></aside>
+<div id="tray" class="tray" hidden></div>
+<div class="gate" id="gate" hidden>
+  <div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="eyebrow">Euskara armairua</div>
+    <h2 id="gateTitle">Nor <em>zara</em>?</h2>
+    <p class="lede">Tu nombre es la etiqueta de tu progreso; se comparte con A1 y A2.</p>
+    <form id="gateForm"><input id="gateName" type="text" autocomplete="off" placeholder="Maialen" maxlength="40" required aria-label="Tu nombre"><button type="submit">Sartu</button></form>
+    <p class="fine">No hay contraseña: solo una etiqueta para el progreso guardado.</p>
+    <button type="button" class="later" id="gateLater">Ahora no</button>
+  </div>
+</div>
+<script>
+/* ── perfil (compartido con A1/A2) ── */
+window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena='';
+  function emit(){var c=document.getElementById('who');if(c){c.querySelector('.nm').textContent=izena||'Sin perfil';c.querySelector('.st').textContent=izena?'Zure profila':'Toca para crear tu perfil';c.setAttribute('data-state',izena&&db?'cloud':'local');}}
+  function save(n){izena=n;try{localStorage.setItem(NAMEK,n);}catch(e){}emit();if(db)db.doc(COL+'/profila').set({izena:n,t:Date.now()})['catch'](function(){});}
+  function open(){var g=document.getElementById('gate');if(!g)return;g.hidden=false;var i=document.getElementById('gateName');i.value=izena||'';setTimeout(function(){i.focus();i.select();},30);}
+  function close(){var g=document.getElementById('gate');if(g)g.hidden=true;}
+  try{izena=localStorage.getItem(NAMEK)||'';}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    emit();
+    var f=document.getElementById('gateForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('gateName').value.trim();if(v){save(v);close();}});
+    var l=document.getElementById('gateLater');if(l)l.addEventListener('click',close);
+    var c=document.getElementById('who');if(c)c.addEventListener('click',open);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    if(window.claude&&typeof claude.use==='function'){claude.use('db').then(function(d){if(d){db=d;emit();}})['catch'](function(){});}
+  });
+  return {name:function(){return izena;}};
+})();
+</script>
+<script src="armairua-a1-data.js"></script>
+<script src="armairua-a2-ostalaritza-data.js"></script>
+<script src="armairua-hitz-motorra.js"></script>
+<script>
+/* ── Hitz-motorra · interfaz. Lógica en armairua-hitz-motorra.js; progreso y grupos en euskara-hitz-motorra (viaja con el perfil) ── */
+(function(){
+  var H = window.HITZ_MOTORRA, KEY = 'euskara-hitz-motorra', EGUNA = 86400000;
+  var U = null, hz = null, st = load();
+  var cat = 'ad', faz = null, ets = [], q = '', mode = 'ikusi', sel = [], selGroup = null, selDay = null, nb = 'sg', reveal = false, armed = null;
+  var CC = { nor:'sea', nork:'plum', nori:'rose', noren:'blue', norentzat:'blue', norekin:'teal', norengana:'brown', non:'gold', nora:'gold', nondik:'gold', nongo:'gold', rik:'iron' };
+  var CASES = ['nor', 'nork', 'nori', 'noren', 'norekin', 'norentzat', 'norengana', 'non', 'nora', 'nondik', 'nongo', 'rik'];
+  var CASE_L = { nor:'NOR', nork:'NORK', nori:'NORI', noren:'NOREN', norekin:'NOREKIN', norentzat:'NORENTZAT', norengana:'NORENGANA', non:'NON', nora:'NORA', nondik:'NONDIK', nongo:'NONGO', rik:'-RIK' };
+  var AUXC = { nor:'sea', nork:'plum', nori:'rose', dio:'blue', bi:'teal', ez:'mug' }, ETC = { A1:'sea', A2:'gold', B1:'plum' };
+  var CYC = ['sea', 'plum', 'rose', 'blue', 'teal', 'gold', 'brown', 'iron', 'leaf', 'mug'];
+  var IT = { A1:'Lista A1', A2:'A2 · Ostalaritza', Bk1:'Bakarka 1', Bk3:'Bakarka 3' };
+  var AUXP = { nor:['naiz', 'nintzen'], nork:['dut', 'nuen'], nori:['zait', 'zitzaidan'], dio:['diot', 'nion'] };
+  var ADJ = [['mugatua', 'con artículo'], ['plurala', 'plural'], ['konparatiboa', 'comparativo'], ['superlatiboa', 'superlativo'], ['gehiegizkoa', 'excesivo (-egi)']];
+  var VF = [['partizipioa', 'participio'], ['burutugabea', 'imperfectivo'], ['geroa', 'futuro'], ['aditz_izena', 'nombre verbal']];
+
+  function load(){ var v = null; try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} v = v && typeof v === 'object' ? v : {}; v.bidea = v.bidea || {}; v.ikasi = v.ikasi || {}; v.taldeak = v.taldeak || {}; return v; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function known(k){ var s = st.ikasi[k]; return !!(s && s.n > 0); }
+  function inSel(k){ return sel.indexOf(k) >= 0; }
+  function okW(w){ return (!ets.length || ets.indexOf(w.etapa) >= 0) && (!q || H.norm(w.eu).indexOf(q) >= 0 || H.norm(w.es).indexOf(q) >= 0); }
+
+  /* ── vistas ── */
+  function route(){
+    var v = (location.hash || '').slice(1); if (['mapa', 'taldeak', 'bidea'].indexOf(v) < 0) v = 'mapa';
+    document.querySelectorAll('nav.tabs a').forEach(function(a){ a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'); });
+    ['mapa', 'taldeak', 'bidea'].forEach(function(x){ $('v-' + x).hidden = x !== v; });
+    if (!U) return;
+    if (v === 'mapa') mapa(); else if (v === 'taldeak') taldeak(); else bidea();
+    tray();
+  }
+
+  /* ── 1 · Mapa ── */
+  function mapa(){
+    var el = $('v-mapa');
+    if (!el.dataset.ready) {
+      el.innerHTML = '<div class="mapa"><aside class="side panel"><input type="search" id="q" placeholder="Bilatu · buscar en euskera o castellano" aria-label="Buscar palabra" style="width:100%">' +
+        '<div class="filt" role="group" aria-label="Nivel">' + H.ETAPAK.map(function(e){ return '<button type="button" class="et" data-et="' + e + '" aria-pressed="false">' + e + '</button>'; }).join('') + '</div>' +
+        '<div class="kats" id="kats" role="group" aria-label="Categorías"></div>' +
+        '<div class="legend" style="margin-top:14px"><span><i style="background:var(--sea)"></i>A1</span><span><i style="background:var(--gold)"></i>A2</span><span><i style="background:var(--plum)"></i>B1</span><span><i style="border:1px dashed var(--ink-2);border-radius:2px"></i>categoría deducida</span></div></aside>' +
+        '<div id="main"></div></div>';
+      el.dataset.ready = 1;
+      $('q').addEventListener('input', function(){ q = H.norm(this.value); kats(); main(); });
+      el.querySelectorAll('.et').forEach(function(b){ b.addEventListener('click', function(){ var e = b.dataset.et, i = ets.indexOf(e); if (i >= 0) ets.splice(i, 1); else ets.push(e); b.setAttribute('aria-pressed', i < 0); kats(); main(); }); });
+      $('kats').addEventListener('click', function(e){ var b = e.target.closest('.kat'); if (!b) return; cat = b.dataset.c; faz = null; q = ''; $('q').value = ''; kats(); main(); });
+      $('main').addEventListener('click', onMain);
+    }
+    kats(); main();
+  }
+  function kats(){
+    var c = {}; U.W.forEach(function(w){ if (okW(w)) c[w.cat] = (c[w.cat] || 0) + 1; });
+    var max = Math.max.apply(null, H.KATS.map(function(k){ return c[k] || 0; }).concat(1));
+    $('kats').innerHTML = H.KATS.map(function(k){
+      return '<button type="button" class="kat" data-c="' + k + '" aria-pressed="' + (k === cat && !q) + '"><span>' + esc(H.KAT_ES[k]) + '</span><span class="c">' + fmt(c[k] || 0) + '</span><span class="b"><i style="width:' + ((c[k] || 0) / max * 100).toFixed(1) + '%"></i></span></button>';
+    }).join('');
+  }
+  var lastGroups = [];
+  function main(){
+    var fz = H.fazetak(cat); if (!faz || !fz.some(function(f){ return f[0] === faz; })) faz = fz[0][0];
+    var words = U.W.filter(function(w){ return okW(w) && (q || w.cat === cat); });
+    var groups;
+    if (q) { groups = H.KATS.map(function(k){ return { id:k, es:H.KAT_ES[k], eu:'', d:'', words:words.filter(function(w){ return w.cat === k; }) }; }).filter(function(g){ return g.words.length; }); }
+    else groups = H.taldekatu(U, words, faz);
+    lastGroups = groups;
+    var title = q ? 'Resultados · «' + esc(q) + '»' : esc(H.KAT_ES[cat]) + '<small>' + esc(H.KAT_EU[cat]) + '</small>';
+    var html = '<div class="bar"><h2>' + title + ' <small>' + fmt(words.length) + ' palabras</small></h2><div class="facets">' +
+      (q ? '' : '<span class="small">Agrupar por</span><div class="seg" role="group" aria-label="Agrupar por">' + fz.map(function(f){ return '<button type="button" data-faz="' + f[0] + '" aria-pressed="' + (f[0] === faz) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>') +
+      '<div class="seg" role="group" aria-label="Al tocar una palabra"><button type="button" data-mode="ikusi" aria-pressed="' + (mode === 'ikusi') + '">Tocar: ver ficha</button><button type="button" data-mode="hautatu" aria-pressed="' + (mode === 'hautatu') + '">Tocar: seleccionar</button></div></div></div>';
+    if (!groups.length) html += '<div class="empty">No hay palabras con estos filtros.</div>';
+    html += '<div class="clusters">' + groups.map(function(g, i){
+      var color = faz === 'aux' && !q ? AUXC[g.id] : faz === 'etapa' && !q ? ETC[g.id] : CYC[i % CYC.length];
+      var m = H.ETAPAK.map(function(e){ return g.words.filter(function(w){ return w.etapa === e; }).length; });
+      return '<section class="cl" style="--c:var(--' + color + ')"><header><div><h3>' + (g.eu ? '<span class="code">' + esc(g.eu) + '</span>' : '') + esc(g.es) + '</h3>' + (g.d ? '<div class="d">' + esc(g.d) + '</div>' : '') + '</div>' +
+        '<div style="text-align:right;display:grid;gap:4px;justify-items:end"><span class="n">' + fmt(g.words.length) + '</span><button type="button" class="addall" data-g="' + i + '" title="Añadir todas a la selección">+ todas</button></div></header>' +
+        '<div class="meter" title="A1 ' + m[0] + ' · A2 ' + m[1] + ' · B1 ' + m[2] + '">' + m.map(function(v, j){ return v ? '<span style="flex:' + v + ';background:var(--' + ETC[H.ETAPAK[j]] + ')"></span>' : ''; }).join('') + '</div>' +
+        '<div class="ws">' + g.words.map(chip).join('') + '</div></section>';
+    }).join('') + '</div>';
+    $('main').innerHTML = html;
+  }
+  function chip(w){ return '<button type="button" class="w' + (w.catInf ? ' inf' : '') + (known(w.k) ? ' known' : '') + '" data-k="' + esc(w.k) + '" data-et="' + w.etapa + '" aria-pressed="' + inSel(w.k) + '" title="' + esc(w.es) + '">' + esc(w.eu) + '</button>'; }
+  function onMain(e){
+    var t = e.target;
+    var f = t.closest('[data-faz]'); if (f) { faz = f.dataset.faz; main(); return; }
+    var m = t.closest('[data-mode]'); if (m) { mode = m.dataset.mode; main(); return; }
+    var a = t.closest('.addall'); if (a) { lastGroups[+a.dataset.g].words.forEach(function(w){ if (!inSel(w.k)) sel.push(w.k); }); main(); tray(); return; }
+    var c = t.closest('.w'); if (c) { var k = c.dataset.k; if (mode === 'hautatu') { toggleSel(k); c.setAttribute('aria-pressed', inSel(k)); } else ficha(k); }
+  }
+  function toggleSel(k){ var i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); tray(); }
+
+  /* ── bandeja de selección ── */
+  function tray(){
+    var t = $('tray');
+    if (!sel.length) { t.hidden = true; document.body.style.paddingBottom = ''; return; }
+    t.hidden = false; document.body.style.paddingBottom = '70px';
+    t.innerHTML = '<div class="in"><b>' + fmt(sel.length) + ' seleccionadas</b><input type="text" id="tname" maxlength="60" placeholder="Nombre del grupo (p. ej. Verbos de movimiento)" aria-label="Nombre del grupo"><button type="button" class="btn pri" id="tsave">Guardar grupo</button><button type="button" class="btn" id="tdekl">Ver declinaciones</button><button type="button" class="btn ghost" id="tclear">Vaciar</button></div>';
+    $('tsave').onclick = function(){ var id = 't' + Date.now().toString(36); st.taldeak[id] = { izena:($('tname').value.trim() || 'Grupo ' + (Object.keys(st.taldeak).length + 1)), hitzak:sel.slice(), t:Date.now() }; save(); sel = []; selGroup = id; location.hash = '#taldeak'; route(); };
+    $('tdekl').onclick = function(){ selGroup = '_sel'; if (location.hash !== '#taldeak') location.hash = '#taldeak'; else route(); };
+    $('tclear').onclick = function(){ sel = []; tray(); if (!$('v-mapa').hidden) main(); if (!$('v-taldeak').hidden) taldeak(); };
+  }
+
+  /* ── ficha de una palabra ── */
+  function ficha(k){
+    var w = U.by[k]; if (!w) return;
+    var e = w.e, d = $('drawer'), tags = [];
+    tags.push('<span class="tag" style="background:var(--' + ETC[w.etapa] + '-soft);color:var(--' + ETC[w.etapa] + ')">Nivel ' + w.etapa + '</span>');
+    w.it.forEach(function(i){ tags.push('<span class="tag">' + esc(IT[i] || i) + '</span>'); });
+    if (e && w.cat === 'ad') { var a = H.auxTaldea(e); tags.push('<span class="tag aux" style="--c:var(--' + AUXC[a] + ');--c-soft:var(--' + AUXC[a] + '-soft)">' + esc(H.AUX[a].es + ' · ' + H.AUX[a].eu) + '</span>'); }
+    (e && e.tax || []).forEach(function(t){ if (U.labels[t] && t.indexOf('VG1') !== 0) tags.push('<span class="tag">' + esc(t + ' · ' + U.labels[t]) + '</span>'); });
+    if (e && e.field) tags.push('<span class="tag">' + esc(U.fields[e.field]) + '</span>');
+    if (e && e.biz) tags.push('<span class="tag">animado</span>');
+    d.innerHTML = '<button type="button" class="btn x" id="dx" aria-label="Cerrar">✕</button><div class="eyebrow">' + esc(H.KAT_EU[w.cat] + ' · ' + H.KAT_ES[w.cat]) + (w.catInf ? ' (deducida del tema)' : '') + '</div>' +
+      '<h2>' + esc(w.eu) + '</h2><div class="es">' + esc(w.es) + '</div><div class="tags">' + tags.join('') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="dsel">' + (inSel(k) ? '− Quitar de la selección' : '+ Añadir a la selección') + '</button><button type="button" class="btn' + (known(k) ? ' pri' : '') + '" id="dknow">' + (known(k) ? '✓ Aprendida' : 'Marcar como aprendida') + '</button></div>' +
+      formak(w);
+    d.hidden = false;
+    $('dx').onclick = function(){ d.hidden = true; };
+    $('dsel').onclick = function(){ toggleSel(k); ficha(k); if (!$('v-mapa').hidden) main(); };
+    $('dknow').onclick = function(){ if (known(k)) delete st.ikasi[k]; else H.markatu(st.ikasi, k, true); save(); ficha(k); if (!$('v-mapa').hidden) main(); };
+  }
+  function row(key, label, cells){ return '<tr><td class="k" style="--c:var(--' + (CC[key] || 'line-strong') + ');--c-soft:var(--' + (CC[key] || 'surface-2') + '-soft)">' + esc(label) + '</td>' + cells.map(function(c){ return '<td>' + (c ? esc(c) : '<span class="small">—</span>') + '</td>'; }).join('') + '</tr>'; }
+  function formak(w){
+    var e = w.e, f = e && e.forms;
+    if (!f) return '<div class="sect"><p class="note">' + (w.catInf ? 'Esta palabra viene de la ' + esc(IT[w.it[0]] || 'lista') + ' (tema «' + esc(w.tema) + '») y no está en el Hiztegia · Bakarka: no tiene formas revisadas y no se generan.' : 'El Hiztegia no da formas para esta categoría.') + '</p></div>';
+    var h = '';
+    if (f.sg || f.pl || f.mg) {
+      var rows = CASES.filter(function(c){ return (f.sg && f.sg[c]) || (f.pl && f.pl[c]) || (f.mg && f.mg[c]); });
+      h += '<div class="sect"><h3>Declinación</h3><div class="scroll"><table class="f"><thead><tr><th>Caso</th><th>Singular</th><th>Plural</th><th>Indefinido</th></tr></thead><tbody>' +
+        rows.map(function(c){ return row(c, CASE_L[c], [f.sg && f.sg[c], f.pl && f.pl[c], f.mg && f.mg[c]]); }).join('') + '</tbody></table></div>' +
+        (e.biz ? '<p class="note">Animado: el lugar va con -GAN- (NORENGANA) en vez de NON / NORA / NONDIK.</p>' : '') + '</div>';
+    }
+    if (w.cat === 'lek') h += '<div class="sect"><h3>Casos de lugar</h3><table class="f"><tbody>' + ['non', 'nora', 'nondik', 'nongo'].map(function(c){ return row(c, CASE_L[c], [f[c]]); }).join('') + '</tbody></table></div>';
+    if (w.cat === 'izl') h += '<div class="sect"><h3>Formas y grados</h3><table class="f"><tbody>' + ADJ.filter(function(x){ return f[x[0]]; }).map(function(x){ return row('', x[1], [f[x[0]]]); }).join('') + '</tbody></table></div>';
+    if (w.cat === 'ad') {
+      h += '<div class="sect"><h3>Formas del verbo</h3><table class="f"><tbody>' + VF.filter(function(x){ return f[x[0]]; }).map(function(x){ return row('', x[1], [f[x[0]]]); }).join('') + '</tbody></table></div>';
+      var g = H.auxTaldea(e), ax = g === 'bi' ? ['nor', 'nork'] : AUXP[g] ? [g] : [];
+      if (ax.length && f.partizipioa) {
+        h += '<div class="sect"><h3>Con su auxiliar · 1.ª persona</h3><div class="scroll"><table class="f"><thead><tr><th></th>' + ax.map(function(a){ return '<th>' + esc(H.AUX[a].eu) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          [['Presente perfecto', 'partizipioa', 0], ['Presente habitual', 'burutugabea', 0], ['Futuro', 'geroa', 0], ['Pasado', 'partizipioa', 1], ['Pasado habitual', 'burutugabea', 1]].map(function(r){
+            return row('', r[0], ax.map(function(a){ return f[r[1]] ? f[r[1]] + ' ' + AUXP[a][r[2]] : ''; }));
+          }).join('') + '</tbody></table></div><p class="note">Auxiliar según el Hiztegia: ' + esc((e.aux || []).join(', ')) + '. Con NOR-NORI-NORK la frase es «nik hari»: eman diot.</p></div>';
+      }
+      var cj = (hz.conjugations || []).filter(function(c){ return c.eu.split(/[ (]/)[0] === w.eu; });
+      cj.forEach(function(c){ h += '<div class="sect"><h3>Sintético · ' + esc(c.eu) + '</h3><table class="f"><tbody>' + c.pers.map(function(p, i){ return row('', p, [c.f[i]]); }).join('') + '</tbody></table></div>'; });
+    }
+    return h || '<div class="sect"><p class="note">Sin formas en el Hiztegia.</p></div>';
+  }
+
+  /* ── 2 · Taldeak ── */
+  function grp(id){ return id === '_sel' ? { izena:'Selección sin guardar', hitzak:sel.slice(), tmp:true } : st.taldeak[id]; }
+  function taldeak(){
+    var ids = Object.keys(st.taldeak).sort(function(a, b){ return st.taldeak[b].t - st.taldeak[a].t; });
+    if (selGroup === '_sel' && !sel.length) selGroup = null;
+    if (!selGroup || (selGroup !== '_sel' && !st.taldeak[selGroup])) selGroup = ids[0] || (sel.length ? '_sel' : null);
+    var list = (sel.length ? ['_sel'] : []).concat(ids).map(function(id){ var g = grp(id); return '<button type="button" class="gi" data-id="' + esc(id) + '" aria-pressed="' + (id === selGroup) + '"><b>' + esc(g.izena) + '</b><span>' + fmt(g.hitzak.length) + ' palabras' + (g.tmp ? ' · en la bandeja' : '') + '</span></button>'; }).join('');
+    var html = '<div class="tl"><aside><div class="eyebrow">Tus grupos</div><div class="glist" style="margin-top:8px">' + (list || '<div class="empty">Aún no hay grupos.</div>') + '</div>' +
+      '<p class="note">Para hacer un grupo: en el Mapa pulsa «+ todas» en un bloque, o cambia a «Tocar: seleccionar» y toca palabras. Después, «Guardar grupo» en la bandeja de abajo.</p></aside><div id="gdet"></div></div>';
+    $('v-taldeak').innerHTML = html;
+    $('v-taldeak').querySelector('.glist').onclick = function(e){ var b = e.target.closest('.gi'); if (b) { selGroup = b.dataset.id; taldeak(); } };
+    if (selGroup) gdet();
+  }
+  function gdet(){
+    var g = grp(selGroup), ws = g.hitzak.map(function(k){ return U.by[k]; }).filter(Boolean), el = $('gdet');
+    var by = {}; ws.forEach(function(w){ var t = w.e && w.e.forms ? (w.e.forms.sg || w.e.forms.pl ? 'iz' : w.cat) : '_'; (by[t] = by[t] || []).push(w); });
+    var h = '<div class="panel"><div class="ghead"><div><div class="eyebrow">' + (g.tmp ? 'Bandeja' : 'Grupo guardado') + '</div>' +
+      (g.tmp ? '<h2>' + esc(g.izena) + '</h2>' : '<input type="text" id="gname" value="' + esc(g.izena) + '" aria-label="Nombre del grupo" style="font:600 22px var(--f-display);border-color:transparent;background:none;padding:2px 0;width:100%">') +
+      '<div class="small">' + fmt(ws.length) + ' palabras · ' + fmt(ws.filter(function(w){ return known(w.k); }).length) + ' aprendidas</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="gcopy">Copiar tabla</button>' + (g.tmp ? '' : '<button type="button" class="btn" id="gdel">' + (armed === selGroup ? '¿Seguro? Borrar' : 'Borrar grupo') + '</button>') + '</div></div>' +
+      '<div class="ws" style="margin-top:4px">' + ws.map(function(w){ return '<button type="button" class="w' + (w.catInf ? ' inf' : '') + (known(w.k) ? ' known' : '') + '" data-k="' + esc(w.k) + '" data-et="' + w.etapa + '" title="Quitar del grupo">' + esc(w.eu) + ' ✕</button>'; }).join('') + '</div>';
+    if (by.iz) {
+      var cs = CASES.filter(function(c){ return by.iz.some(function(w){ var f = w.e.forms[nb]; return f && f[c]; }); });
+      h += '<div class="tsect"><div class="dayhead"><h3>Sustantivos · declinación</h3><div class="seg" role="group" aria-label="Número">' + [['sg', 'Singular'], ['pl', 'Plural'], ['mg', 'Indefinido']].map(function(x){ return '<button type="button" data-nb="' + x[0] + '" aria-pressed="' + (nb === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="scroll"><table class="f"><thead><tr><th>Palabra</th>' + cs.map(function(c){ return '<th style="color:var(--' + CC[c] + ')">' + CASE_L[c] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        by.iz.map(function(w){ var f = w.e.forms[nb] || {}; return '<tr><td><b>' + esc(w.eu) + '</b><div class="small">' + esc(w.es) + '</div></td>' + cs.map(function(c){ return '<td>' + (f[c] ? esc(f[c]) : '<span class="small">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+    }
+    if (by.ad) h += tbl('Verbos', by.ad, [['aux', 'Auxiliar']].concat(VF), function(w, c){ if (c === 'aux') { var a = H.auxTaldea(w.e); return H.AUX[a].eu; } return w.e.forms[c]; });
+    if (by.izl) h += tbl('Adjetivos', by.izl, ADJ, function(w, c){ return w.e.forms[c]; });
+    if (by.lek) h += tbl('Lugares', by.lek, [['non', 'NON'], ['nora', 'NORA'], ['nondik', 'NONDIK'], ['nongo', 'NONGO']], function(w, c){ return w.e.forms[c]; });
+    var rest = Object.keys(by).filter(function(t){ return ['iz', 'ad', 'izl', 'lek'].indexOf(t) < 0; }).reduce(function(a, t){ return a.concat(by[t]); }, []);
+    if (rest.length) h += tbl('Sin formas en el Hiztegia', rest, [['cat', 'Categoría'], ['src', 'De']], function(w, c){ return c === 'cat' ? H.KAT_ES[w.cat] + (w.catInf ? ' (deducida)' : '') : w.it.map(function(i){ return IT[i] || i; }).join(', '); });
+    el.innerHTML = h + '</div>';
+    if ($('gname')) $('gname').onchange = function(){ st.taldeak[selGroup].izena = this.value.trim() || st.taldeak[selGroup].izena; save(); taldeak(); };
+    if ($('gdel')) $('gdel').onclick = function(){ if (armed !== selGroup) { armed = selGroup; gdet(); return; } delete st.taldeak[selGroup]; armed = null; selGroup = null; save(); taldeak(); };
+    $('gcopy').onclick = function(){ var b = this, txt = ws.map(function(w){ var f = w.e && w.e.forms, s = f && (f[nb] || f) || {}; return [w.eu, w.es].concat(Object.keys(s).filter(function(x){ return typeof s[x] === 'string'; }).map(function(x){ return x + ': ' + s[x]; })).join('\t'); }).join('\n');
+      try { navigator.clipboard.writeText(txt).then(function(){ b.textContent = 'Copiada ✓'; }, function(){ b.textContent = 'No se pudo copiar'; }); } catch (e) { b.textContent = 'No se pudo copiar'; } };
+    el.onclick = function(e){
+      var n = e.target.closest('[data-nb]'); if (n) { nb = n.dataset.nb; gdet(); return; }
+      var c = e.target.closest('.ws .w'); if (c) { var k = c.dataset.k; if (g.tmp) { toggleSel(k); } else { st.taldeak[selGroup].hitzak = st.taldeak[selGroup].hitzak.filter(function(x){ return x !== k; }); save(); } taldeak(); return; }
+      var r = e.target.closest('td b'); if (r) { var w = ws.filter(function(x){ return x.eu === r.textContent; })[0]; if (w) ficha(w.k); }
+    };
+  }
+  function tbl(title, ws, cols, get){
+    return '<div class="tsect"><h3>' + esc(title) + '</h3><div class="scroll"><table class="f"><thead><tr><th>Palabra</th>' + cols.map(function(c){ return '<th>' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      ws.map(function(w){ return '<tr><td><b>' + esc(w.eu) + '</b><div class="small">' + esc(w.es) + '</div></td>' + cols.map(function(c){ var v = get(w, c[0]); return '<td>' + (v ? esc(v) : '<span class="small">—</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
+  }
+
+  /* ── 3 · Bidea ── */
+  var plan = null;
+  function bidea(){
+    var b = st.bidea;
+    if (!b.hasi) { b.hasi = H.ymd(Date.now()); b.egunak = 30; save(); }
+    plan = H.plana(U.W, { hasi:b.hasi, egunak:b.egunak || 30, kanpo:b.kanpo || [] });
+    var N = plan.egunak.length, t0 = H.fromYmd(H.ymd(Date.now()));
+    var today = Math.floor((t0 - plan.egunak[0].ts) / EGUNA) + 1;
+    var gaur = today < 1 ? 0 : Math.min(today, N);
+    if (!selDay) selDay = Math.max(1, gaur);
+    var all = plan.egunak.reduce(function(a, d){ return a.concat(d.hitzak); }, []);
+    var L = all.filter(known).length, rev = H.errepasoak(st.ikasi).filter(function(k){ return U.by[k]; });
+    var maila = L >= (plan.metak.B1 || {}).kop ? 'B1' : L >= (plan.metak.A2 || {}).kop ? 'A2' : L >= (plan.metak.A1 || {}).kop ? 'A1' : '—';
+    var kanpo = b.kanpo || [];
+    var html = '<div class="bfig"><div><b>' + fmt(H.xp(st.ikasi)) + '</b><span>puntos de experiencia</span></div><div><b>' + fmt(L) + '</b><span>de ' + fmt(plan.guztira) + ' palabras aprendidas</span></div>' +
+      '<div><b>' + (gaur ? gaur + ' / ' + N : 'empieza ' + esc(plan.egunak[0].data)) + '</b><span>día de la ruta</span></div><div><b>' + fmt(rev.length) + '</b><span>repasos para hoy</span></div><div><b>' + maila + '</b><span>nivel de vocabulario alcanzado</span></div></div>' +
+      '<div class="bgrid"><div class="panel"><div class="dayhead"><h3>Línea de experiencia · palabras acumuladas</h3><span class="small">— aprendidas · ··· previstas (' + fmt(plan.eguneko) + ' nuevas al día)</span></div><div class="fig" id="xpfig"></div>' +
+      '<div class="cfg" style="margin-top:10px"><label>Empieza<input type="date" id="bhasi" value="' + esc(b.hasi) + '"></label><label>Días<input type="number" id="begun" min="3" max="365" value="' + (b.egunak || 30) + '" style="width:5.5em"></label>' +
+      [['atz', 'sufijos'], ['lek', 'lugares'], ['esk', 'expresiones']].map(function(x){ return '<label class="chk"><input type="checkbox" data-kanpo="' + x[0] + '"' + (kanpo.indexOf(x[0]) < 0 ? ' checked' : '') + '>con ' + x[1] + '</label>'; }).join('') + '</div>' +
+      '<p class="note">El HEOC calcula unas 900 horas entre A1, A2 y B1 (clase más trabajo propio). En un mes se cubre el vocabulario, no el nivel entero: la gramática y la práctica oral van aparte.</p></div>' +
+      '<div class="panel"><div class="dayhead"><h3>Repaso de hoy</h3><span class="small">intervalos ' + H.TARTEAK.join(' · ') + ' días</span></div>' +
+      (rev.length ? '<div class="cards" data-rev="1">' + rev.slice(0, 40).map(function(k){ return card(U.by[k], true); }).join('') + '</div>' + (rev.length > 40 ? '<p class="note">Y ' + (rev.length - 40) + ' más después de estas.</p>' : '') : '<div class="empty">Nada que repasar hoy. Las palabras que marques vuelven al día siguiente, a los 3, 7, 16 y 35 días.</div>') + '</div></div>' +
+      '<div class="panel" style="margin-top:16px"><div class="dayhead"><h3>Los ' + N + ' días</h3><span class="legend" style="margin:0"><span><i style="background:var(--sea)"></i>A1</span><span><i style="background:var(--gold)"></i>A2</span><span><i style="background:var(--plum)"></i>B1</span></span></div><div class="days" id="days">' +
+      plan.egunak.map(function(d){ var dn = d.hitzak.filter(known).length, ms = Object.keys(plan.metak).filter(function(m){ return plan.metak[m].eguna === d.n; })[0];
+        return '<button type="button" class="day' + (d.n === gaur ? ' today' : '') + '" data-n="' + d.n + '" aria-pressed="' + (d.n === selDay) + '" style="--c:var(--' + ETC[d.etapa] + ')" title="' + esc(d.temak.join(' · ')) + '">' + (ms ? '<span class="ms">' + ms + '</span>' : '') + '<b>' + d.n + '</b><span>' + esc(d.data.slice(5).split('-').reverse().join('/')) + '</span><i><u style="width:' + (dn / d.hitzak.length * 100).toFixed(0) + '%"></u></i></button>'; }).join('') + '</div>' +
+      '<div id="dayp" style="margin-top:16px"></div></div>';
+    $('v-bidea').innerHTML = html;
+    dayPanel();
+    drawXP();
+    $('bhasi').onchange = function(){ if (this.value) { st.bidea.hasi = this.value; save(); selDay = null; bidea(); } };
+    $('begun').onchange = function(){ var v = Math.max(3, Math.min(365, parseInt(this.value, 10) || 30)); st.bidea.egunak = v; save(); selDay = null; bidea(); };
+    $('v-bidea').querySelectorAll('[data-kanpo]').forEach(function(c){ c.onchange = function(){ var k = c.dataset.kanpo, l = (st.bidea.kanpo || []).filter(function(x){ return x !== k; }); if (!c.checked) l.push(k); st.bidea.kanpo = l; save(); bidea(); }; });
+    $('days').onclick = function(e){ var d = e.target.closest('.day'); if (d) { selDay = +d.dataset.n; bidea(); } };
+    $('v-bidea').onclick = function(e){
+      var x = e.target.closest('[data-act]'); if (!x) return;
+      var k = x.dataset.k, a = x.dataset.act;
+      if (a === 'flip') { var tr = x.parentNode.querySelector('.tr'); tr.classList.toggle('hid'); return; }
+      if (a === 'ok' || a === 'later') H.markatu(st.ikasi, k, a === 'ok');
+      if (a === 'all') plan.egunak[selDay - 1].hitzak.forEach(function(kk){ if (!known(kk)) H.markatu(st.ikasi, kk, true); });
+      if (a === 'reveal') reveal = !reveal;
+      save(); bidea();
+    };
+  }
+  function card(w, isRev){
+    var done = !isRev && known(w.k);
+    return '<div class="card' + (done ? ' done' : '') + '" style="--c:var(--' + ETC[w.etapa] + ')"><button type="button" class="eu" data-act="flip" data-k="' + esc(w.k) + '">' + esc(w.eu) + '</button><div class="meta">' + esc(H.KAT_ES[w.cat]) + '</div>' +
+      '<div class="tr' + (reveal || done ? '' : ' hid') + '">' + esc(w.es) + '</div><div class="acts"><button type="button" class="ok" data-act="ok" data-k="' + esc(w.k) + '">' + (isRev ? '✓ Me acuerdo' : '✓ La sé') + '</button><button type="button" data-act="later" data-k="' + esc(w.k) + '">' + (isRev ? '✕ Olvidada' : '↻ Mañana') + '</button></div></div>';
+  }
+  function dayPanel(){
+    var d = plan.egunak[selDay - 1]; if (!d) return;
+    var ws = d.hitzak.map(function(k){ return U.by[k]; }), dn = ws.filter(function(w){ return known(w.k); }).length;
+    $('dayp').innerHTML = '<div class="dayhead"><div><h3>Día ' + d.n + ' · ' + esc(d.data.split('-').reverse().join('/')) + ' · ' + d.etapa + '</h3><div class="small">' + esc(d.temak.join(' · ')) + ' — ' + dn + ' de ' + ws.length + ' aprendidas. Toca la palabra para ver la traducción.</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="reveal">' + (reveal ? 'Ocultar traducciones' : 'Mostrar traducciones') + '</button><button type="button" class="btn" data-act="all">Marcar todas como sabidas</button></div></div>' +
+      '<div class="cards">' + ws.map(function(w){ return card(w, false); }).join('') + '</div>';
+  }
+  var xpRO = null;
+  function drawXP(){
+    var s = $('xpfig'); if (!s || !plan) return;
+    if (xpRO) xpRO.disconnect();
+    var draw = function(){
+      var W = s.clientWidth, Hh = s.clientHeight, ml = 46, mr = 96, mt = 14, mb = 26, N = plan.egunak.length, tot = plan.guztira || 1;
+      var x = function(d){ return ml + d / N * (W - ml - mr); }, y = function(v){ return mt + (1 - v / tot) * (Hh - mt - mb); };
+      var cum = 0, pts = ['M' + x(0) + ',' + y(0)];
+      plan.egunak.forEach(function(d, i){ cum += d.hitzak.length; pts.push('L' + x(i + 1) + ',' + y(cum)); });
+      var t0 = plan.egunak[0].ts, now = Date.now(), dToday = Math.min(N, Math.max(0, (H.fromYmd(H.ymd(now)) - t0) / EGUNA + 1));
+      var inPlan = {}; plan.egunak.forEach(function(d){ d.hitzak.forEach(function(k){ inPlan[k] = 1; }); });
+      var ts = Object.keys(st.ikasi).filter(function(k){ return inPlan[k] && known(k); }).map(function(k){ return st.ikasi[k].t; }).sort(function(a, b){ return a - b; });
+      var act = ['M' + x(0) + ',' + y(0)], c = 0, j = 0;
+      for (var d = 1; d <= Math.floor(dToday); d++) { var end = t0 + d * EGUNA; while (j < ts.length && ts[j] < end) { j++; c++; } act.push('L' + x(d) + ',' + y(c)); }
+      c += ts.length - j;
+      var grid = [0, .25, .5, .75, 1].map(function(f){ var v = Math.round(tot * f); return '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (ml - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; }).join('');
+      var ms = Object.keys(plan.metak).map(function(m){ var v = plan.metak[m].kop; return '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--' + ETC[m] + ')" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (W - mr + 6) + '" y="' + (y(v) + 4) + '" style="fill:var(--' + ETC[m] + ');font-weight:700">' + m + ' · ' + fmt(v) + '</text>'; }).join('');
+      var xt = [1, Math.round(N / 4), Math.round(N / 2), Math.round(3 * N / 4), N].filter(function(v, i, a){ return v > 0 && a.indexOf(v) === i; }).map(function(d){ return '<text x="' + x(d) + '" y="' + (Hh - 6) + '" text-anchor="middle">día ' + d + '</text>'; }).join('');
+      var tl = dToday > 0 ? '<line x1="' + x(dToday) + '" x2="' + x(dToday) + '" y1="' + mt + '" y2="' + (Hh - mb) + '" stroke="var(--iron)" stroke-width="1.5"/><text x="' + x(dToday) + '" y="' + (mt + 10) + '" text-anchor="' + (dToday > N * .8 ? 'end' : 'start') + '" dx="' + (dToday > N * .8 ? -5 : 5) + '" style="fill:var(--iron);font-weight:700">hoy · ' + fmt(c) + '</text>' : '';
+      s.innerHTML = '<svg role="img" aria-label="Palabras previstas frente a aprendidas por día"><g>' + grid + ms + '</g><path d="' + pts.join('') + '" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 4"/><path d="' + act.join('') + '" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>' + tl + xt + '</svg>';
+    };
+    xpRO = new ResizeObserver(draw); xpRO.observe(s);
+  }
+
+  /* ── arranque ── */
+  document.addEventListener('DOMContentLoaded', function(){
+    window.addEventListener('hashchange', route);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('drawer').hidden = true; });
+    route();
+    fetch('bakarka-hiztegia.json').then(function(r){ if (!r.ok) throw new Error('bakarka-hiztegia.json'); return r.json(); }).then(function(j){
+      hz = j; U = H.eraiki(j, window.A1_DATA, window.A2_OSTALARITZA);
+      var formas = {}; U.W.forEach(function(w){ formas[H.norm(w.eu)] = 1; });
+      $('lede').textContent = 'Las ' + fmt(U.W.length) + ' palabras de armairua (' + fmt(Object.keys(formas).length) + ' formas distintas) por categoría: verbos por auxiliar, sustantivos por campo y rasgo, y cada una con sus declinaciones. Haz grupos con un toque y sigue la ruta de A1 a B1.';
+      route();
+    })['catch'](function(){ $('v-mapa').innerHTML = '<div class="empty">No se ha podido cargar bakarka-hiztegia.json. Abre la página desde el servidor de armairua (no como fichero suelto).</div>'; });
+  });
+})();
+</script>
+<script src="config.js"></script>
+<script src="armairua-cloud.js"></script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+</body>
+</html>
