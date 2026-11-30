@@ -127,6 +127,9 @@ input[type=text],input[type=search],input[type=number],input[type=date],select{f
 .w:hover{border-color:var(--ink-2)}
 .w[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .w.known{box-shadow:inset 0 -2px 0 var(--ok)}
+.w.hx::after{content:"❞";font:700 12px/1 var(--f-ui);color:var(--ink-3);margin-left:1px}
+.w.hx[aria-pressed="true"]::after{color:var(--surface)}
+.seg button .c{font-weight:500;opacity:.7;margin-left:4px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font:13px var(--f-ui);color:var(--muted);margin:2px 0 14px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
 .empty{font:14px var(--f-ui);color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line-strong);border-radius:var(--r)}
@@ -303,7 +306,7 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
 (function(){
   var H = window.HITZ_MOTORRA, KEY = 'euskara-hitz-motorra', EGUNA = 86400000;
   var U = null, hz = null, st = load();
-  var cat = 'ad', faz = null, ets = [], q = '', mode = 'ikusi', sel = [], selGroup = null, selDay = null, nb = 'sg', reveal = false, armed = null;
+  var cat = 'ad', faz = null, ets = [], fr = 'denak', q = '', mode = 'ikusi', sel = [], selGroup = null, selDay = null, nb = 'sg', reveal = false, armed = null;
   var CC = { nor:'sea', nork:'plum', nori:'rose', noren:'blue', norentzat:'blue', norekin:'teal', norengana:'brown', non:'gold', nora:'gold', nondik:'gold', nongo:'gold', rik:'iron' };
   var CASES = ['nor', 'nork', 'nori', 'noren', 'norekin', 'norentzat', 'norengana', 'non', 'nora', 'nondik', 'nongo', 'rik'];
   var CASE_L = { nor:'NOR', nork:'NORK', nori:'NORI', noren:'NOREN', norekin:'NOREKIN', norentzat:'NORENTZAT', norengana:'NORENGANA', non:'NON', nora:'NORA', nondik:'NONDIK', nongo:'NONGO', rik:'-RIK' };
@@ -321,7 +324,10 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
   function fmt(n){ return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function known(k){ var s = st.ikasi[k]; return !!(s && s.n > 0); }
   function inSel(k){ return sel.indexOf(k) >= 0; }
-  function okW(w){ return (!ets.length || ets.indexOf(w.etapa) >= 0) && (!q || H.norm(w.eu).indexOf(q) >= 0 || H.norm(w.es).indexOf(q) >= 0); }
+  function okW(w){ return (!ets.length || ets.indexOf(w.etapa) >= 0) && okFr(w) && (!q || H.norm(w.eu).indexOf(q) >= 0 || H.norm(w.es).indexOf(q) >= 0); }
+  /* filtro de frases: solo para verbos; se aplica encima de cualquier agrupación */
+  function hasEx(k){ var D = window.HITZ_ESALDIAK; return !!(D && D.e && D.e[k]); }
+  function okFr(w){ return fr === 'denak' || w.cat !== 'ad' || (fr === 'bai') === hasEx(w.k); }
 
   /* ── vistas ── */
   function route(){
@@ -368,6 +374,7 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
     var title = q ? 'Resultados · «' + esc(q) + '»' : esc(H.KAT_ES[cat]) + '<small>' + esc(H.KAT_EU[cat]) + '</small>';
     var html = '<div class="bar"><h2>' + title + ' <small>' + fmt(words.length) + ' palabras</small></h2><div class="facets">' +
       (q ? '' : '<span class="small">Agrupar por</span><div class="seg" role="group" aria-label="Agrupar por">' + fz.map(function(f){ return '<button type="button" data-faz="' + f[0] + '" aria-pressed="' + (f[0] === faz) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>') +
+      (cat === 'ad' && !q ? frSeg() : '') +
       '<div class="seg" role="group" aria-label="Al tocar una palabra"><button type="button" data-mode="ikusi" aria-pressed="' + (mode === 'ikusi') + '">Tocar: ver ficha</button><button type="button" data-mode="hautatu" aria-pressed="' + (mode === 'hautatu') + '">Tocar: seleccionar</button></div></div></div>';
     if (!groups.length) html += '<div class="empty">No hay palabras con estos filtros.</div>';
     html += '<div class="clusters">' + groups.map(function(g, i){
@@ -380,11 +387,17 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
     }).join('') + '</div>';
     $('main').innerHTML = html;
   }
-  function chip(w){ return '<button type="button" class="w' + (w.catInf ? ' inf' : '') + (known(w.k) ? ' known' : '') + '" data-k="' + esc(w.k) + '" data-et="' + w.etapa + '" aria-pressed="' + inSel(w.k) + '" title="' + esc(w.es) + '">' + esc(w.eu) + '</button>'; }
+  function frSeg(){
+    var vs = U.W.filter(function(w){ return w.cat === 'ad' && (!ets.length || ets.indexOf(w.etapa) >= 0); }), bai = vs.filter(function(w){ return hasEx(w.k); }).length;
+    var o = [['denak', 'Todos', vs.length], ['bai', 'Con frases', bai], ['ez', 'Sin frases', vs.length - bai]];
+    return '<span class="small">Frases</span><div class="seg" id="frseg" role="group" aria-label="Verbos con frases de los documentos">' + o.map(function(x){ return '<button type="button" data-fr="' + x[0] + '" aria-pressed="' + (fr === x[0]) + '">' + x[1] + '<span class="c">' + fmt(x[2]) + '</span></button>'; }).join('') + '</div>';
+  }
+  function chip(w){ return '<button type="button" class="w' + (w.catInf ? ' inf' : '') + (known(w.k) ? ' known' : '') + (w.cat === 'ad' && hasEx(w.k) ? ' hx' : '') + '" data-k="' + esc(w.k) + '" data-et="' + w.etapa + '" aria-pressed="' + inSel(w.k) + '" title="' + esc(w.es) + (w.cat === 'ad' && hasEx(w.k) ? ' · con frases de los documentos' : '') + '">' + esc(w.eu) + '</button>'; }
   function onMain(e){
     var t = e.target;
     var f = t.closest('[data-faz]'); if (f) { faz = f.dataset.faz; main(); return; }
     var m = t.closest('[data-mode]'); if (m) { mode = m.dataset.mode; main(); return; }
+    var x = t.closest('[data-fr]'); if (x) { fr = x.dataset.fr; kats(); main(); return; }
     var a = t.closest('.addall'); if (a) { lastGroups[+a.dataset.g].words.forEach(function(w){ if (!inSel(w.k)) sel.push(w.k); }); main(); tray(); return; }
     var c = t.closest('.w'); if (c) { var k = c.dataset.k; if (mode === 'hautatu') { toggleSel(k); c.setAttribute('aria-pressed', inSel(k)); } else ficha(k); }
   }

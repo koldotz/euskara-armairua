@@ -17,6 +17,20 @@ export default async function(t){
   t.ok(await p.ev(`document.querySelectorAll('#kats .kat').length === 12`), 'las 12 categorías en la columna lateral');
   if (shots) await p.shot(path.join(shots, 'mapa.png'));
 
+  // filtro de frases encima de la agrupación
+  const fr0 = JSON.parse(await p.ev(`JSON.stringify({ seg: !!document.getElementById('frseg'), n: document.querySelectorAll('#main .w').length })`));
+  await p.ev(`document.querySelector('[data-fr="bai"]').click()`); await p.sleep(150);
+  const frB = JSON.parse(await p.ev(`JSON.stringify({ n: document.querySelectorAll('#main .w').length, all: [...document.querySelectorAll('#main .w')].every(b => b.classList.contains('hx')), heads: [...document.querySelectorAll('#main .cl h3')].map(h => h.textContent).join('|'), faz: document.querySelector('[data-faz][aria-pressed="true"]').dataset.faz })`));
+  t.ok(fr0.seg && frB.n > 0 && frB.n < fr0.n && frB.all, '«Con frases» deja solo los verbos que tienen frases (' + frB.n + ' de ' + fr0.n + ')');
+  t.ok(/^NORIntransitivos/.test(frB.heads) && frB.faz === 'aux', 'y respeta la agrupación elegida (por auxiliar)');
+  await p.ev(`document.querySelector('[data-faz="mota"]').click()`); await p.sleep(150);
+  const frM = JSON.parse(await p.ev(`JSON.stringify({ fr: document.querySelector('[data-fr][aria-pressed="true"]').dataset.fr, all: [...document.querySelectorAll('#main .w')].every(b => b.classList.contains('hx')) })`));
+  t.ok(frM.fr === 'bai' && frM.all, 'al cambiar a «Tipo de verbo» el filtro sigue puesto');
+  if (shots) await p.shot(path.join(shots, 'filtro-frases.png'));
+  await p.ev(`document.querySelector('[data-fr="ez"]').click()`); await p.sleep(150);
+  t.ok(await p.ev(`[...document.querySelectorAll('#main .w')].every(b => !b.classList.contains('hx'))`), '«Sin frases» deja los que no tienen');
+  await p.ev(`document.querySelector('[data-fr="denak"]').click()`); await p.ev(`document.querySelector('[data-faz="aux"]').click()`); await p.sleep(150);
+
   // ficha con formas
   await p.ev(`[...document.querySelectorAll('#main .w')].find(b => b.textContent === 'etorri').click()`); await p.sleep(150);
   t.ok(await p.ev(`!document.getElementById('drawer').hidden && /etorri naiz/.test(document.getElementById('drawer').textContent)`), 'la ficha de etorri enseña «etorri naiz» con su auxiliar');
