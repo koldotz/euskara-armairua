@@ -15,11 +15,12 @@
 // quedan las que analiza sin errores y con casi todas las palabras conocidas.
 //
 // Procedencia (norma de armairua): los libros comerciales no están en el corpus
-// (klaseak.json los marca «kanpo»). Las frases de material público ya publicado
-// en armairua (Aisa, Ostalaritza, Mintzamena) van a armairua-hitz-esaldiak.js;
-// las de exámenes, fichas y unidades de HABE, a pribatua/ (solo en local).
+// (klaseak.json los marca «kanpo»). Todas las frases van, sueltas y fuera de su
+// ejercicio, a armairua-hitz-esaldiak.js (decisión del 30-11-2026): primero las de
+// material ya publicado en armairua (Aisa, Ostalaritza, Mintzamena) y después las
+// de exámenes, fichas del euskaltegi y unidades de HABE (hasta 3 + 3 por tiempo).
 //
-//   node tools/hitz-esaldiak/bilatu.mjs        → escribe los dos ficheros y el informe
+//   node tools/hitz-esaldiak/bilatu.mjs        → escribe el fichero y el informe
 // ══════════════════════════════════════════════════════════════════════
 import fs from 'fs';
 import path from 'path';
@@ -231,18 +232,22 @@ for (const [h, ids] of Object.entries(cand)) {
 
 lap('análisis: ' + stats.probatuak + ' probadas');
 // ── ficheros
-function pack(o, pub){
+// nombres de fichero tal como se muestran: sin nombres de personas ni restos de Word
+const LABEL = n => n.replace(/\s*\bmarijo\b/ig, '').replace(/\bCopia de\s+/i, '').replace(/Nuevo Documento de Microsoft Word/i, 'documento sin título').replace(/\s{2,}/g, ' ').trim();
+function pack(o){
   const used = new Set(); Object.values(o).forEach(ts => Object.values(ts).forEach(l => l.forEach(x => used.add(x[1]))));
-  const map = {}, list = []; [...used].sort((a, b) => a - b).forEach(i => { map[i] = list.length; list.push(SRC[i].izena); });
+  const map = {}, list = []; [...used].sort((a, b) => a - b).forEach(i => { map[i] = list.length; list.push(LABEL(SRC[i].izena)); });
   const e = {}; Object.keys(o).sort().forEach(k => { e[k] = {}; Object.keys(o[k]).forEach(t => { e[k][t] = o[k][t].map(x => { const y = x.slice(); y[1] = map[x[1]]; return y; }); }); });
   return { iturriak: list, e };
 }
 const today = new Date().toISOString().slice(0, 10);
-const P = pack(OUT.pub, true), Q = pack(OUT.priv, false);
-const head = (name, desc) => `/* ══ Armairua · Hitz-motorra — ${desc}\n   Generado por tools/hitz-esaldiak/bilatu.mjs el ${today}. No editar a mano.\n   Cada frase: [euskera, índice de fuente, página del PDF o null, castellano si la fuente lo trae].\n   Tiempos: oa presente perfecto · oh presente habitual · ge futuro · le pasado · lh pasado habitual · si sintético. */\n`;
-fs.writeFileSync(path.join(ROOT, 'armairua-hitz-esaldiak.js'), head('pub', 'frases de material público (Aisa, Ostalaritza, Mintzamena)') + 'var HITZ_ESALDIAK = ' + JSON.stringify({ bertsioa: 1, sortua: today, ...P }) + ';\n');
-fs.mkdirSync(path.join(ROOT, 'pribatua'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'pribatua/hitz-esaldiak-pribatua.js'), head('priv', 'frases de exámenes, fichas y unidades de HABE (SOLO EN LOCAL: pribatua/)') + 'var HITZ_ESALDIAK_PRIBATUA = ' + JSON.stringify({ bertsioa: 1, sortua: today, ...Q }) + ';\n');
+const ALL = {};
+[OUT.pub, OUT.priv].forEach(o => Object.keys(o).forEach(k => Object.keys(o[k]).forEach(t => { ((ALL[k] = ALL[k] || {})[t] = ALL[k][t] || []).push(...o[k][t]); })));
+const P = pack(ALL);
+const head = desc => `/* ══ Armairua · Hitz-motorra — ${desc}\n   Generado por tools/hitz-esaldiak/bilatu.mjs el ${today}. No editar a mano.\n   Cada frase: [euskera, índice de fuente, página del PDF o null, castellano si la fuente lo trae].\n   Tiempos: oa presente perfecto · oh presente habitual · ge futuro · le pasado · lh pasado habitual · si sintético. */\n`;
+fs.writeFileSync(path.join(ROOT, 'armairua-hitz-esaldiak.js'), head('frases sueltas de los documentos (material público, exámenes, fichas del euskaltegi y HABE; sin libros comerciales)') + 'var HITZ_ESALDIAK = ' + JSON.stringify({ bertsioa: 2, sortua: today, ...P }) + ';\n');
+// el antiguo fichero local ya no se usa
+fs.rmSync(path.join(ROOT, 'pribatua/hitz-esaldiak-pribatua.js'), { force: true });
 
 // ── informe
 const TL_ES = { oa: 'presente perfecto', oh: 'presente habitual', ge: 'futuro', le: 'pasado', lh: 'pasado habitual', si: 'sintético' };

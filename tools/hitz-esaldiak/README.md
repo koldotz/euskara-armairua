@@ -13,8 +13,9 @@ Cada frase pasa por el analizador de armairua (`armairua-testu-librea.js`), el m
 Se aplica la norma de armairua: **los libros comerciales no se usan**.
 
 - En `klaseak.json` quedan marcados como `kanpo`: Bakarka, Arian, Assimil, Ibaizabal, Batxilergoa, IKA, EGA 1–2, gramáticas editadas, Euskara Egokia, Elhuyar, Aditu, lecturas y libros electrónicos.
-- Las frases de **material público** ya publicado en armairua (Aisa, Ostalaritza y Mintzamena) van a `armairua-hitz-esaldiak.js`, que se publica.
-- Las de **exámenes, fichas del euskaltegi y unidades de HABE** van a `pribatua/hitz-esaldiak-pribatua.js`, que solo existe en este ordenador. La página solo la pide cuando se abre en local o desde la red de casa.
+- Todas las frases que pasan los filtros se publican en `armairua-hitz-esaldiak.js`. Van sueltas, fuera de su ejercicio y sin el resto del documento (decisión del 30-11-2026).
+- Primero se eligen las del material que armairua ya publica (Aisa, Ostalaritza y Mintzamena) y después las de **exámenes, fichas del euskaltegi y unidades de HABE**.
+- En el nombre de la fuente se quitan los nombres de personas y los restos de Word (`LABEL` en `bilatu.mjs`).
 
 ## Volver a generar
 
@@ -27,7 +28,7 @@ Se aplica la norma de armairua: **los libros comerciales no se usan**.
    node --max-old-space-size=8000 tools/hitz-esaldiak/bilatu.mjs
    ```
 
-   Tarda unos 3 segundos. Escribe los dos ficheros y `~/.armairua-corpus/hitz-esaldiak-txostena.json`.
+   Tarda unos 3 segundos. Escribe `armairua-hitz-esaldiak.js` y `~/.armairua-corpus/hitz-esaldiak-txostena.json`.
 3. **Revisar a mano las frases nuevas.** Las que no valgan se añaden a `baztertuak.json`, con el motivo: incorrectas a propósito, cortadas, rotas por el OCR o metalingüísticas. Después se vuelve a ejecutar.
 4. **Pruebas.**
 
@@ -41,4 +42,4 @@ Se aplica la norma de armairua: **los libros comerciales no se usan**.
 - **Negativa:** ez + auxiliar + hasta 2 palabras + forma del verbo. Ninguna de esas palabras puede ser un verbo, y detrás de la forma no puede venir behar, nahi, ahal o ezin, ni otro verbo.
 - **Verbos compuestos:** un verbo simple no cuenta dentro de un compuesto («hitz egiten» → hitz egin) ni detrás de otro participio («edan izan da»).
 - **Frases que se aceptan:** de 3 a 22 palabras; empiezan en mayúscula; sin huecos, opciones, paréntesis ni asteriscos; ninguna palabra desconocida en minúscula; el analizador no encuentra errores.
-- **Cantidad:** hasta 3 frases públicas y 3 privadas por verbo y tiempo. Tienen prioridad las transcripciones (luego el texto del documento y al final el OCR), las frases de unas 8 palabras y las que traen su traducción.
+- **Cantidad:** hasta 3 frases del material de armairua y 3 de los demás documentos por verbo y tiempo. Tienen prioridad las transcripciones (luego el texto del documento y al final el OCR), las frases de unas 8 palabras y las que traen su traducción.
