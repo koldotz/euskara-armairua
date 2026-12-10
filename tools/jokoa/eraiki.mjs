@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════
-// Jokoa · orokorra: el banco de preguntas de los 11 juegos de jokoa.html
+// Jokoa · orokorra: el banco de preguntas de los 13 juegos de jokoa.html
 // ----------------------------------------------------------------------
 // Prepara de antemano todo lo que la página necesita. Así cada pregunta sale
 // al momento y el navegador no tiene que cargar el Hiztegia (1 MB) ni pasar
@@ -16,7 +16,10 @@
 //   · Hiztegia · Bakarka: palabras de los libros con traducción, rasgos y
 //     formas generadas por el motor (⚠ Claude);
 //   · Kasuen zuhaitza: los 17 casos en 5 familias, su pregunta y su explicación;
-//   · Buruko neurona: tablas de auxiliares, capas de los casos y escenas.
+//   · Buruko neurona: tablas de auxiliares, capas de los casos y escenas;
+//   · tools/jokoa/lokuzioak.mjs (⚠ Claude, para revisar): frases del juego
+//     Lokuzioak donde no hay reales y el caso que pide cada verbo. Van fuera
+//     de S, con la marca cl = 2 («⚠ frase de Claude»).
 // El análisis por piezas de cada frase es el del motor de armairua: TESTU_LIBREA
 // con la búsqueda de arreglos apagada, como en tools/hitz-esaldiak.
 //
@@ -31,6 +34,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
+import * as LOKT from './lokuzioak.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -523,6 +527,142 @@ S.forEach((s, si) => {
 });
 lap('preguntas especiales: mz ' + J.mz.length + ' · var ' + J.var.length + ' · rol ' + J.rol.length + ' · den ' + J.den.length + ' · puz ' + J.puz.length);
 
+// ── 5b · Lokuzioak: las lokuzioak del Hiztegia (barre egin, zain egon…), el auxiliar que piden y el caso de su complemento
+// Catálogo L: [lokuzioa, castellano, nivel, grupo (izan|egin|egon|hartu|nori), pieza (barre), verbo ligero (egin),
+//              palabra en V, marcos del Hiztegia (nork|dio), entra en «Laguntzailea» (0|1), fuentes con frases reales (os|dok…)]
+const LV_FORMS = { izan:['izan', 'izaten', 'izango'], egin:['egin', 'egiten', 'egingo'], egon:['egon', 'egoten', 'egongo'], hartu:['hartu', 'hartzen', 'hartuko'] };
+const LOK = [], LOKI = new Map(), LOKP = {}, LOKV = {};
+U.W.forEach(u => {
+  if (!u.e || u.e.cat !== 'ad' || !/\s/.test(u.eu.trim())) return;
+  const ws = u.eu.trim().split(/\s+/), lv = ws.pop(); if (!LV_FORMS[lv]) return;
+  const li = LOK.length; LOKI.set(u.eu, li); (LOKP[ws.join(' ')] = LOKP[ws.join(' ')] || []).push(li);
+  LOK.push([u.eu, esShort(u.e.es), u.etapa, lv, ws.join(' '), lv, Vidx.has(u.k) ? Vidx.get(u.k) : -1, (u.e.aux || []).join('|'), LOKT.KANPOAN[u.eu] ? 0 : 1, '']);
+});
+LOKT.DATIBOA.forEach(([eu, fr, es]) => {
+  if (LOKI.has(eu)) { const L = LOK[LOKI.get(eu)]; if (L[7].split('|').indexOf(fr) < 0) L[7] += '|' + fr; return; }   // komeni izan, falta izan: ya están como lokuzioak de izan (falta zait: también NOR-NORI)
+  const u = U.by['ad:' + HM.norm(eu)]; if (!u || !u.e) throw new Error('lokuzioak: «' + eu + '» no está en el Hiztegia');
+  const li = LOK.length; LOKI.set(eu, li); LOKV[eu] = li;
+  LOK.push([eu, es, u.etapa, 'nori', '', '', Vidx.has(u.k) ? Vidx.get(u.k) : -1, fr, LOKT.KANPOAN[eu] ? 0 : 1, '']);
+});
+// auxiliares falsos: el mismo tiempo y la misma persona principal en los otros marcos (naiz / dut / zait / diot, nago / daukat)
+const AXR = M.AUXL;
+function axFind(fr, ald, nor, nork, nori, sint){
+  return AXR.findIndex(x => x.fr === fr && x.ald === ald && (x.NOR || '') === (nor || '') && (x.NORK || '') === (nork || '') && (x.NORI || '') === (nori || '') && (x.sint || '') === (sint || ''));
+}
+function axMain(x){ return x.sint === 'egon' || x.fr === 'nor' ? x.NOR : x.fr === 'nori' ? x.NORI : x.NORK; }
+function markoKey(L, x){ return L[3] === 'nori' ? 'nori:' + x.fr : x.sint === 'egon' ? 'egon:sint' : L[3] + ':' + x.fr; }
+// el auxiliar bueno tiene que ser el del marco de la lokuzio (o el sintético de egon)
+function markoOna(L, x, lvForm){
+  if (L[3] === 'egon') return lvForm ? (x.fr === 'nor' && !x.sint) : x.sint === 'egon';
+  if (x.sint) return false;
+  return L[7].split('|').indexOf(x.fr) >= 0;
+}
+function lokAukerak(L, xi){
+  const x = AXR[xi], key = markoKey(L, x), fs = (LOKT.MARKOAK[key] || []).slice();
+  if (key === 'egon:sint' && LOKT.NAIZ_EZ.indexOf(L[0]) >= 0) fs.push('nor');
+  const m = axMain(x), out = [];
+  fs.forEach(F => {
+    const i = F === 'nor' ? axFind('nor', x.ald, m) : F === 'nork' ? axFind('nork', x.ald, '3s', m) : F === 'nori' ? axFind('nori', x.ald, '3s', '', m)
+      : F === 'dio' ? axFind('dio', x.ald, '3s', m, '3s') : F === 'eduki' ? axFind('nork', x.ald, '3s', m, '', 'eduki') : -1;
+    if (i >= 0 && i !== xi && !out.some(o => lc(AXR[o].form) === lc(AXR[i].form)) && lc(AXR[i].form) !== lc(x.form)) out.push(i);
+  });
+  return out;
+}
+const NORI_PRON = /^(niri|zuri|hari|guri|zuei|haiei|honi|horri)$/i;
+const hasNoriPiece = A => A.some(p => String(p[1]).replace('+', '') === 'nori' || NORI_PRON.test(p[0]));
+// Laguntzailea: [lokuzioa, frase (-1 = de Claude), pieza del auxiliar | frase con ___, auxiliar bueno (AX), [auxiliares falsos], castellano]
+const LAGS = [], lokAtt = LOK.map(() => new Set());
+S.forEach((s, si) => {
+  if (!s.A) return;
+  const A = s.A, nAux = A.filter(p => p[1] === 'aux').length, nW = s.eu.split(/\s+/).length;
+  A.forEach((p, j) => {
+    const cands = [];
+    (LOKP[lc(p[0])] || []).forEach(li => {                     // pieza + (verbo ligero) + auxiliar
+      const L = LOK[li]; let k = j + 1, lvForm = '';
+      if (A[k] && LV_FORMS[L[5]].indexOf(lc(A[k][0])) >= 0) { lvForm = lc(A[k][0]); k++; }
+      if ((L[5] === 'egin' || L[5] === 'hartu') && !lvForm) return;
+      const a = A[k]; if (!a || a[1] !== 'aux' || !(a[3] >= 0)) return;
+      cands.push([li, k, lvForm]);
+    });
+    if (p[1] === 'aditza' && p.length > 5 && LOKV[VT[p[5]][0]] != null) { const a = A[j + 1]; if (a && a[1] === 'aux' && a[3] >= 0) cands.push([LOKV[VT[p[5]][0]], j + 1, '']); }
+    cands.forEach(([li, k, lvForm]) => {
+      const L = LOK[li], x = AXR[A[k][3]];
+      lokAtt[li].add(group(si));
+      if (!L[8] || !s.es || nAux > 2 || nW > 16 || !markoOna(L, x, lvForm)) return;
+      if (/^(nahi|behar)$/.test(L[4]) && A[j - 1] && (A[j - 1][1] === 'aditza' || /^esan$/i.test(A[j - 1][0]))) return;   // modales: solo con un nombre («kafe bat nahi dut»), no con un verbo
+      if (x.fr === 'dio' && !hasNoriPiece(A)) return;           // «esango dizut» sin NORI a la vista: «esango dut» también sería buena
+      const os = lokAukerak(L, A[k][3]); if (os.length < 2) return;
+      LAGS.push([li, si, k, A[k][3], os, '']);
+    });
+  });
+});
+function group(si){ return I[S[si].i][2]; }
+const lagReal = LAGS.length, LOKBAD = [];
+const akatsTxt = k => typeof k === 'string' ? k : (k && (k.mezua || k.msg)) || JSON.stringify(k);
+// el analizador no conoce las lokuzioak: lee «zain», «beldur», «lo» como un NOR más. Esos avisos (los que nombran la pieza) no cuentan.
+function akatsOnak(a, L){
+  const re = L[4] ? new RegExp('(^|[«(\\s,])' + L[4].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([»),\\s]|$)', 'i') : null;
+  return a.akatsak.filter(k => !(re && re.test(akatsTxt(k))));
+}
+LOKT.LAG.forEach(([eu, q, ok, es]) => {
+  const li = LOKI.get(eu); if (li == null) { LOKBAD.push('LAG: «' + eu + '» no está en el catálogo'); return; }
+  const L = LOK[li], full = q.replace('___', ok), a = TL.analizatuEsaldia(full), rd = M.AUX[lc(ok)] || [];
+  const bad = akatsOnak(a, L);
+  if (bad.length) { LOKBAD.push('LAG «' + full + '»: ' + bad.map(akatsTxt).join(' / ')); return; }
+  if (rd.length !== 1) { LOKBAD.push('LAG «' + full + '»: «' + ok + '» tiene ' + rd.length + ' lecturas en las tablas de auxiliares'); return; }
+  const xi = AXR.indexOf(rd[0]);
+  if (!markoOna(L, rd[0], '')) { LOKBAD.push('LAG «' + full + '»: «' + ok + '» no es del marco de ' + eu + ' (' + L[7] + ')'); return; }
+  if (rd[0].fr === 'dio' && !/\b(niri|zuri|hari|guri|zuei|haiei)\b|ari\b|ei\b/i.test(q.replace('___', ''))) { LOKBAD.push('LAG «' + full + '»: con NOR-NORI-NORK hace falta el NORI a la vista'); return; }
+  const os = lokAukerak(L, xi); if (os.length < 2) { LOKBAD.push('LAG «' + full + '»: solo ' + os.length + ' auxiliares falsos'); return; }
+  LAGS.push([li, -1, q, xi, os, es]);
+});
+// Kasua: [lokuzioa, tabla de formas del nombre, casilla buena, [casillas falsas], frase con ___, castellano, nota]
+const KASS = [];
+LOKT.KAS.forEach(([eu, g, n, q, es, ds, oh]) => {
+  const li = LOKI.get(eu); if (li == null) { LOKBAD.push('KAS: «' + eu + '» no está en el catálogo'); return; }
+  const e = M.lemma(n, 'iz') || M.lemma(n, 'lek'); if (!e) { LOKBAD.push('KAS: no encuentro el nombre «' + n + '»'); return; }
+  const ti = ftOf(e), t = formTable(e), f = t[g];
+  if (ti < 0 || !f || GKI[g] == null) { LOKBAD.push('KAS ' + eu + ': «' + n + '» no tiene la forma ' + g); return; }
+  const miss = ds.filter(d => !t[d] || GKI[d] == null || lc(t[d]) === lc(f)); if (miss.length) { LOKBAD.push('KAS ' + eu + ': formas falsas que faltan o repiten la buena: ' + miss.join(', ')); return; }
+  let full = q.replace('___', f); if (/^___/.test(q)) full = full.charAt(0).toUpperCase() + full.slice(1);
+  const a = TL.analizatuEsaldia(full), bad = akatsOnak(a, LOK[li]);
+  if (bad.length) { LOKBAD.push('KAS «' + full + '»: ' + bad.map(akatsTxt).join(' / ')); return; }
+  const p = a.osoa[q.split(/\s+/).findIndex(w => /___/.test(w))];
+  if (!p || lc(p.form).replace(/[.,?!]+$/, '') !== lc(f)) { LOKBAD.push('KAS «' + full + '»: no encuentro la pieza «' + f + '»'); return; }
+  const k = p.kasua ? M.kasuGakoa(p) : null;
+  if (k && k !== caseOf(g)) { LOKBAD.push('KAS «' + full + '»: el analizador lee «' + f + '» como ' + k + ', no como ' + caseOf(g)); return; }
+  KASS.push([li, ti, g, ds, q, es, oh]);
+});
+if (LOKBAD.length) { console.error('Lokuzioak: la tabla de tools/jokoa/lokuzioak.mjs tiene problemas:\n  · ' + LOKBAD.join('\n  · ')); process.exit(1); }
+// En qué fuentes sale cada lokuzio (para Gurpila con una fuente). Se busca en el texto de todas las frases, también las que no
+// tienen análisis, porque el analizador junta a veces la lokuzio en una pieza («alde egin», «ahal izango»):
+//   · la pieza y el verbo ligero, con un cuantificador en medio como mucho («lan asko egiten du»): «lo gutxi egiten» es lo egin, no lo egon;
+//   · sin verbo ligero (izan, egon), la pieza y un auxiliar de su marco («bizi naiz», «zain nago», «uste al duzu»);
+//   · al revés: el verbo ligero, el auxiliar y la pieza («egon zen zain»).
+{
+  const ERDIAN = new Set(['asko', 'gutxi', 'gehiago', 'gehiegi', 'ere', 'al', 'ote']);
+  const auxOf = w => { if (!w) return null; if (M.AUX[w]) return M.AUX[w]; for (const suf of ['ela', 'la', 'en', 'n', 'lako', 'elako']) { const r = w.endsWith(suf) && M.AUX[w.slice(0, -suf.length)]; if (r) return r; } return null; };
+  const comp = LOK.map((L, li) => [L, li]).filter(([L]) => L[3] !== 'nori' && L[4]);
+  S.forEach((s, si) => {
+    const toks = lc(s.eu).replace(/[.,;:!?¿¡«»"()…]/g, ' ').split(/\s+/).filter(Boolean);
+    comp.forEach(([L, li]) => {
+      const P = L[4].split(' '), LV = LV_FORMS[L[5]];
+      for (let i = 0; i + P.length <= toks.length; i++) {
+        if (P.some((w, k) => toks[i + k] !== w)) continue;
+        let j = i + P.length, skip = 0; while (skip < 2 && ERDIAN.has(toks[j])) { j++; skip++; }
+        const fwd = LV.indexOf(toks[j]) >= 0 || ((L[5] === 'izan' || L[5] === 'egon') && (auxOf(toks[j]) || []).some(x => markoOna(L, x, '')));
+        const back = i >= 2 && LV.indexOf(toks[i - 2]) >= 0 && !!auxOf(toks[i - 1]);
+        if (fwd || back) { lokAtt[li].add(group(si)); break; }
+      }
+    });
+  });
+}
+LOK.forEach((L, li) => { L[9] = [...lokAtt[li]].sort().join('|'); });
+J.lok = { L: LOK, lag: LAGS, kas: KASS, sin: LOKT.SINONIMOAK };
+// Hizkiak: los números con su nombre (las palabras y las formas salen de V y de las tablas)
+J.hiz = { zenb: hz.numbers.map(x => [x.n, x.eu]) };
+lap('lokuzioak: ' + LOK.length + ' en el catálogo · Laguntzailea ' + LAGS.length + ' (reales ' + lagReal + ', de Claude ' + (LAGS.length - lagReal) + ') · Kasua ' + KASS.length + ' · números ' + J.hiz.zenb.length);
+
 // ── 6 · catálogo de la lista de preparación
 const EL = {
   kasuak: ZH.CASES.map(c => [c.id, c.name, c.qw, c.fam, GERUZA[c.id] || 1, c.tipo || '', c.short || '', String(c.key || '').split(/(?<=\.)\s/)[0]]),
@@ -530,7 +670,8 @@ const EL = {
   denborak: [['oa', 'Orainaldi burutua', 'presente perfecto', 'etorri naiz'], ['oh', 'Orainaldi ohikoa', 'presente habitual', 'etortzen naiz'], ['ge', 'Geroaldia', 'futuro', 'etorriko naiz'], ['le', 'Lehenaldi burutua', 'pasado', 'etorri nintzen'], ['lh', 'Lehenaldi ohikoa', 'pasado habitual', 'etortzen nintzen'], ['si', 'Aditz trinkoak', 'formas sintéticas', 'nago, dakit']],
   markoak: [['nor', 'NOR', 'intransitivo', 'etorri naiz'], ['nork', 'NOR-NORK', 'transitivo', 'ikusi dut'], ['nori', 'NOR-NORI', 'con dativo', 'gustatu zait'], ['dio', 'NOR-NORI-NORK', 'ditransitivo', 'eman diot']],
   pertsonak: [['1s', 'ni'], ['2s', 'zu'], ['3s', 'hura'], ['1p', 'gu'], ['2p', 'zuek'], ['3p', 'haiek']],
-  esaldia: [['ordena', 'Hitz-ordena', 'Ordenatu, Neurona-puzzlea'], ['funtzioa', 'Funtzio sintaktikoak', 'Sailkatu · Zaila'], ['egoera', 'Egoera komunikatiboak', 'Sailkatu con Mintzamena u Ostalaritza'], ['esanahia', 'Esanahia', 'Zein da?, Egia, Osatu · Erraza'], ['zuzena', 'Akatsa ikusi', 'Zein da? y Egia · Zaila']],
+  esaldia: [['ordena', 'Hitz-ordena', 'Ordenatu, Neurona-puzzlea'], ['funtzioa', 'Funtzio sintaktikoak', 'Sailkatu · Zaila'], ['egoera', 'Egoera komunikatiboak', 'Sailkatu con Mintzamena u Ostalaritza'], ['esanahia', 'Esanahia', 'Zein da?, Egia, Osatu · Erraza'], ['zuzena', 'Akatsa ikusi', 'Zein da? y Egia · Zaila'], ['erregimena', 'Aditzaren kasua', 'Lokuzioak · Kasua (deitu → NORI, zain egon → NOREN…)']],
+  lokuzioak: [['izan', 'izan aditzarekin', 'bizi izan, beldur izan, nahi izan…'], ['egin', 'egin aditzarekin', 'barre egin, hitz egin, lan egin…'], ['egon', 'egon aditzarekin', 'zain egon, lo egon, prest egon…'], ['hartu', 'hartu aditzarekin', 'parte hartu, arnasa hartu'], ['nori', 'Datiboa · NORI', 'gustatu zait, deitu diot, lagundu diot…']],
   eremuak: FIELD_ORD.map(f => [f, FIELD_EU[f], FIELD_ES[f] || '']),
   rolak: Object.keys(ROLE).map(k => [k, ROLE[k][0], ROLE[k][1]]),
   eszenak: K.eszenak.map(x => [x.id, x.eu, x.es || ''])

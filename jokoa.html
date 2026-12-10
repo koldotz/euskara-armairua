@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Euskara Armairua — Jokoa · orokorra: los juegos de armairua con todas sus fuentes (Mintzamena, Ostalaritza, documentos, Hiztegia), cinco juegos nuevos con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, y una lista de preparación del examen.">
+<meta name="description" content="Euskara Armairua — Jokoa · orokorra: los juegos de armairua con todas sus fuentes (Mintzamena, Ostalaritza, documentos, Hiztegia), siete juegos nuevos (con Hitz-motorra, Kasuen zuhaitza, Buruko neurona, las lokuzioak y una rueda de letras) y una lista de preparación del examen.">
 <meta name="theme-color" content="#171B18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -181,6 +181,54 @@ footer{margin-top:36px;font-size:12px;color:var(--muted);border-top:1px solid va
 .chip.dec{border-bottom-style:dashed}
 .chip[aria-disabled="true"]{cursor:default}
 
+/* Lokuzioak · Gurpila: las opciones alrededor de la pieza fija */
+.jk-ring{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:". n ." "w c e" ". s .";grid-template-rows:minmax(44px,auto) auto minmax(44px,auto);gap:12px 14px;align-items:center;max-width:540px;margin:30px auto 28px}
+.jk-ring::before{content:"";position:absolute;left:50%;top:50%;width:min(72%,290px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px dashed var(--line-strong);border-radius:50%;pointer-events:none}
+.ring-c{grid-area:c;justify-self:center;width:132px;aspect-ratio:1;border-radius:50%;background:var(--sea);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;position:relative;z-index:1}
+.ring-c b{font:600 17px/1.25 var(--f-mono);overflow-wrap:anywhere}
+.ring-c small{font:11px var(--f-ui);opacity:.85;margin-top:5px}
+.jk-ring .jk-opt{position:relative;z-index:1;width:156px;max-width:100%}
+.ring-n{grid-area:n;justify-self:center} .ring-s{grid-area:s;justify-self:center} .ring-e{grid-area:e;justify-self:start} .ring-w{grid-area:w;justify-self:end}
+@media (max-width:620px){
+  .jk-ring{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c c" "n e" "s w";grid-template-rows:none;gap:9px;margin:6px auto 0}
+  .jk-ring .jk-opt{width:100%;justify-self:stretch}
+  .jk-ring.tri{grid-template-areas:"c c" "w e" "s s"}
+  .jk-ring::before{display:none}
+  .ring-c{width:118px;margin-bottom:4px}
+}
+
+/* Hizkiak: la rueda de letras */
+.hz-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.hz-wheel{position:relative;width:min(100%,390px);aspect-ratio:1;margin:2px auto 0}
+.hz-wheel::before{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid var(--line)}
+.hz-l{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--f-mono);text-transform:uppercase;background:var(--surface);border:2px solid var(--line-strong);color:var(--ink-2);transition:transform .15s, background .15s}
+.hz-l.cur{background:var(--sea);border-color:var(--sea);color:#fff;transform:scale(1.22)}
+.hz-l.ok{background:var(--sea-soft);border-color:var(--ok);color:var(--ok)}
+.hz-l.no{background:var(--iron-soft);border-color:var(--iron);color:var(--iron)}
+.hz-l.pasa{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.hz-l.cur.pasa{background:var(--sea);color:#fff}
+@media (prefers-reduced-motion:reduce){ .hz-l{transition:none} }
+.hz-c{position:absolute;inset:16%;border-radius:50%;background:var(--ground);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;overflow:hidden}
+.hz-big{font:700 36px/1 var(--f-display);color:var(--sea)}
+.hz-arau{font:600 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hz-cat{font:12px var(--f-ui);color:var(--ink-2);background:var(--surface-2);border-radius:3px;padding:1px 6px}
+.hz-q{font:600 17px/1.35 var(--f-body);color:var(--ink);overflow-wrap:anywhere;margin-top:3px}
+.hz-q small{font:400 12.5px var(--f-ui);color:var(--muted)}
+.hz-n{font:700 30px var(--f-mono)}
+form.hz{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+form.hz input{font:17px var(--f-mono);padding:9px 12px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--ground);color:var(--ink);width:min(260px,100%);min-width:0}
+.hz-fb{font:14px var(--f-ui);min-height:1.5em;text-align:center;overflow-wrap:anywhere}
+.okc{color:var(--ok)} .noc{color:var(--iron)} .hz-fb .pa{color:var(--gold)}
+.hz-bar{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;font:13px var(--f-ui);color:var(--muted)}
+.hz-tl{display:inline-flex;gap:6px;align-items:center}
+.hz-tl select{font:13px var(--f-ui);padding:2px 4px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);color:var(--ink)}
+.hz-tl b{font:600 14px var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.hz-sum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:4px 16px;font:14px var(--f-ui)}
+.hz-sum li{border-left:3px solid var(--line-strong);padding:2px 0 2px 8px;overflow-wrap:anywhere}
+.hz-sum li.ok{border-left-color:var(--ok)} .hz-sum li.no{border-left-color:var(--iron)} .hz-sum li.pa{border-left-color:var(--gold)}
+.hz-sum li b{font-family:var(--f-mono);margin-right:6px} .hz-sum small{color:var(--muted)}
+@media (max-width:620px){ .hz-l{width:26px;height:26px;margin:-13px 0 0 -13px;font-size:12px} .hz-c{inset:14%;padding:8px} .hz-big{font-size:26px} .hz-q{font-size:14.5px} .hz-n{font-size:24px} }
+
 /* corrección */
 .fb{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .verdict{font:700 15px var(--f-ui)}
@@ -288,7 +336,7 @@ body.playing nav.tabs{margin-top:0}
   <header>
     <div class="eyebrow">Tresnak · jokoak</div>
     <h1>Jokoa · orokorra</h1>
-    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además cinco juegos nuevos con Hitz-motorra, Kasuen zuhaitza y Buruko neurona. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
+    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además siete juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y Hizkiak, una rueda de letras con palabras, verbos, números y formas declinadas. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
     <p class="lead">Los juegos del curso siguen en su sitio, en <a href="a1.html#jokoa">A1 · Jokoa</a>.</p>
   </header>
   <nav class="tabs" aria-label="Vistas">
@@ -319,6 +367,7 @@ body.playing nav.tabs{margin-top:0}
 
   <footer>
     <span>Fuentes: Mintzamena (Gobierno Vasco · UZEI 2015), con frases y traducciones del libro; Ostalaritza (HABE · Elhuyar 2005), con diálogos y glosario; frases sueltas de los documentos de Hitz-motorra (exámenes, fichas del euskaltegi, HABE, Aisa), con la página de cada una; palabras del Hiztegia · Bakarka (traducción y campos ⚠ Claude). Las traducciones de Claude llevan el aviso ⚠.</span>
+    <span>Lokuzioak: las lokuzioak y su auxiliar salen del Hiztegia · Bakarka; las frases reales, de las fuentes de arriba. Donde no hay frases reales, y para el caso que pide cada verbo, las frases son de Claude y llevan el aviso «⚠ frase de Claude» (tabla en tools/jokoa/lokuzioak.mjs).</span>
     <span>Generado por el motor de armairua (⚠ Claude): el análisis por piezas, las formas declinadas, las variantes con error, los distractores, los campos y las escenas. Los casos, sus familias y sus explicaciones son los de Kasuen zuhaitza; los auxiliares y las capas, los de Buruko neurona. El banco se monta con tools/jokoa/eraiki.mjs.</span>
     <span>Lo que haces aquí se guarda en este navegador y, si entras con tu perfil, viaja con él a tus otros dispositivos. Los fallos pasan también a «Nire akatsak».</span>
   </footer>

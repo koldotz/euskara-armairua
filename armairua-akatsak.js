@@ -52,7 +52,8 @@
 
   /* ── la vista ── */
   var GAMES = { entzun: '🎧 Entzun', osatu: '✍️ Osatu', zein: '❓ Zein da?', ordena: '🔀 Ordenatu', egia: '⚖️ Egia ala gezurra', lotu: '🔗 Lotu',
-    sailkatu: '🗂️ Sailkatu', denbora: '⏳ Denbora-makina', ispilua: '🪞 Ispilua', zuhaitza: '🌳 Zuhaitza bete', adarra: '🌿 Adarra aukeratu', puzzlea: '🧠 Neurona-puzzlea' };
+    sailkatu: '🗂️ Sailkatu', denbora: '⏳ Denbora-makina', ispilua: '🪞 Ispilua', zuhaitza: '🌳 Zuhaitza bete', adarra: '🌿 Adarra aukeratu', puzzlea: '🧠 Neurona-puzzlea',
+    lokuzioak: '🧩 Lokuzioak', hizkiak: '🔤 Hizkiak' };
   function mount(root, opts){
     if (!root) return;
     opts = opts || {};

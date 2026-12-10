@@ -12,6 +12,14 @@
    no analiza nada en el navegador. Las opciones y los distractores salen de las
    tablas de formas del motor de armairua (⚠ Claude) que trae el fichero de datos.
 
+   Dos juegos no salen de frases de las fuentes, o no solo de ellas:
+   · Lokuzioak: la pieza (barre, zain), el auxiliar que piden (bizi naiz, maite
+     dut, zain nago) y el caso de su complemento (amari deitu, lagunaren zain).
+     Las frases reales van primero; las de Claude llevan cl = 2.
+   · Hizkiak: una rueda con una pista por letra (palabra, verbo, número o forma
+     declinada) que empieza por esa letra o la contiene. Toda la rueda es una
+     sola pregunta: E.hizkia() corrige cada letra y E.zuzendu() la rueda entera.
+
    El progreso es una lista de comprobación para preparar el examen, sin puntos ni
    insignias: cada elemento (caso, tiempo, marco del auxiliar, persona, destreza de
    frase), cada campo de vocabulario por nivel y cada fuente queda sin empezar (⬜),
@@ -31,7 +39,9 @@
     { id:'ispilua', eu:'Ispilua', es:'el auxiliar como espejo', ic:'🪞', berria:1, mailak:['Con las personas', 'Con el castellano', 'Escribe el auxiliar'] },
     { id:'zuhaitza', eu:'Zuhaitza bete', es:'cada forma a su hoja', ic:'🌳', berria:1, mailak:['Con la familia marcada', 'Familia y hoja', 'Familia, hoja y número'] },
     { id:'adarra', eu:'Adarra aukeratu', es:'construye la forma', ic:'🌿', berria:1, mailak:['Elige la hoja', 'Familia y hoja', 'Todo, también el número'] },
-    { id:'puzzlea', eu:'Neurona-puzzlea', es:'monta la frase pieza a pieza', ic:'🧠', berria:1, mailak:['Ordena las piezas', 'Forma y orden', 'Con piezas que sobran'] }
+    { id:'puzzlea', eu:'Neurona-puzzlea', es:'monta la frase pieza a pieza', ic:'🧠', berria:1, mailak:['Ordena las piezas', 'Forma y orden', 'Con piezas que sobran'] },
+    { id:'lokuzioak', eu:'Lokuzioak', es:'barre egin, zain egon: pieza, auxiliar y caso', ic:'🧩', berria:1, mailak:['Gurpila: la pieza que falta', 'Laguntzailea: el auxiliar que piden', 'Kasua: el caso del complemento'] },
+    { id:'hizkiak', eu:'Hizkiak', es:'la rueda de letras', ic:'🔤', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] }
   ];
   var BYID = {}; JOKOAK.forEach(function(j){ BYID[j.id] = j; });
   var MAILA_N = { A1:1, A2:2, B1:3 };
@@ -51,6 +61,13 @@
   var TOKI_EREMU = { hiri:1, nat:1, lan:1, etx:1, kult:1 };
   function kasuOnak(t){ if (t[3] === 'lek') return LEKU; if (t[4]) return BIZI; if (t[5] === 'den') return DENB; return TOKI_EREMU[t[5]] ? TOKI : GAUZA; }
   var MASTER_N = 5, MASTER_R = 0.8, BITS = 8;
+  // Hizkiak: las letras de la rueda (sin c, q, v, w, y), los casos de Ertaina y el peso de cada tipo de pista por nivel
+  var HZ_LETRAK = 'abdefghijklmnoprstuxz'.split('');
+  var HZ_K1 = { nork:1, nori:1, noren:1, norekin:1, norentzat:1, non:1, nondik:1, nora:1 };
+  var HZ_W = [{ iz:5, ad:3, zenb:2 }, { iz:4, ad:3, zenb:1.5, kasu:3 }, { iz:3, ad:3, zenb:1.5, kasu:4 }];
+  var HZ_BADU = [0, 0.25, 0.45];
+  // Lokuzioak · Gurpila: palabras del castellano que no cuentan para decidir si dos lokuzioak significan lo mismo
+  var ES_STOP = { estar:1, ser:1, tener:1, hacer:1, con:1, algo:1, alguien:1, por:1, para:1, del:1, los:1, las:1, una:1, uno:1 };
 
   function lc(s){ return String(s == null ? '' : s).toLowerCase(); }
   function norm(s){ return lc(s).replace(/[’']/g, "'").replace(/[¿?¡!.,;:«»"“”…]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -274,8 +291,123 @@
           var ks = []; D.A[p[0]].forEach(function(q){ if (q.length > 5 && q[1] !== 'aditza' && KAS[pk(q)]) ks.push('k:' + pk(q)); });
           return { si:p[0], dec:p[1], esc:p[2], tags:['x:ordena'].concat(ks, sTags(p[0])) };
         });
+      },
+      // Gurpila: las lokuzioak del Hiztegia (con otra fuente, las que salen en sus frases) · Laguntzailea: frases reales y de Claude · Kasua: de Claude
+      lokuzioak: function(lv){
+        var LK = D.J.lok.L, out = [], all = F.iturria === 'denak' || F.iturria === 'bk';
+        if (lv === 0){
+          LK.forEach(function(L, li){
+            if (L[3] === 'nori' || !okLv(L[2])) return;
+            if (!all && L[9].split('|').indexOf(F.iturria) < 0) return;
+            out.push({ lk:li, tags:lokTags(li) });
+            if (lokPieza(L[4]).length > 1) out.push({ lk:li, rev:1, tags:lokTags(li) });   // lo egin / lo egon: ¿qué verbo?
+          });
+          return out;
+        }
+        if (lv === 1){
+          D.J.lok.lag.forEach(function(x, i){
+            if (x[1] >= 0){ if (!okS(x[1])) return; }
+            else if (!all || !okLv(LK[x[0]][2])) return;
+            out.push({ lg:i, tags:lokTags(x[0]).concat(auxTags(D.AX[x[3]]), x[1] >= 0 ? sTags(x[1]) : []) });
+          });
+          return out;
+        }
+        if (!all) return out;
+        D.J.lok.kas.forEach(function(x, i){ if (okLv(LK[x[0]][2]) && okLv(D.FT[x[1]][2])) out.push({ ks:i, tags:['x:erregimena', 'k:' + caseOf(x[2])].concat(lokTags(x[0])) }); });
+        return out;
+      },
+      // Hizkiak: cada pista posible; la rueda se monta con ellas al pedir la pregunta
+      hizkiak: function(lv){
+        var out = [];
+        D.V.forEach(function(v, vi){
+          if ((v[3] !== 'iz' && v[3] !== 'ad') || !okV(vi) || !/^[a-zñ]{2,}$/.test(v[0]) || lc(v[1]).indexOf(v[0]) >= 0) return;
+          out.push({ c:v[3], vi:vi, a:v[0], tags:['w:' + vi] });
+        });
+        D.J.hiz.zenb.forEach(function(z, zi){
+          var n = z[0];
+          if (lv === 0 && !(n <= 20 || (n % 10 === 0 && n <= 100) || n === 1000)) return;
+          if (lv === 1 && n > 100 && n !== 1000) return;
+          out.push({ c:'zenb', zi:zi, a:z[1], tags:zenbTags(z[1]) });
+        });
+        if (lv > 0) D.FT.forEach(function(t, ti){
+          if (!okFT(ti) || !t[1]) return;
+          var ok = kasuOnak(t);
+          formak(ti).forEach(function(o){
+            if (o.bad || !ok[o.k] || o.k === 'nor' || o.g === 'mg.nor' || !KAS[o.k] || /[\s-]/.test(o.f) || lc(o.f) === lc(t[0])) return;
+            if (lv === 1 && (!HZ_K1[o.k] || (o.z && o.z !== 'sg'))) return;
+            if (readings(ti, o.f).length !== 1) return;
+            out.push({ c:'kasu', ti:ti, g:o.g, a:o.f, kk:o.k, z:o.z, tags:['k:' + o.k] });
+          });
+        });
+        hzIndex(out);     // el índice por letras, ya: así la rueda sale al momento
+        return out;
       }
     };
+    // ── Lokuzioak: etiquetas, piezas con más de un verbo (lo egin / lo egon) y sinónimos
+    var LOKP = null;
+    function lokPieza(p){
+      if (!LOKP){ LOKP = {}; D.J.lok.L.forEach(function(L, li){ if (L[4]) (LOKP[L[4]] = LOKP[L[4]] || []).push(li); }); }
+      return LOKP[p] || [];
+    }
+    function lokTags(li){ var L = D.J.lok.L[li]; return ['l:' + L[3]].concat(L[6] >= 0 ? ['w:' + L[6]] : []); }
+    function esW(s){ return lc(s).replace(/\(.*?\)/g, ' ').split(/[^a-záéíóúñü]+/).filter(function(w){ return w.length > 2 && !ES_STOP[w]; }); }
+    function lokSin(A, B){
+      if (D.J.lok.sin.some(function(g){ return g.indexOf(A[4]) >= 0 && g.indexOf(B[4]) >= 0; })) return true;
+      var wb = esW(B[1]); return esW(A[1]).some(function(w){ return wb.indexOf(w) >= 0; });
+    }
+    var MARKO_EX = { nor:'naiz', nork:'dut', nori:'zait', dio:'diot' };
+    function lokAzal(L){
+      var fr = L[7].split('|'), ex;
+      if (L[3] === 'egon') ex = 'con egon: ' + L[4] + ' nago, ' + L[4] + ' zaude…';
+      else if (L[3] === 'nori') ex = fr.map(function(f){ return FR_LBL[f] + ' (… ' + MARKO_EX[f] + ')'; }).join(' · ');
+      else ex = fr.map(function(f){ return FR_LBL[f] + ': ' + (L[5] === 'izan' ? L[4] : L[0]) + ' ' + MARKO_EX[f]; }).join(' · ');
+      return '*' + L[0] + '* = ' + L[1] + '. ' + ex + '.';
+    }
+    // ── Hizkiak: pistas por letra
+    var ZENBV = null;
+    function zenbTags(a){ if (!ZENBV){ ZENBV = {}; D.V.forEach(function(v, vi){ if (v[3] === 'zenb') ZENBV[lc(v[0])] = vi; }); } return ZENBV[lc(a)] != null ? ['w:' + ZENBV[lc(a)]] : []; }
+    function hzN(s){ return norm(s).replace(/\s+/g, ''); }
+    function hzIndex(P){
+      if (P._hz) return P._hz;
+      var ix = { hasi:{}, badu:{} };
+      P.forEach(function(sd, i){
+        var a = hzN(sd.a), f = a.charAt(0), seen = {}, h = ix.hasi[f] || (ix.hasi[f] = {});
+        (h[sd.c] = h[sd.c] || []).push(i); seen[f] = 1;
+        for (var k = 1; k < a.length; k++){ var ch = a.charAt(k); if (seen[ch]) continue; seen[ch] = 1; var b = ix.badu[ch] || (ix.badu[ch] = {}); (b[sd.c] = b[sd.c] || []).push(i); }
+      });
+      return (P._hz = ix);
+    }
+    var ESV = null;     // otras palabras con la misma traducción: también valen si cumplen la letra
+    function hzBesteak(v){
+      if (!ESV){ ESV = {}; D.V.forEach(function(w, wi){ var k = w[3] + '|' + norm(w[1]); (ESV[k] = ESV[k] || []).push(wi); }); }
+      return (ESV[v[3] + '|' + norm(v[1])] || []).map(function(wi){ return D.V[wi][0]; });
+    }
+    function hzArau(l, arau, a){ a = hzN(a); return arau === 'hasi' ? a.charAt(0) === l : a.indexOf(l) >= 0; }
+    function hzLetra(l, arau, sd){
+      var o = { l:l, arau:arau, c:sd.c, tags:sd.tags || [] };
+      if (sd.c === 'iz' || sd.c === 'ad'){
+        var v = D.V[sd.vi]; o.q = v[1]; o.eu = v[0]; o.es = v[1]; o.cl = v[2];
+        o.ok = [v[0]].concat(hzBesteak(v).filter(function(w){ return lc(w) !== lc(v[0]) && hzArau(l, arau, w); }));
+      } else if (sd.c === 'zenb'){
+        var z = D.J.hiz.zenb[sd.zi]; o.q = String(z[0]); o.eu = z[1]; o.es = String(z[0]); o.ok = [z[1]];
+      } else {
+        var t = D.FT[sd.ti]; o.q = t[0]; o.sub = KAS[sd.kk].qw + (sd.z ? ' · ' + ZENB_LBL[sd.z] : ''); o.eu = sd.a; o.es = t[1]; o.cl = 1; o.k = sd.kk; o.ok = [sd.a];
+      }
+      return o;
+    }
+    function hzPick(P, ix, l, arau, W, used){
+      var by = ix[arau][l]; if (!by) return null;
+      var cats = Object.keys(W).filter(function(c){ return by[c] && by[c].length; });
+      while (cats.length){
+        var tot = 0, r, c = cats[0], i;
+        cats.forEach(function(x){ tot += W[x]; }); r = rnd() * tot;
+        for (i = 0; i < cats.length; i++){ r -= W[cats[i]]; if (r <= 0){ c = cats[i]; break; } }
+        for (var t = 0; t < 10; t++){ var sd = P[pick(by[c])]; if (!used[hzN(sd.a)]){ used[hzN(sd.a)] = 1; return hzLetra(l, arau, sd); } }
+        cats.splice(cats.indexOf(c), 1);
+      }
+      return null;
+    }
+    function hzOk(L, a){ var x = hzN(a); return !!x && L.ok.some(function(o){ return hzN(o) === x; }); }
     function distinctPairs(ws){ var se = {}, su = {}, out = []; ws.forEach(function(vi){ var v = D.V[vi], a = lc(v[0]), b = lc(v[1]); if (se[a] || su[b] || !b) return; se[a] = su[b] = 1; out.push(vi); }); return out; }
     function sentSeeds(lo, hi){ var out = []; D.S.forEach(function(s, si){ if (!s[1] || !okS(si)) return; var n = s[0].split(/\s+/).length; if (n >= lo && n <= hi) out.push(si); }); return out; }
     // Osatu · Erraza fuera de Mintzamena: otro nombre del mismo campo en la misma casilla (el castellano decide)
@@ -488,6 +620,51 @@
         }) : [];
         var esc = sd.esc >= 0 ? D.EL.eszenak[sd.esc] : null;
         return { mota:'puzzlea', chips:chips, decoys:decoys, lv:lv, cue:s.es, eszena: esc && lv === 2 ? esc[1] + (esc[2] ? ' · ' + esc[2] : '') : '', eu:s.eu, es:s.es, info:sinfo(sd.si), si:sd.si, tags:sd.tags };
+      },
+      lokuzioak: function(lv, sd){
+        var LK = D.J.lok.L, CL = { es:'', cl:2, src:'⚠ frase de Claude · Lokuzioak' };
+        if (lv === 0){
+          var L = LK[sd.lk], info = { es:L[1], cl:1, src:'Hiztegia · Bakarka (traducción ⚠ Claude)' }, opts, why;
+          function izena(p, lv2){ var x = lokPieza(p).filter(function(li){ return LK[li][5] === lv2; })[0]; return x != null ? '«' + p + ' ' + lv2 + '» = ' + LK[x][1] : '«' + p + ' ' + lv2 + '» no está en el Hiztegia'; }
+          if (sd.rev){      // la pieza en el centro: ¿con qué verbo? (lo egin = dormir · lo egon = estar dormido)
+            opts = shuffle(['egin', 'egon', 'izan']);
+            why = opts.map(function(v){ return izena(L[4], v); });
+            return { mota:'aukera', gurpila:{ erdia:L[4], zer:'aditza' }, galdera:{ prompt:'«' + L[1] + '»' }, aukerak:opts, ok:opts.indexOf(L[5]), eu:L[0], es:L[1], info:info, zergatik:why, azalpena:lokAzal(L), hint:'¿Con qué verbo va la pieza del centro?', tags:sd.tags };
+          }
+          var seen = {}; seen[L[4]] = 1;
+          var cand = shuffle(LK.map(function(x, i){ return i; }).filter(function(i){ var M2 = LK[i]; return M2[3] !== 'nori' && M2[4] && M2[5] === L[5] && !lokSin(L, M2); }));
+          var oth = [];
+          cand.forEach(function(i){ if (oth.length < 3 && !seen[LK[i][4]]){ seen[LK[i][4]] = 1; oth.push(LK[i][4]); } });
+          if (oth.length < 3) shuffle(LK.map(function(x, i){ return i; })).forEach(function(i){   // con hartu no hay tres: piezas de otros verbos que con este no forman lokuzio
+            var p = LK[i][4]; if (oth.length >= 3 || !p || seen[p] || LK[i][3] === 'nori' || lokSin(L, LK[i]) || lokPieza(p).some(function(li){ return LK[li][5] === L[5]; })) return;
+            seen[p] = 1; oth.push(p);
+          });
+          opts = shuffle([L[4]].concat(oth));
+          why = opts.map(function(p){ return izena(p, L[5]); });
+          return { mota:'aukera', gurpila:{ erdia:L[5], zer:'zatia' }, galdera:{ prompt:'«' + L[1] + '»' }, aukerak:opts, ok:opts.indexOf(L[4]), eu:L[0], es:L[1], info:info, zergatik:why, azalpena:lokAzal(L), hint:'Elige la pieza que va con «' + L[5] + '».', tags:sd.tags };
+        }
+        if (lv === 1){
+          var x = D.J.lok.lag[sd.lg], L1 = LK[x[0]], axs = shuffle([x[3]].concat(x[4])), base;
+          if (x[1] >= 0){ var s = S(x[1]); base = { galdera:{ si:x[1], blank:x[2] }, cue:s.es, eu:s.eu, es:s.es, info:sinfo(x[1]), j:x[2] }; }
+          else { var eu = cap(x[2].replace('___', D.AX[x[3]][0])); base = { galdera:{ q:x[2] }, cue:x[5], eu:eu, es:x[5], info:Object.assign({}, CL, { es:x[5] }) }; }
+          return Object.assign(base, { mota:'aukera', lema:L1[0], aukerak:axs.map(function(i){ return D.AX[i][0]; }), ok:axs.indexOf(x[3]), aukerakAx:axs.map(function(i){ return D.AX[i]; }), azalpena:lokAzal(L1), hint:'¿Qué auxiliar pide «' + L1[0] + '»?', tags:sd.tags });
+        }
+        var k = D.J.lok.kas[sd.ks], L2 = LK[k[0]], ti = k[1], seenF = {}, fs = [];
+        [k[2]].concat(k[3]).forEach(function(g){ var f = forma(ti, g); if (f && !seenF[lc(f)]){ seenF[lc(f)] = 1; fs.push({ g:g, f:f }); } });
+        fs = shuffle(fs);
+        var right = forma(ti, k[2]), full = cap(k[4].replace('___', right));
+        return { mota:'aukera', galdera:{ q:k[4] }, cue:k[5], lema:D.FT[ti][0], ezaugarri:L2[0], aukerak:fs.map(function(o){ return o.f; }), ok:fs.map(function(o){ return o.g; }).indexOf(k[2]),
+          k:caseOf(k[2]), eu:full, es:k[5], info:Object.assign({}, CL, { es:k[5] }), azalpena:k[6], hint:'¿Qué forma pide «' + L2[0] + '»?', tags:sd.tags };
+      },
+      // una rueda: una pista por letra, del tipo que toque según el nivel; si una letra no tiene pistas con «empieza», va con «contiene»
+      hizkiak: function(lv){
+        var P = pool('hizkiak', lv), ix = hzIndex(P), used = {}, letrak = [];
+        HZ_LETRAK.forEach(function(l){
+          var arau = (l === 'r' || rnd() < HZ_BADU[lv]) ? 'badu' : 'hasi';
+          var o = hzPick(P, ix, l, arau, HZ_W[lv], used) || hzPick(P, ix, l, arau === 'hasi' ? 'badu' : 'hasi', HZ_W[lv], used);
+          if (o) letrak.push(o);
+        });
+        return letrak.length ? { mota:'hizkiak', letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
       }
     };
     function properFirst(si, t){
@@ -527,12 +704,13 @@
       RECENT.push(id); if (RECENT.length > 40) RECENT.shift();
       var it = MAKE[g](lv, sd);
       if (!it) return null;
+      if (g === 'hizkiak') it.id = 'hizkiak:' + lv + ':' + hash(it.letrak.map(function(x){ return x.eu; }).join('|'));
       it.g = g; it.lv = lv; it.id = id; it.seed = sd;
       if (!it.tags) it.tags = sd.tags || [];
       return it;
     }
     function berriro(it){ var n = MAKE[it.g](it.lv, it.seed); n.g = it.g; n.lv = it.lv; n.id = it.id; n.seed = it.seed; n.berriz = 1; return n; }
-    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : '?'); }
+    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
     function seedHas(sd, f){
       if (f.indexOf('e:') === 0){            // e:<campo>:<nivel> → palabras
         var bits = f.split(':'); if (sd.vi != null){ var v = D.V[sd.vi]; return v[4] === bits[1] && v[5] === bits[2]; }
@@ -557,8 +735,16 @@
         return { ok: seq.join(' ') === want2.join(' '), formak: formsOk, sobra: (ans || []).some(function(x){ return x.decoy; }) };
       }
       if (it.mota === 'lotu') return { ok: (ans || []).every(Boolean), emaitzak: ans };
+      if (it.mota === 'hizkiak'){
+        // ans[i] = { a: lo escrito ('' si se pasó), ikusi: la letra llegó a salir } → 1 bien · 0 mal · -1 pasada · null sin ver
+        var em = it.letrak.map(function(L, i){ var a = ans && ans[i]; if (!a || !a.ikusi) return null; if (!a.a) return -1; return hzOk(L, a.a) ? 1 : 0; });
+        var bai = em.filter(function(r){ return r === 1; }).length, huts = em.filter(function(r){ return r === 0; }).length, pas = em.filter(function(r){ return r === -1; }).length;
+        return { ok: bai === em.length, emaitzak: em, bai: bai, huts: huts, pasa: pas, gabe: em.length - bai - huts - pas };
+      }
       return { ok:false };
     }
+    // Hizkiak: una sola letra mientras se juega la rueda
+    function hizkia(L, a){ var ok = hzOk(L, a); return { ok: ok, gertu: !ok && !!hzN(a) && L.ok.some(function(o){ return lev(hzN(o), hzN(a)) === 1; }) }; }
     function lev(a, b){
       if (Math.abs(a.length - b.length) > 1) return 2;
       var m = [], i, j; for (i = 0; i <= a.length; i++){ m[i] = [i]; } for (j = 0; j <= b.length; j++) m[0][j] = j;
@@ -578,6 +764,8 @@
         st.el[t] = push(st.el[t], r);
       }
       if (it.mota === 'lotu' && res && res.emaitzak) it.pairs.forEach(function(p, i){ (p.tags || []).forEach(function(t){ tag(t, !!res.emaitzak[i]); }); });
+      // la rueda: cada letra que salió cuenta para lo suyo (pasada = no la sabías); las que no llegaron a salir, no cuentan
+      if (it.mota === 'hizkiak' && res && res.emaitzak) it.letrak.forEach(function(L, i){ var r = res.emaitzak[i]; if (r == null) return; (L.tags || []).forEach(function(t){ tag(t, r === 1); }); });
       var seen = {};
       (it.tags || []).forEach(function(t){ if (seen[t]) return; seen[t] = 1; tag(t, ok); });
       st.t = Date.now();
@@ -598,6 +786,7 @@
       out.aditza.push({ eu:'Denborak · tiempos', rows: D.EL.denborak.map(function(t){ return row('t:' + t[0], t[1], t[2] + ' · ' + t[3]); }) });
       out.aditza.push({ eu:'Laguntzailearen markoak · marcos', rows: D.EL.markoak.map(function(m){ return row('f:' + m[0], m[1], m[2] + ' · ' + m[3]); }) });
       out.aditza.push({ eu:'Pertsonak · personas', rows: D.EL.pertsonak.map(function(p){ return row('p:' + p[0], p[1], ''); }) });
+      out.aditza.push({ eu:'Lokuzioak · aditz-lokuzioak', rows: D.EL.lokuzioak.map(function(l){ return row('l:' + l[0], l[1], l[2]); }) });
       out.esaldia = D.EL.esaldia.map(function(x){ return row('x:' + x[0], x[1], x[2]); });
       // campos × nivel
       var cells = {};
@@ -631,7 +820,9 @@
     // qué juegos entrenan cada elemento
     function jokoakFor(tag){
       var t = tag.split(':')[0], id = tag.slice(t.length + 1);
-      if (t === 'k') return id === 'mugagabe' ? [['zuhaitza', 1], ['osatu', 1], ['adarra', 1]] : [['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0], ['lotu', 1]];
+      if (t === 'k') return id === 'mugagabe' ? [['zuhaitza', 1], ['osatu', 1], ['adarra', 1]] : [['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0], ['lotu', 1], ['lokuzioak', 2]];
+      if (t === 'l') return id === 'nori' ? [['lokuzioak', 1], ['lokuzioak', 2]] : [['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2]];
+      if (tag === 'x:erregimena') return [['lokuzioak', 2]];
       if (t === 't') return id === 'si' ? [['denbora', 2]] : [['denbora', 0], ['denbora', 1], ['denbora', 2]];
       if (t === 'f' || t === 'p') return [['ispilua', 0], ['ispilua', 1], ['ispilua', 2], ['lotu', 2]];
       if (tag === 'x:ordena') return [['ordena', 0], ['ordena', 1], ['puzzlea', 0], ['puzzlea', 1]];
@@ -644,7 +835,7 @@
     }
     // plan de un saio: lista de [juego, nivel, foco]
     var AZTERKETA = [['zein', 0], ['egia', 0], ['lotu', 0], ['zein', 1], ['egia', 1], ['osatu', 0], ['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0],
-      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['ordena', 1], ['puzzlea', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
+      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2], ['ordena', 1], ['puzzlea', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
     function plana(mota, st, n){
       var out = [];
       if (mota === 'azterketa'){ AZTERKETA.forEach(function(x){ if (zenbat(x[0], x[1]) > 0) out.push([x[0], x[1], null]); }); return out; }
@@ -662,7 +853,7 @@
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
       iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
       egoeraModua:egoeraModua,
-      zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu,
+      zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu, hizkia:hizkia,
       badu:function(g, lv, tag){ return pool(g, lv).some(function(sd){ return seedHas(sd, tag); }); },
       tokens:tokens, testua:testua, piezak:piezak, mirror:mirror, axOf:axOf, formak:formak, lab:lab, kasuAzalpena:kasuAzalpena, wkey:wkey, hash:hash,
       erregistratu:erregistratu, zerrenda:zerrenda, ahulenak:ahulenak, jokoakFor:jokoakFor, plana:plana, egoera:egoera, fix:fix,
