@@ -1,0 +1,674 @@
+/* ══ Armairua · Jokoa · orokorra: el motor de los juegos (sin DOM) ═══════════════════
+   Saca las preguntas de JOKOA_DATA (armairua-jokoa-data.js, hecho con
+   tools/jokoa/eraiki.mjs), las corrige y lleva la lista de preparación.
+
+   · JOKOA_MOTORRA.sortu(D, { rnd }) → E
+   · E.iragazi({ maila:'A1'|'A2'|'B1', iturria:'denak'|'mz'|'os'|'dok'|'bk' })
+   · E.zenbat(jokoa, maila) · E.galdera(jokoa, maila, { fokua, saihestu })
+   · E.zuzendu(galdera, erantzuna) → { ok, emaitzak? }
+   · E.erregistratu(egoera, galdera, emaitza) · E.zerrenda(egoera) · E.ahulenak(egoera, n)
+
+   Las preguntas salen de bancos ya montados en memoria, sin esperas: el motor
+   no analiza nada en el navegador. Las opciones y los distractores salen de las
+   tablas de formas del motor de armairua (⚠ Claude) que trae el fichero de datos.
+
+   El progreso es una lista de comprobación para preparar el examen, sin puntos ni
+   insignias: cada elemento (caso, tiempo, marco del auxiliar, persona, destreza de
+   frase), cada campo de vocabulario por nivel y cada fuente queda sin empezar (⬜),
+   en marcha (◐) o dominado (✓).
+   ════════════════════════════════════════════════════════════════════════ */
+(function(root){
+  'use strict';
+
+  var JOKOAK = [
+    { id:'lotu', eu:'Lotu', es:'empareja', ic:'🔗', mailak:['Palabras por tema', 'Forma ↔ caso', 'Auxiliar ↔ personas'] },
+    { id:'osatu', eu:'Osatu', es:'rellena el hueco', ic:'✍️', mailak:['La palabra que falta', 'La terminación (elige)', 'La terminación (escribe)'] },
+    { id:'zein', eu:'Zein da?', es:'elige la buena', ic:'🎯', mailak:['Palabras', 'Frases', 'La correcta entre trampas'] },
+    { id:'ordena', eu:'Ordenatu', es:'ordena la frase', ic:'🔀', mailak:['3–4 palabras', '5–6 palabras', '7–10 palabras'] },
+    { id:'egia', eu:'Egia ala gezurra?', es:'¿verdadero o falso?', ic:'⚖️', mailak:['Palabras', 'Frases', '¿Dice lo mismo?'] },
+    { id:'sailkatu', eu:'Sailkatu', es:'¿qué caso? · ¿dónde se oye?', ic:'🗂️', mailak:['Forma suelta', 'En la frase', 'Su función'], mailakEgoera:['Parte del libro', 'Situación (mismo bloque)', 'Situación (todo el libro)'] },
+    { id:'denbora', eu:'Denbora-makina', es:'el tiempo del verbo', ic:'⏳', berria:1, mailak:['El aspecto', 'Verbo + auxiliar', 'Escribe el verbo'] },
+    { id:'ispilua', eu:'Ispilua', es:'el auxiliar como espejo', ic:'🪞', berria:1, mailak:['Con las personas', 'Con el castellano', 'Escribe el auxiliar'] },
+    { id:'zuhaitza', eu:'Zuhaitza bete', es:'cada forma a su hoja', ic:'🌳', berria:1, mailak:['Con la familia marcada', 'Familia y hoja', 'Familia, hoja y número'] },
+    { id:'adarra', eu:'Adarra aukeratu', es:'construye la forma', ic:'🌿', berria:1, mailak:['Elige la hoja', 'Familia y hoja', 'Todo, también el número'] },
+    { id:'puzzlea', eu:'Neurona-puzzlea', es:'monta la frase pieza a pieza', ic:'🧠', berria:1, mailak:['Ordena las piezas', 'Forma y orden', 'Con piezas que sobran'] }
+  ];
+  var BYID = {}; JOKOAK.forEach(function(j){ BYID[j.id] = j; });
+  var MAILA_N = { A1:1, A2:2, B1:3 };
+  var ASP = { partizipioa:1, burutugabea:2, geroa:3 };
+  var TENSE = { oa:['partizipioa', 'orain'], oh:['burutugabea', 'orain'], ge:['geroa', 'orain'], le:['partizipioa', 'lehen'], lh:['burutugabea', 'lehen'] };
+  var PL = { '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' };
+  var PNORK = { '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' };
+  var PNORI = { '1s':'niri', '2s':'zuri', '3s':'hari', '1p':'guri', '2p':'zuei', '3p':'haiei' };
+  var FR_LBL = { nor:'NOR', nork:'NOR-NORK', nori:'NOR-NORI', dio:'NOR-NORI-NORK' };
+  var ZENB_LBL = { sg:'singular', pl:'plural', mg:'sin determinante', '':'nombre propio' };
+  // casos naturales en una forma suelta, según lo que es la palabra (⚠ Claude): seres vivos, sitios, tiempo, cosas y nombres de lugar
+  var BIZI = { nor:1, nork:1, nori:1, noren:1, norekin:1, norentzat:1, norengan:1, norengana:1, norengandik:1 };
+  var TOKI = { nor:1, noren:1, norekin:1, non:1, nongo:1, nondik:1, nora:1, norako:1, zerez:1, rik:1 };
+  var DENB = { nor:1, noren:1, non:1, nongo:1, norako:1 };
+  var GAUZA = { nor:1, noren:1, norekin:1, rik:1 };
+  var LEKU = { non:1, nongo:1, nondik:1, nora:1, norako:1 };
+  var TOKI_EREMU = { hiri:1, nat:1, lan:1, etx:1, kult:1 };
+  function kasuOnak(t){ if (t[3] === 'lek') return LEKU; if (t[4]) return BIZI; if (t[5] === 'den') return DENB; return TOKI_EREMU[t[5]] ? TOKI : GAUZA; }
+  var MASTER_N = 5, MASTER_R = 0.8, BITS = 8;
+
+  function lc(s){ return String(s == null ? '' : s).toLowerCase(); }
+  function norm(s){ return lc(s).replace(/[’']/g, "'").replace(/[¿?¡!.,;:«»"“”…]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function cap(s){ s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function hash(s){ var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  function caseOf(g){ g = String(g || ''); if (g === 'mg.nor') return 'mugagabe'; return g.indexOf('.') >= 0 ? g.split('.')[1] : g; }
+  function zenbOf(g){ g = String(g || ''); return g.indexOf('.') >= 0 ? g.split('.')[0] : ''; }
+
+  function sortu(D, opts){
+    opts = opts || {};
+    var rnd = opts.rnd || Math.random;
+    function pick(a){ return a[Math.floor(rnd() * a.length)]; }
+    function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function sample(a, n){ return shuffle(a).slice(0, n); }
+
+    // ── catálogo
+    var KAS = {}, KAS_ORD = [];
+    D.EL.kasuak.forEach(function(c){ KAS[c[0]] = { id:c[0], eu:c[1], qw:c[2], fam:c[3], geruza:c[4], tipo:c[5], short:c[6], key:c[7] }; KAS_ORD.push(c[0]); });
+    var FAM = {}; D.EL.familiak.forEach(function(f){ FAM[f[0]] = { id:f[0], eu:f[1], kasuak:f[2], desc:f[3] }; });
+    var ROLE = {}; D.EL.rolak.forEach(function(r){ ROLE[r[0]] = { id:r[0], eu:r[1], es:r[2] }; });
+    var TENS = {}; D.EL.denborak.forEach(function(t){ TENS[t[0]] = { id:t[0], eu:t[1], es:t[2], ex:t[3] }; });
+    var EREMU = {}; D.EL.eremuak.forEach(function(e){ EREMU[e[0]] = { id:e[0], eu:e[1], es:e[2] }; });
+    var GKI = {}; D.GK.forEach(function(g, i){ GKI[g] = i; });
+
+    // ── tablas de formas
+    var FTC = [];
+    function dec(lem, s){
+      if (s === 0 || s == null) return null;
+      var bad = false; if (s.charAt(0) === '!'){ bad = true; s = s.slice(1); }
+      var m = /^(\d+)~([\s\S]*)$/.exec(s);
+      return { f: m ? lem.slice(0, lem.length - (+m[1])) + m[2] : lem + s, bad: bad };
+    }
+    function formak(ti){
+      if (FTC[ti]) return FTC[ti];
+      var t = D.FT[ti], out = [];
+      (t[6] || []).forEach(function(s, i){ var d = dec(t[0], s); if (d) out.push({ g:D.GK[i], f:d.f, bad:d.bad, k:caseOf(D.GK[i]), z:zenbOf(D.GK[i]) }); });
+      return (FTC[ti] = out);
+    }
+    function forma(ti, g){ var x = formak(ti).filter(function(o){ return o.g === g; })[0]; return x ? x.f : null; }
+    function readings(ti, f){ f = lc(f); return formak(ti).filter(function(o){ return lc(o.f) === f; }); }
+    // otras formas del mismo nombre: primero de la misma familia y del mismo número
+    function besteFormak(ti, f, k, z, n){
+      var fam = KAS[k] ? KAS[k].fam : '', seen = {}, out = [];
+      seen[lc(f)] = 1;
+      var c = formak(ti).filter(function(o){ return !o.bad && !seen[lc(o.f)] && o.k !== 'mugagabe'; });
+      c = shuffle(c).sort(function(a, b){
+        function sc(o){ return (KAS[o.k] && KAS[o.k].fam === fam ? 0 : 2) + (o.z === z ? 0 : 1); }
+        return sc(a) - sc(b);
+      });
+      for (var i = 0; i < c.length && out.length < n; i++){ if (seen[lc(c[i].f)]) continue; seen[lc(c[i].f)] = 1; out.push(c[i]); }
+      return out;
+    }
+
+    // ── frases y piezas
+    function S(si){ var s = D.S[si]; return { eu:s[0], es:s[1], cl:s[2], i:s[3], p:s[4], m:s[5], z:s[6], lab:s[7] }; }
+    function piezak(si){ return D.A[si] || null; }
+    function pk(p){ return String(p[1]).replace('+', ''); }
+    function isPl(p){ return String(p[1]).indexOf('+') >= 0; }
+    // la frase como fichas: [{t, p, mark, blank}] con formas cambiadas si hace falta
+    function tokens(si, o){
+      o = o || {};
+      var a = piezak(si);
+      if (!a) return D.S[si][0].split(/\s+/).map(function(t){ return { t:t, p:'' }; });
+      return a.map(function(p, j){
+        var t = o.rep && o.rep[j] != null ? o.rep[j] : p[0];
+        if (o.rep && o.rep[j] != null && /^[A-ZÁÉÍÓÚÑ]/.test(p[0])) t = cap(t);
+        return { t:t, p:p[4], mark: o.mark === j || (o.marks && o.marks.indexOf(j) >= 0), blank: o.blank === j || (o.blanks && o.blanks.indexOf(j) >= 0), j:j };
+      });
+    }
+    function testua(si, o){ var s = tokens(si, o).map(function(x){ return x.t + x.p; }).join(' '); return cap(s); }
+    function axOf(p){ return p && p[1] === 'aux' && typeof p[3] === 'number' && p[3] >= 0 ? D.AX[p[3]] : null; }
+    function mirror(x){ if (!x) return ''; var o = []; if (x[5]) o.push('NORK ' + PNORK[x[5]]); if (x[6]) o.push('NORI ' + PNORI[x[6]]); if (x[4]) o.push('NOR ' + PL[x[4]]); return o.join(' · '); }
+    function auxTags(x){ if (!x) return []; var t = ['f:' + x[1]]; if (x[4]) t.push('p:' + x[4]); if (x[5]) t.push('p:' + x[5]); if (x[6]) t.push('p:' + x[6]); return t; }
+    var AXF = {}; D.AX.forEach(function(x, i){ (AXF[lc(x[0])] = AXF[lc(x[0])] || []).push(i); });
+
+    // ── filtros
+    var F = { maila:'A2', iturria:'denak' };
+    var CACHE = {};
+    function okLv(m){ return (MAILA_N[m] || 3) <= (MAILA_N[F.maila] || 3); }
+    function group(si){ return D.I[D.S[si][3]][2]; }
+    function okS(si){ return okLv(D.S[si][5]) && (F.iturria === 'denak' || group(si) === F.iturria); }
+    var DOKW = null;
+    function okV(vi){
+      var v = D.V[vi]; if (!okLv(v[5]) || !v[1]) return false;
+      if (F.iturria === 'denak') return true;
+      if (F.iturria === 'dok'){
+        if (!DOKW){ DOKW = {}; D.SW.forEach(function(ws, si){ if (group(si) === 'dok') ws.forEach(function(w){ DOKW[w] = 1; }); }); }
+        return !!DOKW[vi];
+      }
+      return v[6] === F.iturria;
+    }
+    var FTG = null;   // tablas de nombres que salen en las frases de cada grupo
+    function okFT(ti){
+      var t = D.FT[ti]; if (!okLv(t[2])) return false;
+      if (F.iturria === 'denak' || F.iturria === 'bk') return true;
+      if (!FTG){ FTG = { mz:{}, os:{}, dok:{} }; D.A.forEach(function(a, si){ if (a) a.forEach(function(p){ if (p.length > 5 && p[1] !== 'aditza') FTG[group(si)][p[5]] = 1; }); }); }
+      return !!FTG[F.iturria][ti];
+    }
+    function egoeraModua(){ return F.iturria === 'mz' || F.iturria === 'os'; }
+
+    // ── etiquetas de la lista
+    function wkey(vi){ var v = D.V[vi]; return v[3] + ':' + v[0]; }
+    function sTags(si){ var t = ['i:' + D.I[D.S[si][3]][0], 's:' + hash(D.S[si][0])]; (D.SW[si] || []).forEach(function(vi){ t.push('w:' + vi); }); return t; }
+
+    // ── semillas de cada juego: se montan una vez por filtro y se guardan
+    function pool(g, lv){
+      var key = g + ':' + lv + ':' + F.maila + ':' + F.iturria + (g === 'sailkatu' && egoeraModua() ? ':eg' : '');
+      if (CACHE[key]) return CACHE[key];
+      var out = [];
+      var fn = POOLS[g]; if (fn) out = fn(lv) || [];
+      return (CACHE[key] = out);
+    }
+    function sentPieces(test){
+      var out = [];
+      D.A.forEach(function(a, si){ if (!a || !okS(si)) return; a.forEach(function(p, j){ if (test(p, j, a, si)) out.push([si, j]); }); });
+      return out;
+    }
+    function caseSeeds(uniqueOnly, needEs){
+      return sentPieces(function(p, j, a, si){
+        if (p.length < 6 || p[1] === 'aditza') return false;
+        if (needEs && !D.S[si][1]) return false;
+        if (uniqueOnly && readings(p[5], p[0]).length !== 1) return false;
+        return !!KAS[pk(p)];
+      }).map(function(x){ var p = D.A[x[0]][x[1]]; return { si:x[0], j:x[1], k:pk(p), z: isPl(p) ? 'pl' : zOfPiece(p), tags:['k:' + pk(p)].concat(sTags(x[0])) }; });
+    }
+    function zOfPiece(p){
+      var r = readings(p[5], p[0]).filter(function(o){ return o.k === pk(p); });
+      return r.length ? r[0].z : '';
+    }
+    // formas sueltas naturales (seres vivos, cosas, lugares) de una sola lectura
+    var SOLO = null;
+    function soloAll(){
+      if (SOLO) return SOLO;
+      SOLO = [];
+      D.FT.forEach(function(t, ti){
+        var ok = kasuOnak(t);
+        formak(ti).forEach(function(o){
+          if (o.bad || o.g === 'mg.nor' || o.g === 'nor' || !ok[o.k] || !KAS[o.k]) return;
+          if (readings(ti, o.f).length !== 1) return;
+          SOLO.push({ ti:ti, f:o.f, k:o.k, z:o.z, g:o.g });
+        });
+      });
+      return SOLO;
+    }
+    function soloSeeds(){ return soloAll().filter(function(x){ return okFT(x.ti); }).map(function(x){ return { ti:x.ti, f:x.f, k:x.k, z:x.z, tags:['k:' + x.k] }; }); }
+
+    var POOLS = {
+      lotu: function(lv){
+        if (lv === 0){
+          var gs = [];
+          D.G.forEach(function(g, gi){
+            if (F.iturria !== 'denak' && F.iturria !== 'dok' && g[1] !== F.iturria) return;
+            if (F.iturria === 'dok') return;
+            var ws = g[2].filter(okV); if (distinctPairs(ws).length >= 5) gs.push({ g:gi, label:g[0], ws:distinctPairs(ws), tags:[] });
+          });
+          if (F.iturria === 'dok' || !gs.length){
+            var by = {}; D.V.forEach(function(v, vi){ if (okV(vi)) (by[v[4]] = by[v[4]] || []).push(vi); });
+            Object.keys(by).forEach(function(f){ var ws = distinctPairs(by[f]); if (ws.length >= 5) gs.push({ g:-1, label:(EREMU[f] ? EREMU[f].eu : f), ws:ws, tags:[] }); });
+          }
+          return gs;
+        }
+        if (lv === 1){ var s = soloSeeds(); var ks = {}; s.forEach(function(x){ ks[x.k] = 1; }); return Object.keys(ks).length >= 5 ? s : []; }
+        return D.AX.map(function(x, i){ return i; }).filter(function(i){ var x = D.AX[i]; return !x[7] && AXF[lc(x[0])].length === 1 && (F.maila !== 'A1' || x[2] === 'orain'); }).map(function(i){ return { ax:i, tags:auxTags(D.AX[i]) }; });
+      },
+      osatu: function(lv){
+        if (lv === 0){
+          var out = [];
+          if (F.iturria === 'denak' || F.iturria === 'mz') D.J.mz.forEach(function(m, mi){ out.push({ mz:mi, tags:['x:esanahia', 'i:' + D.I[m[4]][0]] }); });
+          if (F.iturria !== 'mz' && F.iturria !== 'bk'){
+            caseSeeds(true, true).forEach(function(x){ if (group(x.si) !== 'mz' && swapOptions(x).length >= 2){ x.tags = ['x:esanahia'].concat(sTags(x.si)); x.swap = 1; out.push(x); } });
+          }
+          return out;
+        }
+        return caseSeeds(false, true).filter(function(x){ return lv === 2 || besteFormak(D.A[x.si][x.j][5], D.A[x.si][x.j][0], x.k, x.z, 2).length === 2; });
+      },
+      zein: function(lv){
+        if (lv === 0) return D.V.map(function(v, vi){ return vi; }).filter(okV).map(function(vi){ return { vi:vi, tags:['w:' + vi, 'x:esanahia'] }; });
+        if (lv === 1) return sentSeeds(2, 7).map(function(si){ return { si:si, tags:['x:esanahia'].concat(sTags(si)) }; });
+        return D.J.var.filter(function(v){ return v[1].length >= 2 && okS(v[0]); }).map(function(v){ return { si:v[0], vs:v[1], tags:['x:zuzena'].concat(sTags(v[0])) }; });
+      },
+      egia: function(lv){
+        if (lv === 0) return D.V.map(function(v, vi){ return vi; }).filter(okV).map(function(vi){ return { vi:vi, tags:['w:' + vi, 'x:esanahia'] }; });
+        if (lv === 1) return sentSeeds(2, 14).map(function(si){ return { si:si, tags:['x:esanahia'].concat(sTags(si)) }; });
+        return D.J.var.filter(function(v){ return okS(v[0]); }).map(function(v){ return { si:v[0], vs:v[1], tags:['x:zuzena'].concat(sTags(v[0])) }; });
+      },
+      ordena: function(lv){
+        var lo = [3, 5, 7][lv], hi = [4, 6, 10][lv], out = [];
+        D.S.forEach(function(s, si){
+          if (!s[1] || !okS(si)) return;
+          var t = s[0].replace(/^[¿¡]/, '');
+          if (/[,;:()\/«»"“”—–\d…]|\.\.\./.test(t) || /[.?!]\s/.test(t)) return;
+          var n = t.split(/\s+/).length;
+          if (n >= lo && n <= hi) out.push({ si:si, tags:['x:ordena'].concat(sTags(si)) });
+        });
+        return out;
+      },
+      sailkatu: function(lv){
+        if (egoeraModua()){
+          return D.S.map(function(s, si){ return si; }).filter(function(si){ var s = D.S[si]; return s[6] >= 0 && okS(si) && s[0].split(' ').length >= 3 && s[0].split(' ').length <= 16; })
+            .map(function(si){ return { si:si, z:D.S[si][6], tags:['x:egoera'].concat(sTags(si)) }; });
+        }
+        if (lv === 0) return soloSeeds();
+        if (lv === 1) return caseSeeds(true, false);
+        return D.J.rol.filter(function(r){ return okS(r[0]); }).map(function(r){ var p = D.A[r[0]][r[1]]; return { si:r[0], j:r[1], k:pk(p), r:r[2], tags:['x:funtzioa', 'k:' + pk(p)].concat(sTags(r[0])) }; });
+      },
+      denbora: function(lv){
+        return D.J.den.filter(function(d){ return okS(d[0]) && (lv === 2 || d[3] !== 'si') && (lv !== 1 || (d[2] === d[1] + 1 && combos(d).length >= 3)); })
+          .map(function(d){ var ax = d[2] >= 0 ? axOf(D.A[d[0]][d[2]]) : axOf(D.A[d[0]][d[1]]); return { si:d[0], vj:d[1], aj:d[2], t:d[3], tags:['t:' + d[3]].concat(lv === 1 || d[3] === 'si' ? auxTags(ax) : [], sTags(d[0])) }; });
+      },
+      ispilua: function(lv){
+        return sentPieces(function(p, j, a){
+          var x = axOf(p); if (!x || x[7] || AXF[lc(x[0])].length !== 1) return false;
+          return a.filter(function(q){ return q[1] === 'aux'; }).length === 1;
+        }).filter(function(s){ return lv === 2 || ispOptions(s[0], s[1], lv).length >= 3; }).filter(function(s){ return lv !== 1 || D.S[s[0]][1]; })
+          .map(function(s){ return { si:s[0], j:s[1], tags:auxTags(axOf(D.A[s[0]][s[1]])).concat(sTags(s[0])) }; });
+      },
+      zuhaitza: function(lv){ return caseSeeds(true, false).filter(function(x){ return lv < 2 || x.z; }); },
+      adarra: function(lv){ return caseSeeds(false, true).filter(function(x){ return x.k !== 'mugagabe' && (lv < 2 || x.z); }); },
+      puzzlea: function(lv){
+        return D.J.puz.filter(function(p){ return okS(p[0]) && (lv < 2 || p[1].length >= 1); }).map(function(p){
+          var ks = []; D.A[p[0]].forEach(function(q){ if (q.length > 5 && q[1] !== 'aditza' && KAS[pk(q)]) ks.push('k:' + pk(q)); });
+          return { si:p[0], dec:p[1], esc:p[2], tags:['x:ordena'].concat(ks, sTags(p[0])) };
+        });
+      }
+    };
+    function distinctPairs(ws){ var se = {}, su = {}, out = []; ws.forEach(function(vi){ var v = D.V[vi], a = lc(v[0]), b = lc(v[1]); if (se[a] || su[b] || !b) return; se[a] = su[b] = 1; out.push(vi); }); return out; }
+    function sentSeeds(lo, hi){ var out = []; D.S.forEach(function(s, si){ if (!s[1] || !okS(si)) return; var n = s[0].split(/\s+/).length; if (n >= lo && n <= hi) out.push(si); }); return out; }
+    // Osatu · Erraza fuera de Mintzamena: otro nombre del mismo campo en la misma casilla (el castellano decide)
+    function swapOptions(x){
+      var p = D.A[x.si][x.j], t = D.FT[p[5]], r = readings(p[5], p[0]).filter(function(o){ return o.k === x.k; })[0]; if (!r) return [];
+      var out = [], seen = {}; seen[lc(p[0])] = 1;
+      var cand = SWAPC[t[5] + ':' + t[4] + ':' + t[3]] || (SWAPC[t[5] + ':' + t[4] + ':' + t[3]] = D.FT.map(function(u, ui){ return ui; }).filter(function(ui){ var u = D.FT[ui]; return u[5] === t[5] && u[4] === t[4] && u[3] === t[3]; }));
+      var c = shuffle(cand);
+      for (var i = 0; i < c.length && out.length < 2; i++){
+        if (c[i] === p[5]) continue;
+        var f = forma(c[i], r.g); if (!f || seen[lc(f)]) continue;
+        var bad = formak(c[i]).filter(function(o){ return o.g === r.g; })[0].bad; if (bad) continue;
+        seen[lc(f)] = 1; out.push({ f:f, ti:c[i] });
+      }
+      return out;
+    }
+    var SWAPC = {};
+    // Denbora · Ertaina: verbo + auxiliar en los cinco tiempos con las mismas personas
+    function combos(d){
+      var a = D.A[d[0]], v = a[d[1]], ax = axOf(a[d[2]]); if (!ax || v.length < 6) return [];
+      var vt = D.VT[v[5]], out = [];
+      Object.keys(TENSE).forEach(function(tt){
+        var asp = TENSE[tt][0], ald = TENSE[tt][1], f = vt[ASP[asp]];
+        var x = ald === ax[2] ? ax : null;
+        if (!x) for (var i = 0; i < D.AX.length; i++){ var y = D.AX[i]; if (!y[7] && y[1] === ax[1] && y[2] === ald && y[4] === ax[4] && y[5] === ax[5] && y[6] === ax[6]){ x = y; break; } }
+        if (f && x) out.push({ t:tt, txt:f + ' ' + x[0] });
+      });
+      var seen = {}; return out.filter(function(o){ if (seen[lc(o.txt)]) return false; seen[lc(o.txt)] = 1; return true; });
+    }
+    // Ispilua: opciones de auxiliar (Erraza: misma tabla, cambia una persona · Ertaina: otro marco, misma persona principal)
+    function ispOptions(si, j, lv){
+      var x = axOf(D.A[si][j]), out = [x[0]];
+      if (lv === 0){
+        var same = D.AX.filter(function(y){ return !y[7] && y[3] === x[3] && y[0] !== x[0] && AXF[lc(y[0])].length === 1; });
+        var one = same.filter(function(y){ var d = 0; if (y[4] !== x[4]) d++; if (y[5] !== x[5]) d++; if (y[6] !== x[6]) d++; return d === 1; });
+        shuffle(one.length >= 2 ? one : same).slice(0, 3).forEach(function(y){ if (out.indexOf(y[0]) < 0) out.push(y[0]); });
+      } else {
+        var main = x[5] || x[4];
+        ['nor', 'nork', 'nori', 'dio'].forEach(function(fr){
+          if (fr === x[1]) return;
+          var c = D.AX.filter(function(y){ return !y[7] && y[1] === fr && y[2] === x[2] && (y[5] || y[4]) === main && (fr !== 'nori' || y[4] === '3s') && (fr !== 'dio' || y[4] === '3s') && AXF[lc(y[0])].length === 1; });
+          var p = c.filter(function(y){ return !x[6] || y[6] === x[6]; })[0] || c[0];
+          if (p && out.indexOf(p[0]) < 0) out.push(p[0]);
+        });
+      }
+      return out;
+    }
+
+    // ── construir una pregunta a partir de su semilla
+    function besteOpts(list, right, n, key){ var seen = {}, out = []; seen[lc(key ? key(right) : right)] = 1; shuffle(list).forEach(function(x){ var k = lc(key ? key(x) : x); if (out.length < n && !seen[k] && k){ seen[k] = 1; out.push(x); } }); return out; }
+    function kasuOpts(k, n){
+      var fam = KAS[k].fam, sib = FAM[fam].kasuak.filter(function(c){ return c !== k; });
+      var rest = KAS_ORD.filter(function(c){ return c !== k && sib.indexOf(c) < 0 && c !== 'mugagabe'; });
+      return [k].concat(shuffle(sib).slice(0, 2), shuffle(rest)).slice(0, n);
+    }
+    function lab(k){ return KAS[k] ? KAS[k].eu : k; }
+    function sinfo(si){ var s = S(si); return { si:si, es:s.es, cl:s.cl, src:s.lab || D.I[s.i][1], p:s.p, m:s.m }; }
+
+    var MAKE = {
+      lotu: function(lv, sd){
+        if (lv === 0){
+          var ws = sample(sd.ws, 5);
+          return { mota:'lotu', titulua:sd.label, pairs: ws.map(function(vi){ var v = D.V[vi]; return { l:v[0], r:v[1], cl:v[2], tags:['w:' + vi] }; }), tags:[] };
+        }
+        if (lv === 1){
+          var five1 = [], ks = {}, all = shuffle(pool('lotu', 1)); if (sd) all.unshift(sd);
+          all.forEach(function(x){ if (five1.length < 5 && !ks[x.k]){ ks[x.k] = 1; five1.push(x); } });
+          return { mota:'lotu', titulua:'Cada forma con su caso', pairs: five1.map(function(x){ return { l:x.f, r:lab(x.k) + ' · ' + KAS[x.k].qw, sub:D.FT[x.ti][0] + ' · ' + D.FT[x.ti][1], tags:['k:' + x.k] }; }), tags:[] };
+        }
+        var used = {}, mir = {}, five = [];
+        var ax = shuffle(pool('lotu', 2)); if (sd) ax.unshift(sd);
+        ax.forEach(function(x){ var y = D.AX[x.ax], m = mirror(y); if (five.length < 5 && !used[y[0]] && !mir[m]){ used[y[0]] = mir[m] = 1; five.push(x); } });
+        return { mota:'lotu', titulua:'Cada auxiliar con sus personas', pairs: five.map(function(x){ var y = D.AX[x.ax]; return { l:y[0], r:mirror(y), sub:FR_LBL[y[1]] + ' · ' + (y[2] === 'orain' ? 'presente' : 'pasado'), tags:auxTags(y) }; }), tags:[] };
+      },
+      osatu: function(lv, sd){
+        if (lv === 0 && sd.mz != null){
+          var m = D.J.mz[sd.mz], opts = shuffle([m[2]].concat(m[3].slice(0, 2)));
+          return { mota:'aukera', galdera:{ q:m[0] }, cue:m[1], aukerak:opts, ok:opts.indexOf(m[2]), eu:m[0].replace('___', m[2]), es:m[1], info:{ es:m[1], cl:0, src:'Mintzamena · ' + m[5], p:m[6] }, tags:sd.tags };
+        }
+        var p = D.A[sd.si][sd.j], s = S(sd.si);
+        if (lv === 0){
+          var sw = swapOptions(sd), o0 = shuffle([p[0]].concat(sw.map(function(x){ return x.f; })));
+          return { mota:'aukera', galdera:{ si:sd.si, blank:sd.j }, cue:s.es, aukerak:o0, ok:o0.indexOf(p[0]), eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, tags:sd.tags };
+        }
+        var lem = D.FT[p[5]][0];
+        if (lv === 1){
+          var bf = besteFormak(p[5], p[0], sd.k, sd.z, 2), o1 = shuffle([p[0]].concat(bf.map(function(x){ return x.f; })));
+          return { mota:'aukera', galdera:{ si:sd.si, blank:sd.j }, cue:s.es, lema:lem, aukerak:o1, ok:o1.indexOf(p[0]), eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, k:sd.k, tags:sd.tags };
+        }
+        return { mota:'idatzi', galdera:{ si:sd.si, blank:sd.j }, cue:s.es, lema:lem, ok:[p[0]], eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, k:sd.k, tags:sd.tags };
+      },
+      zein: function(lv, sd){
+        if (lv === 0){
+          var v = D.V[sd.vi], same = pool('zein', 0).filter(function(x){ var w = D.V[x.vi]; return w[4] === v[4] && w[3] === v[3]; }).map(function(x){ return x.vi; });
+          if (same.length < 6) same = pool('zein', 0).map(function(x){ return x.vi; });
+          same = same.filter(function(i){ return lc(D.V[i][0]) !== lc(v[0]) && lc(D.V[i][1]) !== lc(v[1]); });
+          var oth = besteOpts(same, sd.vi, 3, function(i){ return D.V[i][0]; });
+          var opts = shuffle([sd.vi].concat(oth));
+          return { mota:'aukera', galdera:{ prompt:'«' + v[1] + '» euskaraz?' }, aukerak:opts.map(function(i){ return D.V[i][0]; }), ok:opts.indexOf(sd.vi), eu:v[0], es:v[1], info:{ es:v[1], cl:v[2], src:iturriaV(v) }, tags:sd.tags };
+        }
+        if (lv === 1){
+          var s = S(sd.si), n = s.eu.split(/\s+/).length;
+          var difEs = function(i){ return i !== sd.si && norm(D.S[i][1]) !== norm(s.es); };
+          var near = pool('zein', 1).filter(function(x){ var m = D.S[x.si][0].split(/\s+/).length; return Math.abs(m - n) <= 2 && group(x.si) === group(sd.si); }).map(function(x){ return x.si; }).filter(difEs);
+          if (near.length < 3) near = pool('zein', 1).map(function(x){ return x.si; }).filter(difEs);
+          var o = shuffle([sd.si].concat(besteOpts(near, sd.si, 3, function(i){ return D.S[i][0]; })));
+          return { mota:'aukera', galdera:{ prompt:'«' + s.es + '» euskaraz?' }, aukerak:o.map(function(i){ return D.S[i][0]; }), ok:o.indexOf(sd.si), eu:s.eu, es:s.es, info:sinfo(sd.si), luzea:1, tags:sd.tags };
+        }
+        var s2 = S(sd.si), vs = sd.vs.slice(0, 3), all = [{ t:s2.eu, ok:1 }].concat(vs.map(function(v){ var r = {}; r[v[0]] = v[1]; return { t:testua(sd.si, { rep:r }), v:v }; }));
+        all = shuffle(all);
+        return { mota:'aukera', galdera:{ prompt:'«' + s2.es + '» euskaraz?' }, aukerak:all.map(function(x){ return x.t; }), ok:all.map(function(x){ return !!x.ok; }).indexOf(true), eu:s2.eu, es:s2.es, info:sinfo(sd.si), zergatik:vs.map(function(v){ return zergatik(sd.si, v); }), luzea:1, tags:sd.tags.concat(varTags(sd.si, vs)) };
+      },
+      ordena: function(lv, sd){
+        var s = S(sd.si), t = s.eu.replace(/^[¿¡]/, ''), end = (/[.?!]+$/.exec(t) || [''])[0];
+        var toks = t.replace(/[.?!]+$/, '').split(/\s+/);
+        if (!properFirst(sd.si, toks[0])) toks[0] = toks[0].charAt(0).toLowerCase() + toks[0].slice(1);
+        return { mota:'ordenatu', toks:toks, end:end, cue:s.es, eu:s.eu, es:s.es, info:sinfo(sd.si), tags:sd.tags };
+      },
+      egia: function(lv, sd){
+        var tru = rnd() < 0.5;
+        if (lv === 0){
+          var v = D.V[sd.vi], same = pool('egia', 0).filter(function(x){ var w = D.V[x.vi]; return w[4] === v[4] && lc(w[1]) !== lc(v[1]); });
+          var other = same.length ? D.V[pick(same).vi] : null; if (!other) tru = true;
+          return { mota:'egia', galdera:{ eu:v[0], es: tru ? v[1] : other[1] }, ok:tru, eu:v[0], es:v[1], info:{ es:v[1], cl:v[2], src:iturriaV(v) }, tags:sd.tags };
+        }
+        if (lv === 1){
+          var s = S(sd.si), n = s.eu.split(/\s+/).length;
+          var near = pool('egia', 1).filter(function(x){ var m = D.S[x.si][0].split(/\s+/).length; return x.si !== sd.si && Math.abs(m - n) <= 3 && group(x.si) === group(sd.si) && norm(D.S[x.si][1]) !== norm(s.es); });
+          if (!near.length) tru = true;
+          return { mota:'egia', galdera:{ eu:s.eu, es: tru ? s.es : D.S[pick(near).si][1] }, ok:tru, eu:s.eu, es:s.es, info:sinfo(sd.si), tags:sd.tags };
+        }
+        var s2 = S(sd.si), v2 = pick(sd.vs), r = {}; r[v2[0]] = v2[1];
+        return { mota:'egia', galdera:{ es:s2.es, eu: tru ? s2.eu : testua(sd.si, { rep:r }), alderantziz:1 }, ok:tru, eu:s2.eu, es:s2.es, info:sinfo(sd.si), zergatik: tru ? [] : [zergatik(sd.si, v2)], tags:sd.tags.concat(varTags(sd.si, [v2])) };
+      },
+      sailkatu: function(lv, sd){
+        if (egoeraModua()){
+          var s = S(sd.si), z = D.Z[sd.z], opts;
+          if (lv === 0){
+            var bl = Object.keys(D.B).filter(function(b){ return b.indexOf(z[1] + ':') === 0; });
+            opts = bl.map(function(b){ return D.B[b]; });
+            return { mota:'aukera', galdera:{ prompt:s.eu }, aukerak:opts, ok:opts.indexOf(D.B[z[2]]), eu:s.eu, es:s.es, info:sinfo(sd.si), hint:'¿En qué parte del libro se diría esta frase?', zuzenaTxt:D.B[z[2]] + ' · ' + z[0], tags:sd.tags };
+          }
+          var zs = D.Z.map(function(x, i){ return i; }).filter(function(i){ return i !== sd.z && D.Z[i][1] === z[1] && (lv === 2 ? D.Z[i][2] !== z[2] || rnd() < 0.3 : D.Z[i][2] === z[2]); });
+          if (zs.length < 3) zs = D.Z.map(function(x, i){ return i; }).filter(function(i){ return i !== sd.z && D.Z[i][1] === z[1]; });
+          var o = shuffle([sd.z].concat(sample(zs, 3)));
+          return { mota:'aukera', galdera:{ prompt:s.eu }, aukerak:o.map(function(i){ return D.Z[i][0]; }), ok:o.indexOf(sd.z), eu:s.eu, es:s.es, info:sinfo(sd.si), hint:'¿En qué situación la oirías?', zuzenaTxt:D.Z[sd.z][0], tags:sd.tags };
+        }
+        if (lv === 0){
+          var ks = kasuOpts(sd.k, 4), o0 = shuffle(ks);
+          return { mota:'aukera', galdera:{ forma:sd.f, sub:D.FT[sd.ti][0] + ' · ' + D.FT[sd.ti][1] }, aukerak:o0.map(lab), ok:o0.indexOf(sd.k), k:sd.k, eu:sd.f, es:'', azalpena:kasuAzalpena(sd.k), hint:'¿En qué caso está esta forma?', tags:sd.tags };
+        }
+        if (lv === 1){
+          var k1 = shuffle(kasuOpts(sd.k, 4));
+          return { mota:'aukera', galdera:{ si:sd.si, mark:sd.j }, aukerak:k1.map(lab), ok:k1.indexOf(sd.k), k:sd.k, eu:S(sd.si).eu, es:S(sd.si).es, info:sinfo(sd.si), j:sd.j, azalpena:kasuAzalpena(sd.k), hint:'¿En qué caso está la palabra marcada?', tags:sd.tags };
+        }
+        var gram = ['subj', 'obj', 'zeh'], rs = gram.indexOf(sd.r) >= 0 ? gram.concat([pick(['non', 'nora', 'noren', 'norekin'])]) : [sd.r].concat(sample(Object.keys(ROLE).filter(function(r){ return r !== sd.r && r !== 'mugagabe'; }), 3));
+        rs = shuffle(rs);
+        return { mota:'aukera', galdera:{ si:sd.si, mark:sd.j }, aukerak:rs.map(function(r){ return ROLE[r].eu + ' · ' + ROLE[r].es; }), ok:rs.indexOf(sd.r), k:sd.k, eu:S(sd.si).eu, es:S(sd.si).es, info:sinfo(sd.si), j:sd.j, azalpena:kasuAzalpena(sd.k), hint:'¿Qué función tiene la palabra marcada?', tags:sd.tags };
+      },
+      denbora: function(lv, sd){
+        var s = S(sd.si), a = D.A[sd.si], v = a[sd.vj], T = TENS[sd.t];
+        if (sd.t === 'si'){
+          var x = axOf(v);
+          return { mota:'idatzi', galdera:{ si:sd.si, blank:sd.vj }, cue:s.es, lema:x[7], ezaugarri:T.eu + ' · ' + (x[2] === 'orain' ? 'orainaldia' : 'lehenaldia') + ' · ' + mirror(x), ok:[v[0]], eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.vj, tags:sd.tags };
+        }
+        var vt = D.VT[v[5]];
+        if (lv === 0){
+          var o = shuffle([vt[1], vt[2], vt[3]]);
+          return { mota:'aukera', galdera:{ si:sd.si, blank:sd.vj }, cue:s.es, lema:vt[0], ezaugarri:T.eu + ' · ' + T.es, aukerak:o, ok:o.map(lc).indexOf(lc(v[0])), eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.vj, t:sd.t, tags:sd.tags };
+        }
+        if (lv === 1){
+          var cs = combos([sd.si, sd.vj, sd.aj, sd.t]), right = v[0] + ' ' + a[sd.aj][0];
+          var others = shuffle(cs.filter(function(c){ return lc(c.txt) !== lc(right); })).slice(0, 3);
+          var all = shuffle([{ txt:right, t:sd.t }].concat(others));
+          return { mota:'aukera', galdera:{ si:sd.si, blanks:[sd.vj, sd.aj] }, cue:s.es, lema:vt[0], aukerak:all.map(function(c){ return c.txt; }), ok:all.map(function(c){ return lc(c.txt); }).indexOf(lc(right)), eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.vj, t:sd.t, denborak:all.map(function(c){ return c.t; }), tags:sd.tags };
+        }
+        return { mota:'idatzi', galdera:{ si:sd.si, blank:sd.vj }, cue:s.es, lema:vt[0], ezaugarri:T.eu + ' · ' + T.es, ok:[v[0]], eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.vj, t:sd.t, tags:sd.tags };
+      },
+      ispilua: function(lv, sd){
+        var s = S(sd.si), x = axOf(D.A[sd.si][sd.j]);
+        if (lv === 2) return { mota:'idatzi', galdera:{ si:sd.si, blank:sd.j }, cue:s.es, ezaugarri:FR_LBL[x[1]] + ' · ' + (x[2] === 'orain' ? 'orainaldia' : 'lehenaldia') + ' · ' + mirror(x), ok:[x[0]], eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, ax:x, tags:sd.tags };
+        var o = shuffle(ispOptions(sd.si, sd.j, lv).slice(0, 4));
+        return { mota:'aukera', galdera:{ si:sd.si, blank:sd.j }, cue: lv === 0 ? '' : s.es, ezaugarri: lv === 0 ? mirror(x) : '', aukerak:o, ok:o.indexOf(x[0]), eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, ax:x, aukerakAx:o.map(function(f){ return D.AX[AXF[lc(f)][0]]; }), tags:sd.tags };
+      },
+      zuhaitza: function(lv, sd){
+        var s = S(sd.si);
+        return { mota:'zuhaitza', galdera:{ si:sd.si, mark:sd.j }, lv:lv, ok:{ fam:KAS[sd.k].fam, k:sd.k, z:sd.z }, aukeraZ: lv === 2, eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, k:sd.k, azalpena:kasuAzalpena(sd.k), tags:sd.tags };
+      },
+      adarra: function(lv, sd){
+        var s = S(sd.si), p = D.A[sd.si][sd.j], t = {};
+        formak(p[5]).forEach(function(o){ t[o.g] = o.f; });
+        return { mota:'adarra', galdera:{ si:sd.si, blank:sd.j }, lv:lv, cue:s.es, lema:D.FT[p[5]][0], taula:t, zFixed: lv < 2 ? sd.z : null, famHint: lv === 0 ? KAS[sd.k].fam : null, ok:{ f:p[0], k:sd.k, z:sd.z }, eu:s.eu, es:s.es, info:sinfo(sd.si), j:sd.j, k:sd.k, azalpena:kasuAzalpena(sd.k), tags:sd.tags };
+      },
+      puzzlea: function(lv, sd){
+        var s = S(sd.si), a = D.A[sd.si], chips = [];
+        a.forEach(function(p, j){
+          var c = { j:j, ok:p[0], k:p[1], lema:p[2] || '', p:p[4] };
+          if (lv > 0){
+            if (p.length > 5 && p[1] !== 'aditza' && KAS[pk(p)]) c.opts = shuffle([p[0]].concat(besteFormak(p[5], p[0], pk(p), isPl(p) ? 'pl' : zOfPiece(p), 2).map(function(o){ return o.f; })));
+            else if (p[1] === 'aditza' && p.length > 5){ var vt = D.VT[p[5]]; c.opts = shuffle([p[0]].concat([vt[1], vt[2], vt[3]].filter(function(f){ return lc(f) !== lc(p[0]); })).filter(function(f, i, arr){ return arr.map(lc).indexOf(lc(f)) === i; })); }
+            else { var x = axOf(p); if (x && !x[7]){ var same = shuffle(D.AX.filter(function(y){ return !y[7] && y[3] === x[3] && y[0] !== x[0]; })).slice(0, 2).map(function(y){ return y[0]; }); c.opts = shuffle([p[0]].concat(same)); } }
+            if (c.opts && c.opts.length < 2) delete c.opts;
+            if (c.opts) c.lema = c.lema || (p[1] === 'aux' ? 'laguntzailea' : p[0]);
+          }
+          chips.push(c);
+        });
+        var decoys = lv === 2 ? sd.dec.slice(0, 2).map(function(ti, n){
+          var fs = shuffle(formak(ti).filter(function(o){ return !o.bad && /^(sg|pl)\.(nor|non|nork|nora|noren)$/.test(o.g); })).slice(0, 3).map(function(o){ return o.f; });
+          return { j:'d' + n, decoy:1, ok:null, lema:D.FT[ti][0], opts:fs.length >= 2 ? fs : null, f0:fs[0] || D.FT[ti][0] };
+        }) : [];
+        var esc = sd.esc >= 0 ? D.EL.eszenak[sd.esc] : null;
+        return { mota:'puzzlea', chips:chips, decoys:decoys, lv:lv, cue:s.es, eszena: esc && lv === 2 ? esc[1] + (esc[2] ? ' · ' + esc[2] : '') : '', eu:s.eu, es:s.es, info:sinfo(sd.si), si:sd.si, tags:sd.tags };
+      }
+    };
+    function properFirst(si, t){
+      var a = D.A[si]; if (a && a[0] && a[0][2]) return /^[A-ZÁÉÍÓÚÑ]/.test(a[0][2]);
+      if (a && a[0] && a[0][1] === 'beste' && /propio|berezi/i.test(a[0][3])) return true;
+      return /^[A-ZÁÉÍÓÚÑ]{2}/.test(t) || (/^[A-ZÁÉÍÓÚÑ]/.test(t) && a && a[0] && a[0][1] === 'unk');
+    }
+    function iturriaV(v){ return v[6] === 'mz' ? 'Mintzamena · hiztegia' : v[6] === 'os' ? 'Ostalaritza · glosarioa' : 'Hiztegia · Bakarka'; }
+    function kasuAzalpena(k){ var c = KAS[k]; if (!c) return ''; return c.eu + ' · ' + c.qw + (c.tipo ? ' · ' + c.tipo : '') + (c.short ? ' (' + c.short + ')' : '') + (c.key ? '. ' + c.key : ''); }
+    function varTags(si, vs){
+      var t = []; vs.forEach(function(v){ var p = D.A[si][v[0]], c = v[2].charAt(0);
+        if (c === 'k' && KAS[pk(p)]) t.push('k:' + pk(p));
+        if (c === 'x'){ auxTags(axOf(p)).forEach(function(x){ t.push(x); }); }
+      }); return t;
+    }
+    function zergatik(si, v){
+      var p = D.A[si][v[0]], c = v[2].charAt(0), val = v[2].slice(2);
+      if (c === 'k') return '«' + v[1] + '» (' + lab(val) + ') en lugar de «' + p[0] + '» (' + lab(pk(p)) + ')';
+      if (c === 'a') return '«' + v[1] + '» (' + val + ') en lugar de «' + p[0] + '» (' + (p[3] || 'aditza') + ')';
+      if (c === 'x'){ var x = D.AX[+val], y = axOf(p); return '«' + v[1] + '» (' + mirror(x) + ') no concuerda: «' + p[0] + '» es ' + mirror(y); }
+      return '';
+    }
+
+    // ── API de preguntas
+    var RECENT = [];
+    function galdera(g, lv, o){
+      o = o || {};
+      var P = pool(g, lv);
+      if (o.fokua){ var f = o.fokua; P = P.filter(function(sd){ return seedHas(sd, f); }); }
+      if (!P.length) return null;
+      // en los juegos de casos se elige primero el caso y luego la pieza: así salen también los casos raros
+      var byK = null;
+      if (P[0].k && !(g === 'sailkatu' && egoeraModua())){ byK = P._byK; if (!byK){ byK = {}; P.forEach(function(sd){ (byK[sd.k] = byK[sd.k] || []).push(sd); }); if (!o.fokua) P._byK = byK; } }
+      var tries = 0, sd;
+      do { sd = byK ? pick(byK[pick(Object.keys(byK))]) : pick(P); tries++; } while (tries < 12 && P.length > 6 && RECENT.indexOf(seedId(g, lv, sd)) >= 0);
+      var id = seedId(g, lv, sd);
+      RECENT.push(id); if (RECENT.length > 40) RECENT.shift();
+      var it = MAKE[g](lv, sd);
+      if (!it) return null;
+      it.g = g; it.lv = lv; it.id = id; it.seed = sd;
+      if (!it.tags) it.tags = sd.tags || [];
+      return it;
+    }
+    function berriro(it){ var n = MAKE[it.g](it.lv, it.seed); n.g = it.g; n.lv = it.lv; n.id = it.id; n.seed = it.seed; n.berriz = 1; return n; }
+    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : '?'); }
+    function seedHas(sd, f){
+      if (f.indexOf('e:') === 0){            // e:<campo>:<nivel> → palabras
+        var bits = f.split(':'); if (sd.vi != null){ var v = D.V[sd.vi]; return v[4] === bits[1] && v[5] === bits[2]; }
+        if (sd.ws) return sd.ws.some(function(vi){ var w = D.V[vi]; return w[4] === bits[1] && w[5] === bits[2]; });
+        return false;
+      }
+      return (sd.tags || []).indexOf(f) >= 0;
+    }
+    function zenbat(g, lv){ return pool(g, lv).length; }
+
+    // ── corrección
+    function zuzendu(it, ans){
+      if (it.mota === 'aukera') return { ok: +ans === it.ok };
+      if (it.mota === 'egia') return { ok: !!ans === !!it.ok };
+      if (it.mota === 'idatzi'){ var a = norm(ans); return { ok: it.ok.some(function(x){ return norm(x) === a; }), gertu: it.ok.some(function(x){ return lev(norm(x), a) === 1; }) }; }
+      if (it.mota === 'ordenatu'){ var got = (ans || []).map(norm).join(' '), want = it.toks.map(norm).join(' '); return { ok: got === want }; }
+      if (it.mota === 'zuhaitza'){ var okk = ans && ans.k === it.ok.k && (!it.aukeraZ || ans.z === it.ok.z); return { ok: !!okk, fam: ans && ans.fam === it.ok.fam }; }
+      if (it.mota === 'adarra'){ var f = ans && it.taula[ans.g]; return { ok: !!f && lc(f) === lc(it.ok.f), forma: f || null }; }
+      if (it.mota === 'puzzlea'){
+        var seq = (ans || []).map(function(x){ return lc(x.f); }), want2 = it.chips.map(function(c){ return lc(c.ok); });
+        var formsOk = (ans || []).every(function(x){ return !x.decoy && x.ok != null && lc(x.f) === lc(x.ok); });
+        return { ok: seq.join(' ') === want2.join(' '), formak: formsOk, sobra: (ans || []).some(function(x){ return x.decoy; }) };
+      }
+      if (it.mota === 'lotu') return { ok: (ans || []).every(Boolean), emaitzak: ans };
+      return { ok:false };
+    }
+    function lev(a, b){
+      if (Math.abs(a.length - b.length) > 1) return 2;
+      var m = [], i, j; for (i = 0; i <= a.length; i++){ m[i] = [i]; } for (j = 0; j <= b.length; j++) m[0][j] = j;
+      for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return m[a.length][b.length];
+    }
+
+    // ── progreso: lista de preparación del examen
+    function fix(st){ st = st && typeof st === 'object' ? st : {}; st.v = 1; st.el = st.el || {}; st.w = st.w || {}; st.s = st.s || {}; return st; }
+    function push(rec, ok){ var m = /^(\d+)\|([01]*)$/.exec(rec || '') || [0, '0', '']; return (+m[1] + 1) + '|' + (m[2] + (ok ? '1' : '0')).slice(-BITS); }
+    function erregistratu(st, it, res){
+      st = fix(st);
+      var ok = typeof res === 'object' && res ? !!res.ok : !!res;
+      function tag(t, r){
+        if (t.indexOf('w:') === 0){ var k = wkey(+t.slice(2)); st.w[k] = ((st.w[k] || '') + (r ? '1' : '0')).slice(-2); return; }
+        if (t.indexOf('s:') === 0){ if (r) st.s[t.slice(2)] = 1; return; }
+        st.el[t] = push(st.el[t], r);
+      }
+      if (it.mota === 'lotu' && res && res.emaitzak) it.pairs.forEach(function(p, i){ (p.tags || []).forEach(function(t){ tag(t, !!res.emaitzak[i]); }); });
+      var seen = {};
+      (it.tags || []).forEach(function(t){ if (seen[t]) return; seen[t] = 1; tag(t, ok); });
+      st.t = Date.now();
+      return st;
+    }
+    function egoera(rec){
+      var m = /^(\d+)\|([01]*)$/.exec(rec || ''); if (!m || !+m[1]) return { n:0, bai:0, azk:0, st:'⬜', r:0 };
+      var bits = m[2], bai = bits.replace(/0/g, '').length, r = bits.length ? bai / bits.length : 0;
+      return { n:+m[1], bai:bai, azk:bits.length, r:r, st: (+m[1] >= MASTER_N && r >= MASTER_R) ? '✓' : '◐' };
+    }
+    function zerrenda(st){
+      st = fix(st);
+      function row(tag, eu, es){ var e = egoera(st.el[tag]); return { tag:tag, eu:eu, es:es, n:e.n, bai:e.bai, azk:e.azk, r:e.r, st:e.st }; }
+      var out = { kasuak:[], aditza:[], esaldia:[], eremuak:[], iturriak:[] };
+      D.EL.familiak.forEach(function(f){
+        out.kasuak.push({ fam:f[0], eu:f[1], desc:f[3], rows: f[2].map(function(k){ var c = KAS[k]; return row('k:' + k, c.eu, c.qw + (c.short ? ' · ' + c.short : '')); }) });
+      });
+      out.aditza.push({ eu:'Denborak · tiempos', rows: D.EL.denborak.map(function(t){ return row('t:' + t[0], t[1], t[2] + ' · ' + t[3]); }) });
+      out.aditza.push({ eu:'Laguntzailearen markoak · marcos', rows: D.EL.markoak.map(function(m){ return row('f:' + m[0], m[1], m[2] + ' · ' + m[3]); }) });
+      out.aditza.push({ eu:'Pertsonak · personas', rows: D.EL.pertsonak.map(function(p){ return row('p:' + p[0], p[1], ''); }) });
+      out.esaldia = D.EL.esaldia.map(function(x){ return row('x:' + x[0], x[1], x[2]); });
+      // campos × nivel
+      var cells = {};
+      D.V.forEach(function(v, vi){
+        var key = v[4] + ':' + v[5], c = cells[key] || (cells[key] = { tot:0, ikasi:0, ikusi:0 });
+        c.tot++; var r = st.w[wkey(vi)]; if (r){ c.ikusi++; if (r === '11') c.ikasi++; }
+      });
+      D.EL.eremuak.forEach(function(e){
+        var r = { id:e[0], eu:e[1], es:e[2], mailak:{} };
+        ['A1', 'A2', 'B1'].forEach(function(m){ var c = cells[e[0] + ':' + m]; if (!c) return; r.mailak[m] = { tot:c.tot, ikasi:c.ikasi, ikusi:c.ikusi, st: !c.ikusi ? '⬜' : (c.ikasi / c.tot >= MASTER_R ? '✓' : '◐') }; });
+        if (Object.keys(r.mailak).length) out.eremuak.push(r);
+      });
+      // fuentes: frases trabajadas
+      var by = {}; D.S.forEach(function(s){ var c = by[s[3]] || (by[s[3]] = { tot:0, ondo:0 }); c.tot++; if (st.s[hash(s[0])]) c.ondo++; });
+      D.I.forEach(function(x, i){ var c = by[i] || { tot:0, ondo:0 }; out.iturriak.push({ tag:'i:' + x[0], eu:x[1], tot:c.tot, ondo:c.ondo, el:egoera(st.el['i:' + x[0]]), st: !c.ondo ? '⬜' : (c.ondo / c.tot >= MASTER_R ? '✓' : '◐') }); });
+      // resumen
+      var all = [].concat.apply([], out.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], out.aditza.map(function(g){ return g.rows; })), out.esaldia);
+      var w = 0, wt = 0; out.eremuak.forEach(function(e){ Object.keys(e.mailak).forEach(function(m){ w += e.mailak[m].ikasi; wt += e.mailak[m].tot; }); });
+      var sOk = Object.keys(st.s).length;
+      out.laburpena = { elementuak:all.length, menderatuak:all.filter(function(r){ return r.st === '✓'; }).length, martxan:all.filter(function(r){ return r.st === '◐'; }).length, hitzak:w, hitzakGuztira:wt, esaldiak:sOk, esaldiakGuztira:D.S.length };
+      return out;
+    }
+    // elementos para «Prestatu ahulenak»: los empezados y flojos primero, luego los que faltan (en orden de programa)
+    function ahulenak(st, n){
+      var z = zerrenda(st), rows = [].concat.apply([], z.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], z.aditza.map(function(g){ return g.rows; })), z.esaldia);
+      rows = rows.filter(function(r){ return r.st !== '✓' && jokoakFor(r.tag).some(function(x){ return zenbat(x[0], x[1]) > 0 && pool(x[0], x[1]).some(function(sd){ return seedHas(sd, r.tag); }); }); });
+      var started = rows.filter(function(r){ return r.st === '◐'; }).sort(function(a, b){ return a.r - b.r || b.n - a.n; });
+      var fresh = rows.filter(function(r){ return r.st === '⬜'; });
+      return started.concat(fresh).slice(0, n || 4);
+    }
+    // qué juegos entrenan cada elemento
+    function jokoakFor(tag){
+      var t = tag.split(':')[0], id = tag.slice(t.length + 1);
+      if (t === 'k') return id === 'mugagabe' ? [['zuhaitza', 1], ['osatu', 1], ['adarra', 1]] : [['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0], ['lotu', 1]];
+      if (t === 't') return id === 'si' ? [['denbora', 2]] : [['denbora', 0], ['denbora', 1], ['denbora', 2]];
+      if (t === 'f' || t === 'p') return [['ispilua', 0], ['ispilua', 1], ['ispilua', 2], ['lotu', 2]];
+      if (tag === 'x:ordena') return [['ordena', 0], ['ordena', 1], ['puzzlea', 0], ['puzzlea', 1]];
+      if (tag === 'x:funtzioa') return [['sailkatu', 2]];
+      if (tag === 'x:egoera') return [['sailkatu', 1]];
+      if (tag === 'x:esanahia') return [['zein', 0], ['zein', 1], ['egia', 1], ['osatu', 0]];
+      if (tag === 'x:zuzena') return [['zein', 2], ['egia', 2]];
+      if (t === 'e') return [['zein', 0], ['egia', 0]];
+      return [['zein', 1], ['egia', 1], ['ordena', 1]];
+    }
+    // plan de un saio: lista de [juego, nivel, foco]
+    var AZTERKETA = [['zein', 0], ['egia', 0], ['lotu', 0], ['zein', 1], ['egia', 1], ['osatu', 0], ['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0],
+      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['ordena', 1], ['puzzlea', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
+    function plana(mota, st, n){
+      var out = [];
+      if (mota === 'azterketa'){ AZTERKETA.forEach(function(x){ if (zenbat(x[0], x[1]) > 0) out.push([x[0], x[1], null]); }); return out; }
+      var ah = ahulenak(st, 4); if (!ah.length) return out;
+      n = n || 12;
+      for (var i = 0; out.length < n && i < n * 4; i++){
+        var r = ah[i % ah.length], js = jokoakFor(r.tag).filter(function(x){ return pool(x[0], x[1]).some(function(sd){ return seedHas(sd, r.tag); }); });
+        if (js.length) out.push(js[i % js.length].concat([r.tag]));
+      }
+      return out;
+    }
+
+    return {
+      D:D, JOKOAK:JOKOAK, BYID:BYID, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
+      iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
+      iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
+      egoeraModua:egoeraModua,
+      zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu,
+      badu:function(g, lv, tag){ return pool(g, lv).some(function(sd){ return seedHas(sd, tag); }); },
+      tokens:tokens, testua:testua, piezak:piezak, mirror:mirror, axOf:axOf, formak:formak, lab:lab, kasuAzalpena:kasuAzalpena, wkey:wkey, hash:hash,
+      erregistratu:erregistratu, zerrenda:zerrenda, ahulenak:ahulenak, jokoakFor:jokoakFor, plana:plana, egoera:egoera, fix:fix,
+      _pool:pool, norm:norm
+    };
+  }
+
+  root.JOKOA_MOTORRA = { sortu:sortu, JOKOAK:JOKOAK };
+})(typeof window !== 'undefined' ? window : globalThis);

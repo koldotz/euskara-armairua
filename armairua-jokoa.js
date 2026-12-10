@@ -1,0 +1,540 @@
+/* ══ Armairua · Jokoa · orokorra: la página (jokoa.html) ═════════════════════════════
+   Pinta los 11 juegos con el motor JOKOA_MOTORRA y los datos JOKOA_DATA.
+   · La siguiente pregunta se prepara mientras lees la corrección: «Hurrengoa →»
+     (o Intro) la pone al momento. Al acertar puede pasar sola (≈1 s, se puede
+     apagar); al fallar espera a que la leas. No hay temporizadores fijos.
+   · Lo fallado vuelve tres preguntas después, con las opciones barajadas.
+   · Progreso: euskara-jokoa-orokorra (viaja con el perfil). Preferencias de la
+     página (filtros, pasar solo): armairua-jokoa-ui (solo en este navegador).
+   · Los fallos van también a «Nire akatsak» (AKATSAK) y a los pesos de los
+     casos (PISUAK) que usan Lan-mahaia y Sarea mintzatzen.
+   ════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var KEY = 'euskara-jokoa-orokorra', UIK = 'armairua-jokoa-ui';
+  var D = window.JOKOA_DATA, E = null;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function md(s){ return esc(s).replace(/\*([^*]+)\*/g, '<i>$1</i>'); }
+  function lc(s){ return String(s == null ? '' : s).toLowerCase(); }
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function nf(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  function loadUi(){ try { return JSON.parse(localStorage.getItem(UIK) || '{}') || {}; } catch (e){ return {}; } }
+  function saveUi(){ try { localStorage.setItem(UIK, JSON.stringify(UI)); } catch (e){} }
+  function loadSt(){ try { return E.fix(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e){ return E.fix(null); } }
+  function saveSt(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e){} }
+  var UI = loadUi(); if (UI.auto == null) UI.auto = true;
+
+  // ── estado de la partida
+  var G = null;      // { g, lv, plan:[[g,lv,tag]…] | null, idx, it, done, next, queue:[], log:[], startedAt }
+  var autoT = null;
+
+  function init(){
+    if (!D || !window.JOKOA_MOTORRA){ $('jgrid').innerHTML = '<p class="loading">No se han podido cargar los datos de los juegos.</p>'; return; }
+    E = JOKOA_MOTORRA.sortu(D);
+    E.iragazi({ maila: UI.maila || 'A2', iturria: UI.iturria || 'denak' });
+    renderFilters();
+    renderGrid();
+    var au = $('auto'); if (au){ au.checked = !!UI.auto; au.addEventListener('change', function(){ UI.auto = au.checked; saveUi(); if (!au.checked) stopAuto(); }); }
+    document.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('submit', onSubmit);
+    document.addEventListener('change', onChange);
+    window.addEventListener('hashchange', route);
+    route();
+  }
+
+  // ── navegación por hash: #jokoak · #prestaketa · #j-<juego>-<nivel>
+  function route(){
+    var h = location.hash.replace(/^#/, '');
+    var m = /^j-([a-z]+)-([012])$/.exec(h);
+    document.querySelectorAll('nav.tabs a').forEach(function(a){ var on = (a.dataset.v === 'prestaketa') === (h === 'prestaketa'); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('v-prestaketa').hidden = h !== 'prestaketa';
+    $('v-jokoak').hidden = h === 'prestaketa';
+    if (h === 'prestaketa'){ stopAuto(); document.body.classList.remove('playing'); renderChecklist(); return; }
+    if (h === 'saioa'){ if (G) { showPlay(true); return; } location.replace('#jokoak'); return; }
+    if (m && E.BYID[m[1]]){ if (!G || G.plan || G.g !== m[1] || G.lv !== +m[2]) start(m[1], +m[2], null); showPlay(true); return; }
+    showPlay(false);
+  }
+  function showPlay(on){ $('play').hidden = !on; $('jhome').hidden = on; document.body.classList.toggle('playing', !!on); if (!on){ stopAuto(); G = null; } }
+
+  // ── filtros
+  var MAILAK = [['A1', 'A1'], ['A2', 'A1–A2'], ['B1', 'A1–B1']];
+  var ITURRIAK = [['denak', 'Denak'], ['mz', 'Mintzamena'], ['os', 'Ostalaritza'], ['dok', 'Dokumentuak'], ['bk', 'Hiztegia']];
+  function renderFilters(){
+    var f = E.iragazkiak();
+    $('flt').innerHTML =
+      '<div class="fl"><span class="fl-l">Maila</span><div class="seg" role="group" aria-label="Nivel">' + MAILAK.map(function(m){ return '<button type="button" data-maila="' + m[0] + '" aria-pressed="' + (f.maila === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fl"><span class="fl-l">Iturria</span><div class="seg" role="group" aria-label="Fuente">' + ITURRIAK.map(function(m){ return '<button type="button" data-iturria="' + m[0] + '" aria-pressed="' + (f.iturria === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  function setFilter(k, v){
+    var o = {}; o[k] = v; E.iragazi(o); UI[k] = v; saveUi(); renderFilters();
+    if (G && !$('play').hidden){ G.next = null; G.queue = []; if (!G.plan) nextItem(); }
+    renderGrid();
+    if (!$('v-prestaketa').hidden) renderChecklist();
+  }
+
+  // ── cuadrícula de juegos
+  var countT = null;
+  function renderGrid(){
+    var eg = E.egoeraModua();
+    $('jgrid').innerHTML = E.JOKOAK.map(function(j){
+      var lvs = (j.id === 'sailkatu' && eg) ? j.mailakEgoera : j.mailak;
+      return '<article class="jc' + (j.berria ? ' new' : '') + '" data-j="' + j.id + '">' +
+        '<div class="jc-h"><span class="jc-ic" aria-hidden="true">' + j.ic + '</span><div><h3>' + esc(j.eu) + (j.berria ? ' <span class="nb">berria</span>' : '') + '</h3><p>' + esc(j.id === 'sailkatu' && eg ? '¿dónde se oye?' : j.es) + '</p></div></div>' +
+        '<div class="jc-lv">' + lvs.map(function(t, lv){ return '<a class="jk-lv" href="#j-' + j.id + '-' + lv + '" data-cnt="' + j.id + ':' + lv + '" title="' + esc(t) + '"><b>' + ['Erraza', 'Ertaina', 'Zaila'][lv] + '</b><small>' + esc(t) + '</small><i class="n">…</i></a>'; }).join('') + '</div>' +
+      '</article>';
+    }).join('');
+    // los recuentos, después de pintar (no retrasan la primera vista)
+    clearTimeout(countT);
+    var cells = Array.prototype.slice.call(document.querySelectorAll('[data-cnt]')), i = 0;
+    (function step(){
+      var t0 = Date.now();
+      while (i < cells.length && Date.now() - t0 < 12){
+        var c = cells[i++], x = c.dataset.cnt.split(':'), n = E.zenbat(x[0], +x[1]);
+        c.querySelector('.n').textContent = n ? nf(n) : '—';
+        c.classList.toggle('off', !n);
+        if (!n) c.setAttribute('aria-disabled', 'true'); else c.removeAttribute('aria-disabled');
+      }
+      if (i < cells.length) countT = setTimeout(step, 0);
+    })();
+  }
+
+  // ── partida
+  function start(g, lv, plan, title){
+    stopAuto();
+    G = { g:g, lv:lv, plan:plan, title:title || '', idx:0, it:null, done:false, next:null, queue:[], log:[], n:0, ok:0 };
+    nextItem();
+  }
+  function startPlan(kind){
+    var st = loadSt(), plan = E.plana(kind, st, 12);
+    if (!plan.length){ alert(kind === 'azterketa' ? 'Con los filtros de ahora no hay preguntas para un saio de examen.' : 'No queda nada flojo que practicar con estos filtros: todo lo que se puede practicar está dominado.'); return; }
+    if (kind !== 'azterketa') plan = shuffle(plan);
+    start(plan[0][0], plan[0][1], plan, kind === 'azterketa' ? 'Azterketa-saioa · examen de prueba' : 'Prestatu ahulenak · lo más flojo');
+    openSaioa();
+  }
+  function startFocus(tag){
+    var js = E.jokoakFor(tag).filter(function(x){ return E.badu(x[0], x[1], tag); }), plan = [];
+    if (!js.length){ alert(tag === 'x:egoera' && !E.egoeraModua() ? 'Las situaciones se practican con la fuente Mintzamena u Ostalaritza: elígela arriba y vuelve a probar.' : 'Con los filtros de ahora (' + filterTxt() + ') no hay preguntas de esto. Prueba con otro nivel o con todas las fuentes.'); return; }
+    for (var i = 0; i < 10; i++) plan.push(js[i % js.length].concat([tag]));
+    start(plan[0][0], plan[0][1], plan, 'Praktikatu · ' + tagName(tag));
+    openSaioa();
+  }
+  // los saios viven en #saioa: así el cambio de hash no los cierra
+  function openSaioa(){ if (location.hash !== '#saioa') location.hash = 'saioa'; else route(); window.scrollTo(0, 0); }
+  function build(){
+    if (G.plan){
+      while (G.idx < G.plan.length){
+        var p = G.plan[G.idx], it = p[2] ? E.galdera(p[0], p[1], { fokua:p[2] }) : E.galdera(p[0], p[1]);
+        if (it) return it;
+        G.idx++;
+      }
+      return null;
+    }
+    // lo fallado vuelve tres preguntas después
+    for (var i = 0; i < G.queue.length; i++){ if (G.queue[i].due <= G.n){ var q = G.queue.splice(i, 1)[0]; return E.berriro(q.it); } }
+    return E.galdera(G.g, G.lv);
+  }
+  function nextItem(){
+    stopAuto();
+    if (G.plan && G.it && G.done) G.idx++;
+    if (G.plan && G.idx >= G.plan.length){ report(); return; }
+    var it = G.next && !G.plan ? G.next : build();
+    G.next = null;
+    if (!it){ if (G.plan) { report(); return; } renderEmpty(); return; }
+    G.it = it; G.done = false; G.t0 = performance.now();
+    if (G.plan){ G.g = it.g; G.lv = it.lv; }
+    renderHead();
+    var q = $('q'); q.innerHTML = itemHtml(it); q.className = 'qcard m-' + it.mota;
+    $('fb').innerHTML = ''; $('fb').hidden = true;
+    $('nx').hidden = true;
+    afterRender(it);
+  }
+  function renderEmpty(){
+    renderHead();
+    $('q').innerHTML = '<p class="jk-note">No hay preguntas de este nivel con los filtros de ahora (' + esc(filterTxt()) + '). Prueba con otra fuente o con más niveles.</p>';
+    $('fb').hidden = true; $('nx').hidden = true;
+  }
+  function filterTxt(){ var f = E.iragazkiak(); return (MAILAK.filter(function(m){ return m[0] === f.maila; })[0] || [0, ''])[1] + ' · ' + (ITURRIAK.filter(function(m){ return m[0] === f.iturria; })[0] || [0, ''])[1]; }
+  function renderHead(){
+    var j = E.BYID[G.g], eg = G.g === 'sailkatu' && E.egoeraModua(), lvs = eg ? j.mailakEgoera : j.mailak;
+    var h = '<a class="back" href="#jokoak">‹ Jokoak</a>';
+    if (G.plan){
+      h += '<div class="ph-t"><h2>' + esc(G.title) + '</h2><p><span class="ic">' + j.ic + '</span> ' + esc(j.eu) + ' · ' + esc(lvs[G.lv]) + '</p></div>' +
+        '<div class="ph-s"><span class="prog"><b>' + Math.min(G.idx + 1, G.plan.length) + '</b> / ' + G.plan.length + '</span><button type="button" class="btn small" data-a="amaitu">Amaitu</button></div>';
+    } else {
+      h += '<div class="ph-t"><h2><span class="ic" aria-hidden="true">' + j.ic + '</span>' + esc(j.eu) + ' <small>· ' + esc(eg ? '¿dónde se oye?' : j.es) + '</small></h2>' +
+        '<div class="jk-lv-row">' + ['Erraza', 'Ertaina', 'Zaila'].map(function(nm, lv){ return '<a class="jk-lv' + (lv === G.lv ? ' on' : '') + '" href="#j-' + G.g + '-' + lv + '" title="' + esc(lvs[lv]) + '">' + nm + '</a>'; }).join('') + '<span class="lvd">' + esc(lvs[G.lv]) + '</span></div></div>' +
+        '<div class="ph-s"><span class="prog" title="En esta partida">Saio honetan: <b>' + G.ok + '</b> ✓ / ' + G.n + '</span>' + (G.n ? '<button type="button" class="btn small" data-a="amaitu">Amaitu</button>' : '') + '</div>';
+    }
+    $('ph').innerHTML = h;
+  }
+
+  // ── la pregunta en HTML
+  function sentHtml(si, o){
+    return E.tokens(si, o).map(function(t){
+      var w = esc(t.t);
+      if (t.blank) w = '<span class="blank" data-bj="' + t.j + '">' + (o.fill && o.fill[t.j] ? esc(o.fill[t.j]) : '_____') + '</span>';
+      else if (t.mark) w = '<mark>' + w + '</mark>';
+      return w + esc(t.p);
+    }).join(' ').replace(/^(<[^>]+>)?([a-zà-ÿ])/, function(m0, tag, ch){ return (tag || '') + ch.toUpperCase(); });
+  }
+  function cuesHtml(it){
+    var h = '';
+    if (it.lema || it.ezaugarri){
+      h += '<div class="cues">' + (it.lema ? '<span class="cue lem" title="Lema"><span>lema</span> <b>' + esc(it.lema) + '</b></span>' : '') + (it.ezaugarri ? '<span class="cue tg">' + esc(it.ezaugarri) + '</span>' : '') + '</div>';
+    }
+    if (it.cue && !(it.galdera && it.galdera.prompt)) h += esHtml(it.cue, it.info && it.info.cl);
+    return h;
+  }
+  function esHtml(es, cl){ return '<p class="es">«' + esc(es) + '»' + (cl ? ' <span class="cl" title="Traducción de Claude, sin revisar por el libro">⚠ traducción de Claude</span>' : '') + '</p>'; }
+  function promptHtml(it){
+    var g = it.galdera || {};
+    if (g.q != null) return '<div class="jk-q">' + esc(g.q).replace('___', '<span class="blank">___</span>') + '</div>';
+    if (g.prompt != null) return '<div class="jk-prompt' + (g.prompt.length > 70 ? ' long' : '') + '">' + esc(g.prompt) + (it.info && it.info.cl && /euskaraz\?$/.test(g.prompt) ? ' <span class="cl">⚠ traducción de Claude</span>' : '') + '</div>';
+    if (g.forma != null) return '<div class="jk-prompt big">' + esc(g.forma) + '</div><p class="sub">' + esc(g.sub || '') + '</p>';
+    if (g.si != null) return '<div class="sent">' + sentHtml(g.si, g) + '</div>';
+    return '';
+  }
+  function itemHtml(it){
+    var h = '';
+    if (it.mota === 'aukera'){
+      var long = it.luzea || it.aukerak.some(function(o){ return o.length > 28; });
+      h = promptHtml(it) + cuesHtml(it) +
+        '<div class="jk-opts' + (long ? ' one' : '') + '">' + it.aukerak.map(function(o, k){ return '<button type="button" class="jk-opt" data-k="' + k + '"><span class="kb">' + (k + 1) + '</span>' + esc(o) + '</button>'; }).join('') + '</div>' +
+        (it.hint ? '<p class="jk-hint">' + esc(it.hint) + '</p>' : '');
+    } else if (it.mota === 'idatzi'){
+      h = promptHtml(it) + cuesHtml(it) +
+        '<form class="wr" autocomplete="off"><input type="text" id="wr" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Escribe la forma que falta" placeholder="escribe lo que falta"><button type="submit" class="btn primary">Egiaztatu</button></form>';
+    } else if (it.mota === 'egia'){
+      var g = it.galdera;
+      h = (g.alderantziz ? esHtml(g.es, it.info && it.info.cl) + '<div class="sent">' + esc(g.eu) + '</div><p class="jk-hint">¿La frase en euskera dice esto, sin ningún error?</p>'
+                          : '<div class="jk-prompt' + (g.eu.length + g.es.length > 70 ? ' long' : '') + '"><b>' + esc(g.eu) + '</b> = ' + esc(g.es) + '</div><p class="jk-hint">¿La traducción es correcta?</p>') +
+        '<div class="jk-opts jk-tf"><button type="button" class="jk-opt" data-v="1"><span class="kb">1</span>✓ Egia</button><button type="button" class="jk-opt" data-v="0"><span class="kb">2</span>✗ Gezurra</button></div>';
+    } else if (it.mota === 'lotu'){
+      var L = shuffle(it.pairs.map(function(p, i){ return i; })), R = shuffle(it.pairs.map(function(p, i){ return i; }));
+      it._miss = it.pairs.map(function(){ return false; }); it._left = it.pairs.length; it._sel = null;
+      h = '<div class="jk-lv-t">' + esc(it.titulua) + '</div><div class="jk-lotu"><div class="jk-lcol">' +
+        L.map(function(i){ var p = it.pairs[i]; return '<button type="button" class="jk-tile eu" data-i="' + i + '" data-l="l">' + esc(p.l) + (p.sub && it.lv === 1 ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>'; }).join('') + '</div><div class="jk-lcol">' +
+        R.map(function(i){ var p = it.pairs[i]; return '<button type="button" class="jk-tile es" data-i="' + i + '" data-l="r">' + esc(p.r) + '</button>'; }).join('') + '</div></div>' +
+        '<p class="jk-hint">Toca una casilla de cada columna para unirlas.</p>';
+    } else if (it.mota === 'ordenatu'){
+      it._built = [];
+      h = esHtml(it.cue, it.info && it.info.cl) + '<div class="jk-answer" id="ans" aria-label="Tu frase"></div>' +
+        '<div class="jk-bank" id="bank">' + shuffle(it.toks.map(function(w, k){ return { w:w, k:k }; })).map(function(x){ return '<button type="button" class="jk-tok" data-k="' + x.k + '">' + esc(x.w) + '</button>'; }).join('') + '</div>' +
+        '<p class="jk-hint">Toca las palabras en orden' + (it.end ? ' (la frase acaba en «' + esc(it.end) + '»)' : '') + '. Toca una de arriba para devolverla.</p>';
+    } else if (it.mota === 'zuhaitza'){
+      it._fam = null; it._k = null;
+      h = promptHtml(it) + (it.info && it.info.es ? esHtml(it.info.es, it.info.cl) : '') + treeHtml(it, false) +
+        (it.aukeraZ ? '<div class="znum" id="znum" hidden><span>¿Número?</span>' + ['sg', 'pl', 'mg'].map(function(z){ return '<button type="button" class="btn small" data-z="' + z + '">' + E.ZENB_LBL[z] + '</button>'; }).join('') + '</div>' : '') +
+        '<p class="jk-hint">' + (it.lv === 0 ? 'La familia ya está marcada: elige la hoja (el caso) de la palabra marcada.' : it.lv === 1 ? 'Elige la hoja (el caso) de la palabra marcada.' : 'Elige la hoja y luego el número.') + '</p>';
+    } else if (it.mota === 'adarra'){
+      it._k = null; it._z = it.zFixed != null ? it.zFixed : null;
+      h = promptHtml(it) + cuesHtml(it) + treeHtml(it, true) +
+        (it.zFixed == null ? '<div class="znum" id="znum"><span>Número</span>' + ['sg', 'pl', 'mg'].map(function(z){ return '<button type="button" class="btn small" data-z="' + z + '">' + E.ZENB_LBL[z] + '</button>'; }).join('') + '</div>'
+                           : '<p class="jk-hint">Número: <b>' + esc(E.ZENB_LBL[it.zFixed] || '') + '</b></p>') +
+        '<div class="prev"><span>Tu forma:</span> <b id="prev">—</b> <button type="button" class="btn primary" data-a="adarra" disabled>Egiaztatu</button></div>';
+    } else if (it.mota === 'puzzlea'){
+      var chips = it.chips.concat(it.decoys);
+      it._order = [];
+      h = esHtml(it.cue, it.info && it.info.cl) + (it.eszena ? '<p class="esz">Eszena: <b>' + esc(it.eszena) + '</b> · sobran piezas de esta escena</p>' : '') +
+        '<div class="jk-answer pzl" id="ans" aria-label="Tu frase"></div>' +
+        '<div class="jk-bank pzl" id="bank">' + shuffle(chips).map(chipHtml).join('') + '</div>' +
+        '<div class="prev"><button type="button" class="btn primary" data-a="puzzlea">Egiaztatu</button></div>' +
+        '<p class="jk-hint">' + (it.lv === 0 ? 'Toca las piezas en orden.' : 'Elige la forma de cada pieza y ponlas en orden.' + (it.lv === 2 ? ' Dos piezas sobran.' : '')) + ' Toca una pieza de arriba para devolverla.</p>';
+    }
+    return h;
+  }
+  function chipHtml(c){
+    var k = String(c.k || '').replace('+', ''), cls = 'chip k-' + (k || 'beste') + (c.decoy ? ' dec' : '');
+    var inner = c.opts ? '<select aria-label="Forma de ' + esc(c.lema) + '">' + c.opts.map(function(o){ return '<option>' + esc(o) + '</option>'; }).join('') + '</select><small>' + esc(c.lema) + '</small>'
+                       : '<b>' + esc(c.decoy ? c.f0 : c.ok) + '</b>';
+    return '<span class="' + cls + '" data-c="' + esc(c.j) + '" role="button" tabindex="0">' + inner + '</span>';
+  }
+  function treeHtml(it, adarra){
+    var fh = adarra ? it.famHint : (it.lv === 0 ? it.ok.fam : null);
+    return '<div class="tree" role="group" aria-label="Kasuen zuhaitza">' + D.EL.familiak.map(function(f){
+      var hint = fh && fh === f[0] ? ' hint' : (fh ? ' dim' : '');
+      return '<div class="fam' + hint + '" data-fam="' + f[0] + '"><div class="fam-h">' + esc(f[1]) + '</div><div class="leaves">' +
+        f[2].map(function(k){ if (adarra && k === 'mugagabe') return ''; var c = E.KAS[k]; return '<button type="button" class="leaf k-' + k + '" data-leaf="' + k + '" title="' + esc(c.qw) + '"><b>' + esc(c.eu) + '</b><small>' + esc(c.qw) + '</small></button>'; }).join('') +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+  function afterRender(it){
+    if (it.mota === 'idatzi'){ var i = $('wr'); if (i) setTimeout(function(){ i.focus(); }, 0); }
+  }
+
+  // ── respuestas
+  function onClick(e){
+    var a = e.target.closest('[data-maila]'); if (a){ setFilter('maila', a.dataset.maila); return; }
+    a = e.target.closest('[data-iturria]'); if (a){ setFilter('iturria', a.dataset.iturria); return; }
+    a = e.target.closest('a.jk-lv.off'); if (a){ e.preventDefault(); return; }
+    a = e.target.closest('[data-plan]'); if (a){ startPlan(a.dataset.plan); return; }
+    a = e.target.closest('[data-fokua]'); if (a){ e.preventDefault(); startFocus(a.dataset.fokua); return; }
+    a = e.target.closest('[data-a]');
+    if (a){
+      var act = a.dataset.a;
+      if (act === 'next'){ nextItem(); return; }
+      if (act === 'amaitu'){ report(); return; }
+      if (act === 'jarraitu'){ if (G && !G.plan && !G.wasPlan){ G.log = []; G.n = G.ok = 0; nextItem(); } else location.hash = 'jokoak'; return; }
+      if (act === 'adarra'){ answerAdarra(); return; }
+      if (act === 'puzzlea'){ answerPuzzle(); return; }
+      if (act === 'reset'){ if (confirm('¿Borrar todo el progreso de Jokoa · orokorra? (la lista de preparación vuelve a cero)')){ var st0 = E.fix(null); st0.t = Date.now(); saveSt(st0); renderChecklist(); } return; }   // se guarda vacío, no se borra: así el perfil también vuelve a cero
+    }
+    if (!G || !G.it || $('play').hidden) return;
+    var it = G.it;
+    if (e.target.closest('#fb')) stopAuto();
+    if (G.done) return;
+    if (it.mota === 'aukera'){ var b = e.target.closest('.jk-opt'); if (b && !b.disabled) answer(+b.dataset.k); return; }
+    if (it.mota === 'egia'){ var bt = e.target.closest('.jk-opt'); if (bt && !bt.disabled) answer(bt.dataset.v === '1'); return; }
+    if (it.mota === 'lotu'){ clickLotu(e); return; }
+    if (it.mota === 'ordenatu'){ clickOrdena(e); return; }
+    if (it.mota === 'zuhaitza'){ clickTree(e); return; }
+    if (it.mota === 'adarra'){ clickAdarra(e); return; }
+    if (it.mota === 'puzzlea'){ clickPuzzle(e); return; }
+  }
+  function onSubmit(e){
+    var f = e.target.closest('form.wr'); if (!f) return;
+    e.preventDefault();
+    if (!G || G.done) return;
+    var v = $('wr').value.trim(); if (!v) return;
+    answer(v);
+  }
+  function onChange(e){ if (e.target.closest('#bank, #ans') && G && G.it && G.it.mota === 'puzzlea') e.stopPropagation(); }
+  function onKey(e){
+    if ($('play').hidden || !G || !G.it) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (e.key === 'Enter' && G.done && tag !== 'select'){ e.preventDefault(); nextItem(); return; }
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!G.done && /^[1-4]$/.test(e.key)){
+      var it = G.it;
+      if (it.mota === 'aukera' && +e.key <= it.aukerak.length){ e.preventDefault(); answer(+e.key - 1); }
+      else if (it.mota === 'egia' && +e.key <= 2){ e.preventDefault(); answer(e.key === '1'); }
+    }
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('chip')){ e.preventDefault(); e.target.click(); }
+  }
+
+  function clickLotu(e){
+    var it = G.it, t = e.target.closest('.jk-tile'); if (!t || t.classList.contains('done')) return;
+    if (!it._sel){ it._sel = t; t.classList.add('sel'); return; }
+    if (t === it._sel){ t.classList.remove('sel'); it._sel = null; return; }
+    if (t.dataset.l === it._sel.dataset.l){ it._sel.classList.remove('sel'); it._sel = t; t.classList.add('sel'); return; }
+    var a = it._sel, i1 = +a.dataset.i, i2 = +t.dataset.i; it._sel = null;
+    if (i1 === i2){
+      a.classList.remove('sel'); a.classList.add('done'); t.classList.add('done'); it._left--;
+      if (!it._left) answer(it._miss.map(function(m){ return !m; }));
+    } else {
+      it._miss[i1] = true; it._miss[i2] = true;
+      a.classList.add('bad'); t.classList.add('bad');
+      setTimeout(function(){ a.classList.remove('bad', 'sel'); t.classList.remove('bad'); }, 350);
+    }
+  }
+  function clickOrdena(e){
+    var it = G.it, ans = $('ans');
+    var back = e.target.closest('#ans .jk-chip');
+    if (back){ var k = +back.dataset.k; it._built.splice(it._built.indexOf(k), 1); back.remove(); var tb = document.querySelector('#bank .jk-tok[data-k="' + k + '"]'); if (tb){ tb.disabled = false; tb.classList.remove('used'); } return; }
+    var tok = e.target.closest('#bank .jk-tok'); if (!tok || tok.disabled) return;
+    tok.disabled = true; tok.classList.add('used'); it._built.push(+tok.dataset.k);
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'jk-chip'; c.dataset.k = tok.dataset.k; c.textContent = tok.textContent; ans.appendChild(c);
+    if (it._built.length === it.toks.length) answer(it._built.map(function(k){ return it.toks[k]; }));
+  }
+  function clickTree(e){
+    var it = G.it, lf = e.target.closest('.leaf'), zb = e.target.closest('[data-z]');
+    if (lf){
+      document.querySelectorAll('#q .leaf').forEach(function(x){ x.classList.toggle('sel', x === lf); });
+      it._k = lf.dataset.leaf; it._fam = lf.closest('.fam').dataset.fam;
+      if (!it.aukeraZ) answer({ fam:it._fam, k:it._k });
+      else { var zn = $('znum'); zn.hidden = false; }
+      return;
+    }
+    if (zb && it._k) answer({ fam:it._fam, k:it._k, z:zb.dataset.z });
+  }
+  function adarraGakoa(it){ if (!it._k) return null; var k = it._k, z = it._z; if (D.GK.indexOf(k) >= 0 && it.taula[k] && !it.taula['sg.' + k]) return k; if (!z) return null; return z + '.' + k; }
+  function clickAdarra(e){
+    var it = G.it, lf = e.target.closest('.leaf'), zb = e.target.closest('[data-z]');
+    if (lf){ it._k = lf.dataset.leaf; document.querySelectorAll('#q .leaf').forEach(function(x){ x.classList.toggle('sel', x === lf); }); }
+    if (zb && it.zFixed == null){ it._z = zb.dataset.z; document.querySelectorAll('#znum [data-z]').forEach(function(x){ x.classList.toggle('on', x === zb); }); }
+    if (!lf && !zb) return;
+    var g = adarraGakoa(it), f = g ? it.taula[g] : null, pv = $('prev'), btn = document.querySelector('[data-a="adarra"]');
+    pv.textContent = f || (it._k && (it._z || it.zFixed != null) ? '— (esa forma no existe)' : '—');
+    var bl = document.querySelector('#q .blank'); if (bl) bl.textContent = f || '_____';
+    btn.disabled = !f;
+  }
+  function answerAdarra(){ var it = G.it; if (G.done) return; var g = adarraGakoa(it); if (!g || !it.taula[g]) return; answer({ g:g }); }
+  function clickPuzzle(e){
+    if (e.target.closest('select')) return;
+    var it = G.it, ch = e.target.closest('.chip'); if (!ch) return;
+    var inAns = !!ch.closest('#ans');
+    (inAns ? $('bank') : $('ans')).appendChild(ch);
+  }
+  function answerPuzzle(){
+    var it = G.it; if (G.done) return;
+    var all = it.chips.concat(it.decoys), by = {}; all.forEach(function(c){ by[String(c.j)] = c; });
+    var seq = Array.prototype.map.call(document.querySelectorAll('#ans .chip'), function(el){
+      var c = by[el.dataset.c], s = el.querySelector('select');
+      return { f: s ? s.value : (c.decoy ? c.f0 : c.ok), ok: c.ok, decoy: !!c.decoy, j: c.j };
+    });
+    if (!seq.length) return;
+    answer(seq);
+  }
+
+  // ── corregir, guardar y enseñar la explicación
+  function answer(ans){
+    var it = G.it, res = E.zuzendu(it, ans);
+    G.done = true; G.n++; if (res.ok) G.ok++;
+    var ms = Math.round(performance.now() - G.t0);
+    G.log.push({ it:it, ok:res.ok, ms:ms });
+    if (!res.ok && !G.plan) G.queue.push({ it:it, due:G.n + 3 });
+    // progreso (leer → apuntar → guardar, para no pisar lo que haya traído la nube)
+    var st = loadSt(); E.erregistratu(st, it, res); saveSt(st);
+    side(it, res, ans);
+    markUi(it, res, ans);
+    $('fb').innerHTML = fbHtml(it, res, ans); $('fb').hidden = false;
+    $('nx').hidden = false;
+    renderHead();
+    // la siguiente, ya preparada
+    if (!G.plan) G.next = build();
+    var nb = document.querySelector('#nx [data-a="next"]'); if (nb) nb.focus({ preventScroll:true });
+    if (res.ok && UI.auto){ autoT = setTimeout(function(){ autoT = null; if (G && G.done && !$('play').hidden) nextItem(); }, it.mota === 'lotu' || it.mota === 'puzzlea' || it.zergatik ? 1600 : 1100); }
+  }
+  function stopAuto(){ if (autoT){ clearTimeout(autoT); autoT = null; } }
+  // Nire akatsak y los pesos de los casos
+  function side(it, res, ans){
+    try {
+      if (window.AKATSAK){
+        if (it.mota === 'lotu') it.pairs.forEach(function(p, i){ if (res.emaitzak && !res.emaitzak[i]) AKATSAK.fail(it.g, p.l, p.r); else AKATSAK.win(p.l); });
+        else if (res.ok) AKATSAK.win(it.eu);
+        else AKATSAK.fail(it.g, it.eu + (it.mota === 'aukera' && it.k && !it.es ? ' → ' + E.lab(it.k) : ''), it.es || (it.k ? E.lab(it.k) : ''));
+      }
+      if (window.PISUAK){
+        var ks = it.k ? [it.k] : [];
+        if (it.mota === 'lotu' && it.lv === 1) it.pairs.forEach(function(p, i){ var k = (p.tags[0] || '').slice(2); if (k) (res.emaitzak[i] ? PISUAK.ondo : PISUAK.huts)(k); });
+        ks.forEach(function(k){ (res.ok ? PISUAK.ondo : PISUAK.huts)(k); });
+        if (it.g === 'ispilua' || (it.g === 'lotu' && it.lv === 2) || (it.g === 'denbora' && it.lv === 1)) (res.ok ? PISUAK.ondo : PISUAK.huts)('aux');
+      }
+    } catch (e){}
+  }
+  function markUi(it, res, ans){
+    if (it.mota === 'aukera'){
+      document.querySelectorAll('#q .jk-opt').forEach(function(o){ o.disabled = true; var k = +o.dataset.k; if (k === it.ok) o.classList.add('ok'); else if (k === +ans) o.classList.add('no'); });
+    } else if (it.mota === 'egia'){
+      document.querySelectorAll('#q .jk-opt').forEach(function(o){ o.disabled = true; var v = o.dataset.v === '1'; if (v === !!it.ok) o.classList.add('ok'); else if (v === !!ans) o.classList.add('no'); });
+    } else if (it.mota === 'idatzi'){
+      var i = $('wr'); i.disabled = true; i.classList.add(res.ok ? 'ok' : 'no'); var b = document.querySelector('#q form.wr button'); if (b) b.disabled = true;
+      var bl = document.querySelector('#q .blank'); if (bl){ bl.textContent = it.ok[0]; bl.classList.add(res.ok ? 'ok' : 'no'); }
+    } else if (it.mota === 'ordenatu'){
+      $('ans').classList.add(res.ok ? 'ok' : 'no'); document.querySelectorAll('#q button').forEach(function(x){ x.disabled = true; });
+    } else if (it.mota === 'zuhaitza' || it.mota === 'adarra'){
+      document.querySelectorAll('#q .leaf, #q [data-z], #q [data-a]').forEach(function(x){ x.disabled = true; });
+      var right = document.querySelector('#q .leaf[data-leaf="' + it.ok.k + '"]'); if (right) right.classList.add('ok');
+      if (!res.ok){ var sel = document.querySelector('#q .leaf.sel'); if (sel && sel !== right) sel.classList.add('no'); }
+      var bl2 = document.querySelector('#q .blank'); if (bl2){ bl2.textContent = it.ok.f || bl2.textContent; bl2.classList.add(res.ok ? 'ok' : 'no'); }
+    } else if (it.mota === 'puzzlea'){
+      $('ans').classList.add(res.ok ? 'ok' : 'no');
+      document.querySelectorAll('#q select, #q [data-a]').forEach(function(x){ x.disabled = true; });
+      document.querySelectorAll('#q .chip').forEach(function(x){ x.setAttribute('aria-disabled', 'true'); });
+    }
+  }
+  function fbHtml(it, res, ans){
+    var h = '<div class="verdict ' + (res.ok ? 'ok' : (res.gertu ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Zuzena' : (res.gertu ? '≈ Casi: revisa una letra' : '✗ Ez da hori')) + '</div>';
+    var right = '';
+    if (it.mota === 'idatzi' && !res.ok) right = 'Era: <b>' + esc(it.ok[0]) + '</b>' + (ans ? ' · has escrito «' + esc(ans) + '»' : '');
+    if (it.mota === 'ordenatu' && !res.ok) right = 'Era: <b>' + esc(it.eu) + '</b>';
+    if (it.mota === 'egia' && !res.ok) right = it.ok ? 'Era verdad.' : 'Era falso.';
+    if (it.mota === 'egia' && it.galdera && !it.galdera.alderantziz && !it.ok) right += ' <b>' + esc(it.eu) + '</b> = ' + esc(it.es);
+    if (it.mota === 'zuhaitza' && !res.ok) right = 'Era <b>' + esc(E.lab(it.ok.k)) + '</b>' + (it.aukeraZ ? ' · ' + esc(E.ZENB_LBL[it.ok.z] || '') : '') + (ans && ans.k ? ' · has elegido ' + esc(E.lab(ans.k)) + (ans.z ? ' · ' + esc(E.ZENB_LBL[ans.z]) : '') : '');
+    if (it.mota === 'adarra') right = res.ok ? 'Has construido <b>' + esc(res.forma) + '</b>.' : 'Has construido <b>' + esc(res.forma || '—') + '</b>; la frase pide <b>' + esc(it.ok.f) + '</b> (' + esc(E.lab(it.ok.k)) + (it.ok.z ? ' · ' + esc(E.ZENB_LBL[it.ok.z]) : '') + ').';
+    if (it.mota === 'puzzlea' && !res.ok) right = 'Era: <b>' + esc(it.eu) + '</b>' + (res.sobra ? ' · has usado una pieza que sobraba' : '') + (!res.formak && !res.sobra ? ' · alguna forma no es la de la frase' : '');
+    if (it.mota === 'lotu') right = (res.ok ? 'Todas a la primera.' : 'Te ha costado: ') + it.pairs.filter(function(p, i){ return !res.emaitzak[i]; }).map(function(p){ return '<b>' + esc(p.l) + '</b> = ' + esc(p.r); }).join(' · ');
+    if (it.zuzenaTxt) right = (res.ok ? '' : 'Era: ') + '<b>' + esc(it.zuzenaTxt) + '</b>';
+    if (it.mota === 'aukera' && it.g === 'denbora' && it.denborak && !res.ok) right = 'Cada opción es un tiempo: ' + it.aukerak.map(function(o, i){ return '<b>' + esc(o) + '</b> ' + esc(E.TENS[it.denborak[i]] ? E.TENS[it.denborak[i]].eu.toLowerCase() : ''); }).join(' · ');
+    if (it.mota === 'aukera' && it.aukerakAx && !res.ok) right = it.aukerakAx.map(function(x){ return '<b>' + esc(x[0]) + '</b> ' + esc(E.FR_LBL[x[1]]) + ' (' + esc(E.mirror(x)) + ')'; }).join(' · ');
+    if (it.mota === 'aukera' && it.g === 'denbora' && it.t && E.TENS[it.t]) right += (right ? '<br>' : '') + esc(E.TENS[it.t].eu) + ' · ' + esc(E.TENS[it.t].es) + ' (' + esc(E.TENS[it.t].ex) + ')';
+    if (right) h += '<p class="right">' + right + '</p>';
+    if (it.zergatik && it.zergatik.length) h += '<ul class="why">' + it.zergatik.map(function(z){ return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>';
+    if (it.azalpena) h += '<p class="azal">' + md(it.azalpena) + '</p>';
+    var si = it.info && it.info.si != null ? it.info.si : (it.si != null ? it.si : null);
+    if (si != null){
+      h += '<div class="full"><span class="eu">' + esc(it.eu) + '</span>' + esHtml(it.es, it.info.cl) + '</div>';
+      var a = E.piezak(si); if (a) h += '<div class="pcs" aria-label="Análisis por piezas">' + a.map(pzHtml).join('') + '</div>';
+    } else if (it.es && it.mota !== 'egia' && it.mota !== 'lotu' && it.g !== 'zein'){
+      h += '<div class="full"><span class="eu">' + esc(it.eu) + '</span>' + esHtml(it.es, it.info && it.info.cl) + '</div>';
+    }
+    if (it.info && it.info.src) h += '<p class="src">' + esc(it.info.src) + (it.info.p ? ' · or. ' + esc(it.info.p) : '') + (it.info.m ? ' · ' + esc(it.info.m) : '') + '</p>';
+    return h;
+  }
+  function pzHtml(p){
+    var k = String(p[1]).replace('+', ''), pl = String(p[1]).indexOf('+') >= 0, lbl;
+    if (k === 'aux') lbl = 'laguntzailea'; else if (k === 'aditza') lbl = p[3] || 'aditza'; else if (k === 'unk') lbl = '·'; else if (k === 'adj') lbl = 'izenondoa'; else if (k === 'beste') lbl = p[3] || 'hitza'; else lbl = (E.KAS[k] ? E.KAS[k].eu : k) + (pl ? ' · pl' : '');
+    var h = '<span class="pz k-' + esc(k) + '"><b>' + esc(p[0]) + '</b><small>' + esc(lbl) + '</small>';
+    if (p[2] && E.KAS[k]){ var l = lc(p[2]), f = lc(p[0]), i = 0; while (i < l.length && i < f.length && l[i] === f[i]) i++; h += '<em>' + esc(p[2]) + ' + <i>-' + esc(p[0].slice(i)) + '</i></em>'; }
+    else if (p[2]) h += '<em>' + esc(p[2]) + '</em>';
+    var x = E.axOf(p);
+    if (x){ var mi = []; if (x[5]) mi.push(['k-nork', 'NORK ' + ({ '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' })[x[5]]]); if (x[6]) mi.push(['k-nori', 'NORI ' + ({ '1s':'niri', '2s':'zuri', '3s':'hari', '1p':'guri', '2p':'zuei', '3p':'haiei' })[x[6]]]); if (x[4]) mi.push(['k-nor', 'NOR ' + ({ '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' })[x[4]]]);
+      h += '<span class="mirror">' + mi.map(function(m){ return '<i class="' + m[0] + '">' + esc(m[1]) + '</i>'; }).join('') + '</span>'; }
+    return h + '</span>';
+  }
+
+  // ── resumen de la partida (sin puntos: por elemento)
+  function tagName(t){
+    var ty = t.split(':')[0], id = t.slice(ty.length + 1);
+    if (ty === 'k') return E.KAS[id] ? E.KAS[id].eu : id;
+    if (ty === 't') return E.TENS[id] ? E.TENS[id].eu : id;
+    if (ty === 'f') return E.FR_LBL[id] || id;
+    if (ty === 'p') return ({ '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' })[id] || id;
+    if (ty === 'x'){ var x = D.EL.esaldia.filter(function(r){ return r[0] === id; })[0]; return x ? x[1] : id; }
+    if (ty === 'i'){ var s = D.I.filter(function(r){ return r[0] === id; })[0]; return s ? s[1] : id; }
+    if (ty === 'e'){ var b = id.split(':'); return (E.EREMU[b[0]] ? E.EREMU[b[0]].eu : b[0]) + ' · ' + b[1]; }
+    return t;
+  }
+  function report(){
+    stopAuto();
+    if (!G) return;
+    var by = {}, fails = [];
+    G.log.forEach(function(l){
+      (l.it.tags || []).forEach(function(t){ if (/^[ktfpx]:/.test(t)){ var r = by[t] || (by[t] = { n:0, ok:0 }); r.n++; if (l.ok) r.ok++; } });
+      if (!l.ok) fails.push(l.it);
+    });
+    var rows = Object.keys(by).map(function(t){ return [t, by[t]]; }).sort(function(a, b){ return (a[1].ok / a[1].n) - (b[1].ok / b[1].n) || b[1].n - a[1].n; });
+    var ok = G.log.filter(function(l){ return l.ok; }).length;
+    $('ph').innerHTML = '<a class="back" href="#jokoak">‹ Jokoak</a><div class="ph-t"><h2>' + esc(G.plan ? G.title : E.BYID[G.g].eu) + ' · laburpena</h2><p>' + ok + ' de ' + G.log.length + ' bien. Lo que has practicado, de lo más flojo a lo más seguro:</p></div>';
+    $('q').className = 'qcard';
+    $('q').innerHTML = (rows.length ? '<div class="rep">' + rows.map(function(r){ var x = r[1], c = x.ok === x.n ? 'ok' : (x.ok / x.n >= 0.5 ? 'mid' : 'bad'); return '<div class="rr ' + c + '"><span class="rn">' + esc(tagName(r[0])) + '</span><span class="rv">' + x.ok + ' / ' + x.n + '</span><a href="#" data-fokua="' + esc(r[0]) + '" class="btn small">Praktikatu</a></div>'; }).join('') + '</div>' : '<p class="jk-note">Aún no has contestado nada.</p>') +
+      (fails.length ? '<details class="fails"><summary>Lo que has fallado (' + fails.length + ')</summary><ul>' + fails.map(function(it){ return '<li><b>' + esc(it.eu) + '</b>' + (it.es ? ' · ' + esc(it.es) : '') + '</li>'; }).join('') + '</ul></details>' : '') +
+      '<div class="rep-b"><button type="button" class="btn primary" data-a="jarraitu">' + (G.plan ? 'Volver a los juegos' : 'Seguir jugando') + '</button><a class="btn" href="#prestaketa">Ver la lista de preparación</a></div>';
+    $('fb').hidden = true; $('nx').hidden = true;
+    if (G.plan){ G.plan = null; G.wasPlan = true; G.done = false; G.it = null; }
+  }
+
+  // ── lista de preparación
+  function stIcon(s){ return '<span class="ckst ckst-' + (s === '✓' ? 'ok' : s === '◐' ? 'mid' : 'no') + '" aria-label="' + (s === '✓' ? 'dominado' : s === '◐' ? 'en marcha' : 'sin empezar') + '">' + s + '</span>'; }
+  function rowHtml(r){
+    return '<div class="cr">' + stIcon(r.st) + '<span class="cn"><b>' + esc(r.eu) + '</b>' + (r.es ? '<small>' + esc(r.es) + '</small>' : '') + '</span>' +
+      '<span class="cv">' + (r.n ? r.bai + ' / ' + r.azk + ' últimas · ' + r.n + (r.n === 1 ? ' intento' : ' intentos') : 'sin intentos') + '</span>' +
+      '<a href="#" class="btn small" data-fokua="' + esc(r.tag) + '">Praktikatu</a></div>';
+  }
+  function renderChecklist(){
+    var z = E.zerrenda(loadSt()), L = z.laburpena;
+    var h = '<div class="panel sum"><p><b>' + L.menderatuak + '</b> de ' + L.elementuak + ' elementos dominados · ' + L.martxan + ' en marcha</p>' +
+      '<p><b>' + nf(L.hitzak) + '</b> de ' + nf(L.hitzakGuztira) + ' palabras aprendidas · <b>' + nf(L.esaldiak) + '</b> de ' + nf(L.esaldiakGuztira) + ' frases trabajadas</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-plan="ahulenak">Prestatu ahulenak · lo más flojo</button><button type="button" class="btn" data-plan="azterketa">Azterketa-saioa · examen de prueba</button></div>' +
+      '<p class="legend-st">' + stIcon('⬜') + ' sin empezar · ' + stIcon('◐') + ' en marcha · ' + stIcon('✓') + ' dominado: al menos ' + 5 + ' intentos y el 80 % bien en los 8 últimos. Una palabra está aprendida cuando aciertas sus dos últimas preguntas; un campo, cuando tienes aprendidas el 80 % de sus palabras.</p></div>';
+    h += '<section class="panel"><h2>Kasuak · los 17 casos</h2><p class="lead">Las cinco familias de Kasuen zuhaitza, con la capa de Buruko neurona en la que entra cada caso.</p><div class="fams">' +
+      z.kasuak.map(function(f){ return '<div class="cf"><h3>' + esc(f.eu) + '</h3><p class="fd">' + esc(f.desc) + '</p>' + f.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
+    h += '<section class="panel"><h2>Aditza · el verbo</h2><div class="fams">' + z.aditza.map(function(g){ return '<div class="cf"><h3>' + esc(g.eu) + '</h3>' + g.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
+    h += '<section class="panel"><h2>Esaldia · la frase</h2><div class="cf">' + z.esaldia.map(rowHtml).join('') + '</div></section>';
+    h += '<section class="panel"><h2>Hiztegia · campos por nivel</h2><p class="lead">Palabras aprendidas de cada campo en A1, A2 y B1 (niveles de Hitz-motorra). Toca una casilla para practicar ese campo.</p><div class="ehz-w"><table class="ehz"><thead><tr><th>Campo</th><th>A1</th><th>A2</th><th>B1</th></tr></thead><tbody>' +
+      z.eremuak.map(function(e){ return '<tr><th><b>' + esc(e.eu) + '</b><small>' + esc(e.es) + '</small></th>' + ['A1', 'A2', 'B1'].map(function(m){ var c = e.mailak[m]; if (!c) return '<td class="na">—</td>'; return '<td><a href="#" data-fokua="e:' + e.id + ':' + m + '" title="Practicar ' + esc(e.eu) + ' · ' + m + '">' + stIcon(c.st) + ' <span>' + c.ikasi + '/' + c.tot + '</span></a></td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div></section>';
+    h += '<section class="panel"><h2>Iturriak · las fuentes</h2><p class="lead">Frases de cada fuente que ya has resuelto bien al menos una vez.</p><div class="cf">' +
+      z.iturriak.map(function(r){ return '<div class="cr">' + stIcon(r.st) + '<span class="cn"><b>' + esc(r.eu) + '</b></span><span class="cv">' + r.ondo + ' / ' + r.tot + ' frases</span><a href="#" class="btn small" data-fokua="' + esc(r.tag) + '">Praktikatu</a></div>'; }).join('') + '</div></section>';
+    h += '<p class="reset"><button type="button" class="btn small" data-a="reset">Borrar el progreso de Jokoa</button></p>';
+    $('chk').innerHTML = h;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // las anclas que entiende la página (para la prueba de enlaces)
+  window.ARMAIRUA_HASH_OK = function(h){ var m = /^j-([a-z]+)-[012]$/.exec(h); return h === 'jokoak' || h === 'prestaketa' || !!(m && E && E.BYID[m[1]]); };
+  window.JOKOA_UI = { G:function(){ return G; }, E:function(){ return E; } };
+})();

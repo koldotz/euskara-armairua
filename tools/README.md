@@ -127,3 +127,15 @@ Si se cambia un artifact en claude.ai: descargar sus ficheros a una carpeta (pá
 - los pesos de los fallos por tema se leen y se guardan con `armairua-pisuak.js` (`euskara-pisuak`), la cuenta compartida con Sarea mintzatzen; la primera vez recoge los que hubiera en `euskara-lanmahaia-pisuak`.
 
 Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la maqueta. Después: subir la versión de `sw.js` y pasar `npm test` (la prueba `e2e/lan-mahaia` hace los ejercicios de Aisa con sus soluciones).
+
+## `jokoa/eraiki.mjs` · el banco de *Jokoa · orokorra*
+
+`node tools/jokoa/eraiki.mjs` escribe `armairua-jokoa-data.js` (≈1 MB) con todo lo que necesitan los 11 juegos de `jokoa.html`. Así la página no carga el Hiztegia entero ni pasa el analizador al jugar, y cada pregunta sale al momento. Con `--check` solo cuenta.
+
+- **Frases**: Mintzamena (con el castellano del libro), los diálogos de Ostalaritza y las frases sueltas de los documentos de Hitz-motorra (traducción ⚠ Claude, marcada). Cada frase va analizada por piezas con el motor de armairua (`TESTU_LIBREA`, sin búsqueda de arreglos). Las frases con paréntesis o comillas quedan sin analizar.
+- **Palabras**: Hiztegia · Bakarka, Mintzamena y el glosario de Ostalaritza. Las formas declinadas de cada nombre y las de cada verbo y auxiliar vienen de Hitz-motorra y Buruko neurona, comprimidas como sufijos.
+- **Bancos especiales**: variantes con error (caso, auxiliar o tiempo cambiados), solo cuando el castellano deja claro que la variante está mal; función de cada pieza; tiempo del verbo sin modales; piezas sobrantes de la misma escena para el puzle.
+- **Catálogo de la lista de preparación**: los casos con sus familias (Kasuen zuhaitza), los tiempos, los marcos, las personas, los campos y las fuentes.
+
+No se incluyen los bancos escritos a mano del A1 (declinación, completar, ordenar, clasificar, frases del A1). Esos juegos siguen en `a1.html`. Después de regenerar: subir la versión de `sw.js` y pasar `node tests/run.mjs jokoa`.
+

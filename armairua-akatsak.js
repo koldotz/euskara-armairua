@@ -51,7 +51,8 @@
   if (window.HUB && HUB.bind) HUB.bind('akatsak', KEY, function(v){ st = fix(v); emit(); }, function(){ return st; });
 
   /* ── la vista ── */
-  var GAMES = { entzun: '🎧 Entzun', osatu: '✍️ Osatu', zein: '❓ Zein da?', ordena: '🔀 Ordenatu', egia: '⚖️ Egia ala gezurra', lotu: '🔗 Lotu' };
+  var GAMES = { entzun: '🎧 Entzun', osatu: '✍️ Osatu', zein: '❓ Zein da?', ordena: '🔀 Ordenatu', egia: '⚖️ Egia ala gezurra', lotu: '🔗 Lotu',
+    sailkatu: '🗂️ Sailkatu', denbora: '⏳ Denbora-makina', ispilua: '🪞 Ispilua', zuhaitza: '🌳 Zuhaitza bete', adarra: '🌿 Adarra aukeratu', puzzlea: '🧠 Neurona-puzzlea' };
   function mount(root, opts){
     if (!root) return;
     opts = opts || {};
