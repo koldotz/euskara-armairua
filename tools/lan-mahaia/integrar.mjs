@@ -6,6 +6,7 @@
 //   <carpeta>/testu-librea.js   analizador de texto libre («Idatzi zeuk»)
 //   <carpeta>/img/*.jpg         recortes de Aisa
 // Escribe: lan-mahaia.html, lan-mahaia/katalogoa.json, lan-mahaia/img/, armairua-testu-librea.js
+// La quinta pestaña, «Udazkena», es lan-mahaia-udazkena.html (tools/lan-mahaia/udazkena.mjs), con la misma cabecera.
 import fs from 'fs';
 import path from 'path';
 
@@ -86,8 +87,10 @@ ${hubCss.join('\n')}
 
 // textos de maqueta → textos de la web
 h = rep(h, '<div class="eyebrow">Maqueta · armairua</div>', '<div class="eyebrow">Tresnak · ariketen mahaia</div>');
-h = rep(h, /<p class="lead">Una sola mesa de trabajo[^<]*<\/p>/, '<p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>\n    <p class="lead">También: <a href="lan-mahaia-udazkena.html"><b>Udazkena · Euskaltegia</b></a>, las fichas de clase de este otoño (A1 y B1) y Arian A1, con la infografía de casos, el motor de auxiliares y el glosario.</p>', 'entradilla');
+h = rep(h, /<p class="lead">Una sola mesa de trabajo[^<]*<\/p>/, '<p class="lead">Una sola mesa de trabajo para los ejercicios de armairua y de arian-a1: un catálogo con filtros, los que se pueden hacer aquí mismo con corrección (Aisa, Ostalaritza y Mintzamena), tus fallos guiando lo siguiente y simulacros montados con todo ello. Los de los libros se abren en su web.</p>\n    <p class="lead">En la pestaña <a href="lan-mahaia-udazkena.html"><b>Udazkena</b></a>, las fichas de clase de este otoño (A1 y B1) y Arian A1, con la infografía de casos, el motor de auxiliares y el glosario.</p>', 'entradilla');
 h = rep(h, '\n    <a href="#bidea" data-v="bidea">Por dónde empezar</a>', '', 'pestaña Bidea');
+// Udazkena (lan-mahaia-udazkena.html) es la quinta pestaña de Lan-mahaia: misma cabecera y mismas pestañas en las dos páginas
+h = rep(h, '<a href="#simulakroa" data-v="simulakroa">Simulakroa</a>', '<a href="#simulakroa" data-v="simulakroa">Simulakroa</a>\n    <a href="lan-mahaia-udazkena.html" data-v="udazkena">Udazkena · otoño</a>', 'pestaña Udazkena');
 h = rep(h, /\n  <!-- BIDEA -->[\s\S]*?\n  <\/section>\n/, '', 'vista Bidea');
 h = rep(h, '<span class="eyebrow">Nire akatsak · por tema de Geruzak</span>', '<span class="eyebrow">Tus fallos · por tema de Geruzak</span>');
 h = rep(h, /<p class="lbl" style="margin-top:10px">Ejemplo: empieza con fallos[^<]*<\/p>/, '<p class="lbl" style="margin-top:10px">Cada fallo en «Egin» sube su tema y cada acierto lo baja; también los de <a href="sarea-mintzatzen.html#gidoia">Sarea mintzatzen</a>, porque la cuenta es la misma. «Hoy te toca» empieza por los temas más altos.</p>', 'nota de los fallos');

@@ -3,8 +3,9 @@
    ----------------------------------------------------------------------
    Detecta términos gramaticales «clásicos» (ergativo, genitivo, sintagma,
    aspecto, posposición…) en el texto explicativo y los convierte en
-   hipervínculos a glosario.html#g-<id>, que abren en OTRA PESTAÑA para no
-   recargar el apartado de euskera.
+   hipervínculos al glosario, que vive en la pestaña «Glosarioa» de
+   gramatika.html (#g-<id>). Desde otras páginas abren en OTRA PESTAÑA para
+   no recargar el apartado de euskera; dentro de gramatika.html, en la misma.
 
    · Enlaza solo la PRIMERA aparición de cada concepto dentro de cada
      bloque (una vez por ficha), para no saturar.
@@ -17,7 +18,7 @@
   if (window.__ARMAIRUA_GLOS__) return;
   window.__ARMAIRUA_GLOS__ = 1;
 
-  var HREF = 'glosario.html';
+  var HREF = 'gramatika.html';
 
   /* ── qué escanear en cada página ─────────────────────────────────────
      unit : bloque en el que se deduplica (1 enlace por concepto por bloque)
@@ -116,8 +117,9 @@
       var frag = document.createDocumentFragment();
       if (i) frag.appendChild(document.createTextNode(text.slice(0, i)));
       var a = document.createElement('a');
-      a.className = 'glink'; a.href = HREF + '#g-' + id;
-      a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'glink';
+      if (document.getElementById('v-glosarioa')) a.href = '#g-' + id;   // ya estamos en gramatika.html
+      else { a.href = HREF + '#g-' + id; a.target = '_blank'; a.rel = 'noopener'; }
       a.title = '«' + (LABELS[id] || word) + '» en el glosario';
       a.textContent = word;
       frag.appendChild(a);

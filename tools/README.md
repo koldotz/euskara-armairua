@@ -126,7 +126,11 @@ Si se cambia un artifact en claude.ai: descargar sus ficheros a una carpeta (pá
 
 - los pesos de los fallos por tema se leen y se guardan con `armairua-pisuak.js` (`euskara-pisuak`), la cuenta compartida con Sarea mintzatzen; la primera vez recoge los que hubiera en `euskara-lanmahaia-pisuak`.
 
+- la barra de pestañas termina en **Udazkena · otoño**, que lleva a `lan-mahaia-udazkena.html`.
+
 Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la maqueta. Después: subir la versión de `sw.js` y pasar `npm test` (la prueba `e2e/lan-mahaia` hace los ejercicios de Aisa con sus soluciones).
+
+**Pestaña Udazkena.** `lan-mahaia-udazkena.html` sale de otro artifact (fichas del euskaltegi de este otoño y Arian A1): `node tools/lan-mahaia/udazkena.mjs docs/informes/lan-mahaia-udazkena/index.html .` le pone la cabecera de Lan-mahaia («Tresnak · Lan-mahaia», vuelta a `index.html#tresnak`) y la misma barra de pestañas que la página principal, con Udazkena marcada; así las dos páginas se ven como un solo sitio. Si se cambia una pestaña en `integrar.mjs`, hay que cambiarla también en `udazkena.mjs` (la prueba `e2e/tresnak` comprueba que las dos barras cuadren).
 
 ## `jokoa/eraiki.mjs` · el banco de *Jokoa · orokorra*
 

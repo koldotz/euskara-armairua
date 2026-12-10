@@ -2,7 +2,7 @@
 // JavaScript, sin recursos locales que falten, sin ids repetidos y sin
 // desbordamiento horizontal (la página no debe moverse de lado en el móvil).
 const PAGES = [['index.html', ['']], ['a1.html', ['egutegia', 'hiztegia', 'koadernoa', 'mintzamena', 'jokoa']],
-  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['']], ['glosario.html', ['']],
+  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['', 'glosarioa', 'g-ergativo']], ['glosario.html', ['']],
   ['geruzak.html', ['']], ['ikasgela.html', ['']],
   ['kasuen-zuhaitza.html', ['']], ['nire-herria.html', ['']], ['nor-naiz.html', ['']], ['esaldi-eraikitzailea.html', ['']], ['kasuak-aurkezpena.html', ['']], ['gramatika-sakonean.html', ['']], ['bakarka-hiztegia.html', ['']], ['bakarka-1-sintesia.html', ['']], ['bakarka-3-sintesia.html', ['']], ['buruko-neurona.html', ['']], ['lan-mahaia.html', ['gaur', 'ariketak', 'egin', 'simulakroa']], ['lan-mahaia-udazkena.html', ['']], ['sarea-mintzatzen.html', ['esaldia', 'elkarrizketa', 'gidoia']], ['hitz-motorra.html', ['mapa', 'taldeak', 'bidea']], ['jokoa.html', ['jokoak', 'prestaketa', 'j-adarra-2', 'j-puzzlea-2', 'j-zuhaitza-1', 'j-ordena-2', 'j-lotu-1']]];
 

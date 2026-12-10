@@ -7,7 +7,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 
 const PAGES = [['index.html', ['']], ['a1.html', ['egutegia', 'hiztegia', 'koadernoa', 'mintzamena', 'mz-bilatu', 'jokoa']],
-  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['']], ['glosario.html', ['']],
+  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['', 'glosarioa']],
   ['geruzak.html', ['']], ['ikasgela.html', ['']],
   ['kasuen-zuhaitza.html', ['']], ['nire-herria.html', ['']], ['nor-naiz.html', ['']], ['esaldi-eraikitzailea.html', ['']], ['kasuak-aurkezpena.html', ['']], ['gramatika-sakonean.html', ['']], ['bakarka-hiztegia.html', ['']], ['bakarka-1-sintesia.html', ['']], ['bakarka-3-sintesia.html', ['']], ['buruko-neurona.html', ['']], ['lan-mahaia.html', ['gaur', 'ariketak', 'egin', 'simulakroa']], ['lan-mahaia-udazkena.html', ['']], ['sarea-mintzatzen.html', ['esaldia', 'elkarrizketa', 'gidoia']], ['jokoa.html', ['jokoak', 'prestaketa']]];
 

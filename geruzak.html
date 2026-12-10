@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
-<title>Euskararen Geruzak</title>
+<title>Ikasgela · Geruzak</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style>
 <style>
@@ -162,6 +162,26 @@ tbody th{font-family:var(--f-ui); font-size:12px; font-weight:600; letter-spacin
 .suf{color:var(--iron)}
 td .es{font-size:.92em}
 
+
+/* ── cabecera y pestañas de Ikasgela (las de ikasgela.html; aquí la cabecera no se queda fija,
+      porque la leyenda de las gafas, el índice y las cabeceras de tabla ya se pegan arriba) ── */
+:root{--topbar:60px}
+.hub{background:var(--surface); border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1080px; margin:0 auto; padding:0 18px; display:flex; align-items:center; gap:14px; min-height:var(--topbar)}
+.hub .brand a{display:flex; align-items:center; gap:6px; text-decoration:none; color:inherit}
+.hub .brand .home{font-family:var(--f-mono); color:var(--muted); font-size:15px}
+.hub .brand b{font-family:var(--f-display); font-size:17px; font-weight:700}
+.hub .brand b em{font-style:normal; color:var(--iron)}
+.hub .brand span{display:block; font-family:var(--f-mono); font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-top:1px}
+.hub .spacer{flex:1}
+.hub .guide{display:flex; align-items:center; gap:6px; font-family:var(--f-ui); font-size:13px; font-weight:500; color:var(--sea); text-decoration:none; border:1px solid var(--line-strong); border-radius:var(--r); padding:6px 11px; background:var(--ground)}
+.hub .guide:hover{border-color:var(--sea); background:var(--sea-soft)}
+@media (max-width:700px){.hub .brand span{display:none}}
+.ik-row{max-width:1080px; margin:0 auto; padding:0 18px 18px}
+.ik-tabs{display:flex; gap:4px; flex-wrap:wrap; margin:18px 0 0; border-bottom:1px solid var(--line); font-family:var(--f-ui)}
+.ik-tabs a{padding:9px 13px; border:1px solid transparent; border-bottom:none; border-radius:var(--r) var(--r) 0 0; color:var(--muted); text-decoration:none; font-size:15px; font-weight:500; margin-bottom:-1px}
+.ik-tabs a:hover{color:var(--ink)}
+.ik-tabs a[aria-current="page"]{background:var(--surface); border-color:var(--line); color:var(--ink)}
 
 /* ── layout de la guía ── */
 .shell{display:grid; grid-template-columns:250px minmax(0,1fr); gap:0; min-height:100vh}
@@ -319,6 +339,12 @@ body[data-btf="erat"] .bt-p[data-m="erat"],body[data-btf="part"] .bt-p[data-m="p
 </style>
 </head>
 <body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#tresnak" title="Tresnak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b><span>Ikasgela</span></a></div>
+  <div class="spacer"></div>
+  <a class="guide" href="gramatika.html">Bilatzailea</a>
+</div></div>
+<div class="ik-row"><nav class="ik-tabs" aria-label="Ikasgela"><a href="ikasgela.html">Taulak · tablas</a><a href="geruzak.html" aria-current="page">Geruzak · la guía</a></nav></div>
 <div class="shell">
 <nav class="toc"><div class="inner">
   <div class="brand">Euskararen<br><span>Geruzak</span></div>

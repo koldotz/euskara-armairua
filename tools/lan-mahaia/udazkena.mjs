@@ -1,5 +1,6 @@
 // Integra en euskara-armairua el artifact «Lan mahaia · Udazkena» (fichas de clase del
-// euskaltegi, otoño 2026, y Arian A1 con ejercicios propios) como lan-mahaia-udazkena.html.
+// euskaltegi, otoño 2026, y Arian A1 con ejercicios propios) como lan-mahaia-udazkena.html,
+// la pestaña «Udazkena» de Lan-mahaia (la misma cabecera y las mismas pestañas que lan-mahaia.html).
 // La fuente es la copia del artifact, fuera del repositorio público:
 //   node tools/lan-mahaia/udazkena.mjs docs/informes/lan-mahaia-udazkena/index.html .
 // Qué hace:
@@ -76,7 +77,7 @@ ${vp}
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
-<title>Udazkena · Lan-mahaia</title>
+<title>Lan-mahaia · Udazkena</title>
 `, 'cabecera');
 
 h = rep(h, '\n</style>\n</head>\n<body>\n', `
@@ -92,14 +93,19 @@ main,.blk,.filt,.ws,.ws-h,.out,.panel,.info,.ccard,.card-f{grid-template-columns
 .ws-h .tag{white-space:normal}
 .blk-h > *,.seg,.fsel{min-width:0;max-width:100%}
 .fsel select.tx{min-width:0;max-width:100%;flex:1 1 auto}
+/* pestañas de Lan-mahaia: las mismas que en lan-mahaia.html */
+.lm-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;border-bottom:1px solid var(--line);font-family:var(--f-ui)}
+.lm-tabs a{padding:9px 13px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:-1px}
+.lm-tabs a:hover{color:var(--ink)}
+.lm-tabs a[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
 /* lo que solo funciona dentro de claude.ai */
 .btn.ai{display:none!important}
 </style>
 </head>
 <body>
 <div class="hub"><div class="in">
-  <div class="brand"><a href="lan-mahaia.html" title="Lan-mahaia"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Tresnak · Lan-mahaia · Udazkena</span></div>
-  <div class="ctx"><i>🍂</i>Euskaltegiko fitxak</div>
+  <div class="brand"><a href="index.html#tresnak" title="Tresnak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Tresnak · Lan-mahaia</span></div>
+  <div class="ctx"><i>🛠️</i>Ariketen mahaia</div>
   <div class="spacer"></div>
   <button type="button" class="who" id="who" data-state="local" aria-label="Perfil"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Solo en este navegador</span></span></button>
 </div></div>
@@ -110,7 +116,7 @@ h = rep(h, '<a href="https://koldotz.github.io/euskara-armairua/index.html" targ
 h = rep(h, /<p class="intro">Los veintiséis documentos de clase[^<]*<\/p>/,
   '<p class="intro">Los documentos de clase de este otoño (gramática A1, exámenes, lecturas y audios B1 y la hoja de ELKAR) y las doce unidades de Arian A1 con ejercicios propios, convertidos en ejercicios que se corrigen solos. Con la infografía de casos, un motor de auxiliares y declinación, un revisor de frases y un buscador de frases, todo con los colores de Kasuen zuhaitza. De las lecturas de prensa solo están las casillas y la clave: el texto se lee en tu documento.</p>', 'entradilla');
 h = rep(h, /<span class="save" id="save" data-m="local"><i><\/i><span>Guardado en este navegador<\/span><\/span><a href="https:\/\/claude\.ai\/artifact\/4QV4TTtHHzWCoYDPhKAbDm"[^>]*>Kasuen zuhaitza ↗<\/a><a href="https:\/\/claude\.ai\/artifact\/RAdFhf57jZQgW6NbGuWJo1"[^>]*>Aditz trinkoen sarea ↗<\/a><a href="https:\/\/claude\.ai\/artifact\/Nj3GTMjEUHeNZidgXwULjw"[^>]*>Buruko neurona ↗<\/a>/,
-  '<span class="save" id="save" data-m="local"><i></i><span>Se guarda en este navegador y viaja con tu perfil</span></span><a href="lan-mahaia.html">Lan-mahaia</a><a href="kasuen-zuhaitza.html">Kasuen zuhaitza</a><a href="buruko-neurona.html">Buruko neurona</a>', 'enlaces de la cabecera');
+  '<span class="save" id="save" data-m="local"><i></i><span>Se guarda en este navegador y viaja con tu perfil</span></span><a href="kasuen-zuhaitza.html">Kasuen zuhaitza</a><a href="buruko-neurona.html">Buruko neurona</a>', 'enlaces de la cabecera');
 h = rep(h, 'El análisis sin conexión colorea los casos y comprueba el auxiliar; «Revisar con Claude» corrige la frase entera y explica los errores.',
   'El análisis colorea los casos y comprueba la concordancia del auxiliar (orientativo, ⚠ Claude).', 'revisor');
 h = rep(h, 'Mientras escribes, busca en las frases de tus fichas y en el glosario. «Traducir con Claude» traduce cualquier frase y la analiza por casos.',
@@ -121,6 +127,11 @@ h = rep(h, /\ngetSample\(\)\.then\(s => \{ if \(!s\) \{[^\n]*\n/, '\n', 'aviso d
 h = rep(h, 'Inventa cinco profesiones con un adjetivo cada una. Revisión con Claude.', 'Inventa cinco profesiones con un adjetivo cada una y compáralas con el ejemplo.');
 h = rep(h, ', ELKAR, DBH 1 Gramatika 2. eta 9. gaiak (Xamar, Orekan · Pamiela); y Arian A1, ikaslearen liburua (Elkar): temario y vocabulario de las 12 unidades, con ejercicios propios.',
   ', ELKAR; y Arian A1, ikaslearen liburua (Elkar): temario y vocabulario de las 12 unidades, con ejercicios y textos propios. Los artículos de prensa y de HABE no se reproducen: se trabajan con el documento al lado. Las claves que los documentos no traen, el análisis automático y las traducciones son ⚠ Claude.', 'pie');
+h = rep(h, '\n</header>\n\n<nav class="snav"', `
+  <nav class="lm-tabs" aria-label="Lan-mahaia"><a href="lan-mahaia.html#gaur">Gaur · hoy</a><a href="lan-mahaia.html#ariketak">Ariketak · catálogo</a><a href="lan-mahaia.html#egin">Egin · hacer</a><a href="lan-mahaia.html#simulakroa">Simulakroa</a><a href="lan-mahaia-udazkena.html" aria-current="page">Udazkena · otoño</a></nav>
+</header>
+
+<nav class="snav"`, 'pestañas de Lan-mahaia');
 h = h.replace(/'udazkena-prog'/g, "'euskara-udazkena-prog'");
 if ((h.match(/'euskara-udazkena-prog'/g) || []).length !== 2) throw new Error('clave de progreso: se esperaban 2');
 
@@ -140,6 +151,7 @@ const resto = prohibido.filter(x => h.includes(x));
 if (resto.length) throw new Error('queda contenido que no se publica: ' + resto.join(', '));
 for (const id of ['katalogoa', 'kasuak', 'ariketak', 'motorra', 'zuzentzailea', 'itzultzailea', 'hiztegia', 'gate', 'who'])
   if (!h.includes(`id="${id}"`)) throw new Error('falta #' + id);
+if (!h.includes('class="lm-tabs"')) throw new Error('faltan las pestañas de Lan-mahaia');
 const out = path.join(REPO, 'lan-mahaia-udazkena.html');
 fs.writeFileSync(out, h);
 console.log('escrito', out, h.length, 'bytes ·', LECTURAS.length, 'lecturas como hoja de casillas · DBH 1 fuera');

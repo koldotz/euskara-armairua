@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
-<title>Ikasgela · Euskara Armairua</title>
+<title>Ikasgela · Taulak</title>
 <script src="armairua-iturriak.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>:root{color-scheme:light}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]{display:none!important}.itn{font-family:var(--f-ui,system-ui,sans-serif);font-size:13px;line-height:1.5;color:var(--muted);margin-top:10px;max-width:70ch}
@@ -64,6 +64,11 @@ a{color:var(--sea)}
 .hub .guide{display:flex; align-items:center; gap:6px; font-family:var(--f-ui); font-size:13px; font-weight:500; color:var(--sea); text-decoration:none; border:1px solid var(--line-strong); border-radius:var(--r); padding:6px 11px; background:var(--ground)}
 .hub .guide:hover{border-color:var(--sea); background:var(--sea-soft)}
 @media (max-width:700px){.hub .who .st,.hub .brand span{display:none}}
+/* ── pestañas de Ikasgela: las mismas en ikasgela.html (Taulak) y geruzak.html (Geruzak) ── */
+.ik-tabs{display:flex; gap:4px; flex-wrap:wrap; margin:18px 0 0; border-bottom:1px solid var(--line); font-family:var(--f-ui)}
+.ik-tabs a{padding:9px 13px; border:1px solid transparent; border-bottom:none; border-radius:var(--r) var(--r) 0 0; color:var(--muted); text-decoration:none; font-size:15px; font-weight:500; margin-bottom:-1px}
+.ik-tabs a:hover{color:var(--ink)}
+.ik-tabs a[aria-current="page"]{background:var(--surface); border-color:var(--line); color:var(--ink)}
 
 .wrap{max-width:1080px; margin:0 auto; padding:0 18px}
 .hero{padding:30px 0 8px}
@@ -142,13 +147,14 @@ footer{border-top:1px solid var(--line); margin-top:30px; padding:22px 0 50px; f
 </style>
 
 <div class="hub"><div class="in">
-  <div class="brand"><a href="index.html" title="Mailak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b><span>Ikasgela</span></a></div>
+  <div class="brand"><a href="index.html#tresnak" title="Tresnak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b><span>Ikasgela</span></a></div>
   <div class="spacer"></div>
   <button type="button" class="who" id="who" data-state="local"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Toca para crear tu perfil</span></span></button>
   <a class="guide" href="gramatika.html">Bilatzailea</a>
 </div></div>
 
 <main class="wrap">
+  <nav class="ik-tabs" aria-label="Ikasgela"><a href="ikasgela.html" aria-current="page">Taulak · tablas</a><a href="geruzak.html">Geruzak · la guía</a></nav>
   <header class="hero">
     <div class="eyebrow">Ikasgela · referencia de clase</div>
     <h1>Gramatika <em>eskura</em></h1>
