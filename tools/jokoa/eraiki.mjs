@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════
-// Jokoa · orokorra: el banco de preguntas de los 14 juegos de jokoa.html
+// Jokoa · orokorra: el banco de preguntas de los 15 juegos de jokoa.html
 // ----------------------------------------------------------------------
 // Prepara de antemano todo lo que la página necesita. Así cada pregunta sale
 // al momento y el navegador no tiene que cargar el Hiztegia (1 MB) ni pasar
@@ -20,6 +20,9 @@
 //   · tools/jokoa/lokuzioak.mjs (⚠ Claude, para revisar): frases del juego
 //     Lokuzioak donde no hay reales y el caso que pide cada verbo. Van fuera
 //     de S, con la marca cl = 2 («⚠ frase de Claude»).
+//   · Egungo Euskararen Hiztegia (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0):
+//     la definición de cada palabra de la rueda Azalpenak, tal cual, con una
+//     pista fácil A1–A2 escrita por Claude (tools/jokoa/eeh.mjs → azalpenak.json).
 // El análisis por piezas de cada frase es el del motor de armairua: TESTU_LIBREA
 // con la búsqueda de arreglos apagada, como en tools/hitz-esaldiak.
 //
@@ -35,6 +38,7 @@ import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
 import * as LOKT from './lokuzioak.mjs';
+import { formakSortu, indizea, esaldia } from './azalpenak-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const R = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -661,6 +665,23 @@ LOK.forEach((L, li) => { L[9] = [...lokAtt[li]].sort().join('|'); });
 J.lok = { L: LOK, lag: LAGS, kas: KASS, sin: LOKT.SINONIMOAK };
 // Hizkiak: los números con su nombre (las palabras y las formas salen de V y de las tablas)
 J.hiz = { zenb: hz.numbers.map(x => [x.n, x.eu]) };
+// Azalpenak: la definición del EEH (CC BY 4.0) y la pista fácil (⚠ Claude) de tools/jokoa/azalpenak.json (tools/jokoa/eeh.mjs);
+// la frase de debajo se elige aquí, con el banco ya montado: [palabra de V, definición, pista, etiqueta del EEH, frase, forma en la frase]
+{
+  const AZ = JSON.parse(R('tools/jokoa/azalpenak.json'));
+  const Vix = {}; V.forEach((v, vi) => { const k = v[3] + '|' + lc(v[0]); if (!(k in Vix)) Vix[k] = vi; });
+  const DA = { S: S.map(s => [s.eu, s.es]), A: S.map(s => s.A) }, formakAz = formakSortu({ FT, VT, hz }), ixAz = indizea(DA.S);
+  const L = [], gabe = [];
+  AZ.hitzak.forEach(([w, c, h, n, tag, def, lag, need]) => {
+    const vi = Vix[c + '|' + w]; if (vi == null){ gabe.push(w + ' [' + c + '] sin palabra'); return; }
+    const b = esaldia(DA, ixAz, formakAz(w, c), w, c, need);
+    if (!b){ gabe.push(w + ' [' + c + '] sin frase' + (need ? ' con «' + need + '»' : '')); return; }
+    L.push([vi, def, lag, tag, b.si, b.f]);
+  });
+  if (gabe.length) console.error('Azalpenak, fuera: ' + gabe.join(' · '));
+  J.az = { L, iturria: AZ.iturria };
+  lap('azalpenak: ' + L.length + ' palabras con definición del EEH (fuera a mano ' + AZ.kanpoan.length + (gabe.length ? ', sin frase ' + gabe.length : '') + ')');
+}
 lap('lokuzioak: ' + LOK.length + ' en el catálogo · Laguntzailea ' + LAGS.length + ' (reales ' + lagReal + ', de Claude ' + (LAGS.length - lagReal) + ') · Kasua ' + KASS.length + ' · números ' + J.hiz.zenb.length);
 
 // ── 6 · catálogo de la lista de preparación
@@ -694,7 +715,8 @@ const sizes = Object.keys(D).map(k => k + ' ' + Math.round(JSON.stringify(D[k]).
 const out = '/* ══ Armairua · Jokoa · orokorra: banco de preguntas (generado por tools/jokoa/eraiki.mjs el ' + D.sortua + '; no editar a mano)\n' +
   '   Frases de Mintzamena (Gobierno Vasco), Ostalaritza (HABE · Elhuyar) y de los documentos de Hitz-motorra; palabras de esas\n' +
   '   fuentes y del Hiztegia · Bakarka. Traducciones de Claude marcadas (cl = 1). Análisis por piezas, tablas de formas,\n' +
-  '   variantes, campos y escenas: motor de armairua (⚠ Claude). */\n' +
+  '   variantes, campos y escenas: motor de armairua (⚠ Claude). Azalpenak: definiciones de Egungo Euskararen Hiztegia\n' +
+  '   (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0, https://www.ehu.eus/eeh/) con pistas fáciles de Claude. */\n' +
   'var JOKOA_DATA = ' + JSON.stringify(D) + ';\n';
 console.log('Tamaño: ' + Math.round(out.length / 1024) + ' KB · KB por parte: ' + sizes);
 console.log('frases ' + D.S.length + ' (troceadas ' + D.A.filter(Boolean).length + ') · palabras ' + D.V.length + ' · grupos ' + D.G.length + ' · nombres ' + FT.length + ' · verbos ' + VT.length + ' · auxiliares ' + AX.length);

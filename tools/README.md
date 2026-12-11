@@ -134,7 +134,7 @@ Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la 
 
 ## `jokoa/eraiki.mjs` · el banco de *Jokoa · orokorra*
 
-`node tools/jokoa/eraiki.mjs` escribe `armairua-jokoa-data.js` (≈1 MB) con todo lo que necesitan los 14 juegos de `jokoa.html`. Así la página no carga el Hiztegia entero ni pasa el analizador al jugar, y cada pregunta sale al momento. Con `--check` solo cuenta.
+`node tools/jokoa/eraiki.mjs` escribe `armairua-jokoa-data.js` (≈1 MB) con todo lo que necesitan los 15 juegos de `jokoa.html`. Así la página no carga el Hiztegia entero ni pasa el analizador al jugar, y cada pregunta sale al momento. Con `--check` solo cuenta.
 
 - **Frases**: Mintzamena (con el castellano del libro), los diálogos de Ostalaritza y las frases sueltas de los documentos de Hitz-motorra (traducción ⚠ Claude, marcada). Cada frase va analizada por piezas con el motor de armairua (`TESTU_LIBREA`, sin búsqueda de arreglos). Las frases con paréntesis o comillas quedan sin analizar.
 - **Palabras**: Hiztegia · Bakarka, Mintzamena y el glosario de Ostalaritza. Las formas declinadas de cada nombre y las de cada verbo y auxiliar vienen de Hitz-motorra y Buruko neurona, comprimidas como sufijos.
@@ -142,6 +142,12 @@ Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la 
 - **Catálogo de la lista de preparación**: los casos con sus familias (Kasuen zuhaitza), los tiempos, los marcos, las personas, los campos y las fuentes.
 - **Lokuzioak** (`jokoa/lokuzioak.mjs`, ⚠ Claude, para revisar): el catálogo sale de los verbos compuestos del Hiztegia (*barre egin*, *zain egon*…) más unos verbos con NORI (*gustatu*, *deitu*…). La tabla de `lokuzioak.mjs` dice qué queda fuera y por qué (`KANPOAN`), qué auxiliares no se ofrecen como error porque darían otra frase correcta (`MARKOAK`) y qué palabras significan lo mismo (`SINONIMOAK`). Trae también las frases de Claude para el auxiliar (`LAG`) y para el caso del complemento (`KAS`). Las frases reales se buscan en las fuentes de arriba. Para *Gurpila* con una fuente, cada lokuzio guarda las fuentes donde sale. Se busca en el texto, porque el analizador junta a veces la lokuzio en una pieza: la pieza y su verbo ligero, con *asko* o *gutxi* en medio como mucho; o, sin verbo ligero, la pieza y un auxiliar de su marco. Cada frase de Claude pasa por el analizador: si una falla, si el auxiliar no es de su marco o si no hay distractores, el generador se para y no escribe nada.
 - **Hizkiak** e **Hizki-aukerak**: las palabras y los números (0–1000, `zenbakiak` del Hiztegia) para las dos ruedas. El índice por letra, las tres trampas de cada letra y su explicación (con la frase del banco y las líneas Tiempo, Sintaxis y Léxico) los monta la página al jugar, con los datos que ya trae el banco.
+- **Azalpenak** (`jokoa/eeh.mjs` → `jokoa/azalpenak.json`): la definición de cada palabra A1–A2 que sale en las frases, tal cual, de *Egungo Euskararen Hiztegia* (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0), y una pista fácil escrita por Claude (⚠ Claude). El banco elige aquí la frase de debajo (`jokoa/azalpenak-lib.mjs`). Pasos:
+  1. Bajar el volcado del EEH (`http://www.ehu.eus/eeh/EEH.sql.zip`) a `~/.armairua-corpus/eeh/` (fuera del repositorio).
+  2. `node tools/jokoa/eeh.mjs falta "" <carpeta>` escribe hojas con las palabras que aún no tienen pista y todas sus acepciones (★ = la que se elige si no se dice otra).
+  3. Las pistas van en `tools/jokoa/azalpenak/NN.json`: `["etxe","iz","pista."]`; con otra acepción, `["jan","iz","pista.","jan2",1]`; con la frase obligada (palabras con dos sentidos), un sexto campo, `"Gozoa ala mina"`; fuera, `["gertu","adb","-","por qué"]`.
+  4. `node tools/jokoa/eeh.mjs bete ""` comprueba (pista sin la palabra ni su raíz, ≤ 120 caracteres, con punto; acepción existente) y escribe `azalpenak.json`. Luego, `eraiki.mjs`.
+  `ikusi "" w1,w2` enseña todas las acepciones de unas palabras; `gordin "" w` las filas tal cual; `hautuak` la acepción ★ de cada una (para comparar después de tocar el análisis).
 
 No se incluyen los bancos escritos a mano del A1 (declinación, completar, ordenar, clasificar, frases del A1). Esos juegos siguen en `a1.html`. Después de regenerar: subir la versión de `sw.js` y pasar `node tests/run.mjs jokoa`.
 

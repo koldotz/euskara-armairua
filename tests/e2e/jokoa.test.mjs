@@ -1,4 +1,4 @@
-// Jokoa · orokorra (jokoa.html): los 14 juegos con sus tres niveles se abren y se
+// Jokoa · orokorra (jokoa.html): los 15 juegos con sus tres niveles se abren y se
 // contestan bien y mal; la siguiente pregunta sale al momento (sin los 5–6 s de
 // espera del Jokoa del A1); lo fallado vuelve; el progreso queda en
 // euskara-jokoa-orokorra y la lista de preparación lo enseña; los saios de
@@ -60,14 +60,14 @@ export default async function(t){
 
   // ── la cuadrícula
   const grid = JSON.parse(await p.ev(`JSON.stringify({ n: document.querySelectorAll('.jc').length, nuevos: document.querySelectorAll('.jc.new').length, lv: document.querySelectorAll('.jc [data-cnt]').length, sin: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '…').length, vacios: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '—').map(x => x.closest('[data-cnt]').dataset.cnt) })`));
-  t.ok(grid.n === 14 && grid.nuevos === 8 && grid.lv === 42, '14 juegos (6 del Jokoa sin los de oído + 8 nuevos, con Lokuzioak, Hizkiak e Hizki-aukerak), cada uno con Erraza, Ertaina y Zaila');
+  t.ok(grid.n === 15 && grid.nuevos === 9 && grid.lv === 45, '15 juegos (6 del Jokoa sin los de oído + 9 nuevos, con Lokuzioak, Hizkiak, Hizki-aukerak y Azalpenak), cada uno con Erraza, Ertaina y Zaila');
   t.ok(grid.sin === 0 && !grid.vacios.length, 'cada nivel dice cuántas preguntas tiene y ninguno está vacío con A1–A2 y todas las fuentes' + (grid.vacios.length ? ' — vacíos: ' + grid.vacios.join(', ') : ''));
   t.ok(await p.ev(`!document.querySelector('.jc').textContent.match(/XP|racha|insignia/i) && !document.body.textContent.match(/\\bXP\\b|🔥|insignias? ganad/i)`), 'sin XP, rachas ni insignias en la página');
   if (shots) await p.shot(path.join(shots, 'jokoak.png'));
 
   // ── todos los juegos y niveles: bien y mal
   const fails = [], slow = [];
-  for (const g of ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak', 'hizkiaukerak']) {
+  for (const g of ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak', 'hizkiaukerak', 'azalpenak']) {
     for (const lv of [0, 1, 2]) {
       await p.ev(`location.hash = 'j-${g}-${lv}'`); await p.sleep(120);
       for (const ok of [true, false]) {
@@ -191,6 +191,34 @@ export default async function(t){
   t.ok(az.kasu && ['Pregunta', 'Caso', 'Número', 'Forma'].every(x => az.kasu.dts.includes(x)) && az.kasu.fm.replace('-', '') === az.kasu.eu && /has escrito «xxxxx»/.test(az.kasu.head), 'Hizkiak: al fallar una forma declinada, la explicación recuerda la pregunta, el caso, el número y la forma como raíz + terminación (' + (az.kasu ? az.kasu.fm : '—') + ')');
   t.ok(az.fr && az.fr.mk === az.fr.marks && az.fr.pz > 1 && az.fr.lines.length >= 1 && az.fr.es && (!az.fr.linked || az.fr.paths > 0), 'Hizkiak: con frase del banco, sus piezas con la palabra marcada, la traducción, las líneas (' + (az.fr ? az.fr.lines.join(', ') : '—') + ') y los hilos del auxiliar' + (az.fr ? '' : ' — ninguna letra con frase en 30'));
 
+  // ── Azalpenak: la definición del EEH debajo de la rueda (palabra tapada), pista fácil ⚠ Claude, cuántas letras y la explicación con la fuente
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-azalpenak-1'`); await p.sleep(250);
+  const ap = JSON.parse(await p.ev(`(function(){
+    var it = JOKOA_UI.G().it, q = function(s){ return document.querySelector(s); }, L = it.letrak[it._i], o = {};
+    var btn = function(){ var b = q('#hzpista [data-a="hz-pista"]'); return b ? b.textContent : ''; };
+    o.az = !!it.az; o.def = (q('#hzdef .hz-dq') || {}).textContent || ''; o.eu = L.eu; o.src = (q('#hzdef .hz-dsrc') || {}).textContent || '';
+    o.cat = (q('#hzc .hz-cat') || {}).textContent || ''; o.b0 = btn();
+    q('#hzpista [data-a="hz-pista"]').click();
+    o.lag = (q('#hzpista .hz-lag') || {}).textContent || ''; o.lagOk = o.lag.indexOf(L.lag) >= 0 && /⚠ Claude/.test(o.lag); o.b1 = btn();
+    q('#hzpista [data-a="hz-pista"]').click();
+    o.cells = document.querySelectorAll('#hzpista .hz-pt i').length; o.len = L.eu.replace(/\\s+/g, '').length; o.b2 = btn();
+    q('#hz').value = 'xxxxx'; q('#q form.hz').requestSubmit();
+    var box = q('#hzaz');
+    o.dts = [].slice.call(box.querySelectorAll('.hz-azg dt')).map(function(d){ return d.textContent; });
+    o.fr = !!box.querySelector('.hz-azs .pz.mk, .hz-azs .hz-azp mark'); o.boxSrc = (box.querySelector('.hz-az > .src') || {}).textContent || '';
+    o.next = it._st[0] === 'no' && (q('#hzdef .hz-dq') || {}).textContent !== o.def;
+    var guard = 0; while (!JOKOA_UI.G().done && guard++ < 40){ q('#hz').value = it.letrak[it._i].eu; q('#q form.hz').requestSubmit(); }
+    o.done = JOKOA_UI.G().done; o.det = document.querySelectorAll('#fb .hz-sum details').length; o.n = it.letrak.length;
+    o.sumSrc = [].slice.call(document.querySelectorAll('#fb > .src, #fb .src')).map(function(x){ return x.textContent; }).join(' ');
+    return JSON.stringify(o);
+  })()`));
+  t.ok(ap.az && ap.def.length > 5 && ap.def.toLowerCase().indexOf(ap.eu.toLowerCase()) < 0 && /EEH/.test(ap.src) && /CC BY 4\.0/.test(ap.src) && /·/.test(ap.cat), 'Azalpenak: la definición del EEH sale debajo de la rueda sin la palabra (tapada), con el tipo de palabra en el centro y la fuente con su licencia (' + ap.cat + ')');
+  t.ok(/más fácil/.test(ap.b0) && ap.lagOk && /Pista 2/.test(ap.b1) && ap.cells === ap.len && !ap.b2, 'Azalpenak · pistas: la 1 es la explicación fácil A1–A2 marcada ⚠ Claude y la 2 dice cuántas letras (' + ap.lag.replace(/\s+/g, ' ').trim().slice(0, 70) + ')' + (/más fácil/.test(ap.b0) && ap.lagOk && /Pista 2/.test(ap.b1) && ap.cells === ap.len && !ap.b2 ? '' : ' — ' + JSON.stringify({ b0: ap.b0, b1: ap.b1, b2: ap.b2, cells: ap.cells, len: ap.len, eu: ap.eu, lagOk: ap.lagOk })));
+  t.ok(['Definición', 'Pista fácil', 'Palabra'].every(x => ap.dts.includes(x)) && ap.fr && /CC BY 4\.0/.test(ap.boxSrc) && ap.next, 'Azalpenak: al contestar, la explicación trae la definición entera, la pista fácil, la palabra en castellano y una frase del banco con la palabra marcada; la siguiente letra cambia la definición');
+  t.ok(ap.done && ap.det === ap.n && /EEH/.test(ap.sumSrc), 'Azalpenak: el resumen trae la explicación de cada letra y la fuente');
+  if (shots) await p.shot(path.join(shots, 'azalpenak-resumen.png'));
+  if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-azalpenak-0'`); await p.sleep(250); await p.ev(`document.querySelector('#hzpista [data-a="hz-pista"]').click()`); await p.sleep(100); await p.shot(path.join(shots, 'azalpenak.png')); }
+
   // ── Hizki-aukerak: cuatro opciones, teclas 1–4, «Tu opción» al fallar y el resumen con la explicación de cada letra
   await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiaukerak-1'`); await p.sleep(250);
   const ha = JSON.parse(await p.ev(`(function(){
@@ -250,12 +278,12 @@ export default async function(t){
   const m = await t.tab({ width:320, height:700, mobile:true });
   await m.go(t.base + '/jokoa.html', 1500);
   const over = [];
-  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'prestaketa']) {
+  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'prestaketa']) {
     await m.ev(`location.hash = '${h}'`); await m.sleep(250);
     if (h !== 'prestaketa') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
     const o = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
     if (o > 0) over.push(h + ' +' + o + 'px');
-    if (/hizki/.test(h)) {     // el resumen con todas las explicaciones abiertas
+    if (/hizki|azalpen/.test(h)) {     // el resumen con todas las explicaciones abiertas
       await m.ev(`document.querySelectorAll('#fb .hz-sum details').forEach(function(d){ d.open = true; })`); await m.sleep(150);
       const o2 = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
       if (o2 > 0) over.push(h + ' (explicaciones abiertas) +' + o2 + 'px');

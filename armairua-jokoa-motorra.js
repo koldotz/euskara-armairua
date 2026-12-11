@@ -23,7 +23,11 @@
      respuesta y, después, cuántas letras tiene, con las conocidas en su sitio.
    · Hizki-aukerak: la misma rueda con cuatro opciones por letra (E.hzAukerak):
      otras formas del mismo nombre, palabras del mismo tipo o números cercanos.
-   En las dos ruedas, E.hzAzalpena(L) explica cada letra: la pregunta, el caso y
+   · Azalpenak: la misma rueda con la definición de Egungo Euskararen Hiztegia
+     (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0), tal cual y con la palabra tapada
+     (▢▢▢). Pistas: 1 = una explicación fácil A1–A2 (⚠ Claude), 2 = cuántas letras.
+     Debajo, la frase del banco elegida al montar los datos (D.J.az).
+   En las ruedas, E.hzAzalpena(L) explica cada letra: la pregunta, el caso y
    el número, la forma con su raíz y, si la palabra sale en el banco, una frase
    con sus piezas y las líneas Tiempo, Sintaxis y Léxico de Hitz-motorra.
 
@@ -49,7 +53,8 @@
     { id:'puzzlea', eu:'Neurona-puzzlea', es:'monta la frase pieza a pieza', ic:'🧠', berria:1, mailak:['Ordena las piezas', 'Forma y orden', 'Con piezas que sobran'] },
     { id:'lokuzioak', eu:'Lokuzioak', es:'barre egin, zain egon: pieza, auxiliar y caso', ic:'🧩', berria:1, mailak:['Gurpila: la pieza que falta', 'Laguntzailea: el auxiliar que piden', 'Kasua: el caso del complemento'] },
     { id:'hizkiak', eu:'Hizkiak', es:'la rueda de letras', ic:'🔤', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
-    { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎯', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] }
+    { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎯', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
+    { id:'azalpenak', eu:'Azalpenak', es:'la rueda de definiciones (EEH)', ic:'📖', berria:1, mailak:['Empieza por la letra', 'A veces «contiene»', 'Más «contiene»'] }
   ];
   var BYID = {}; JOKOAK.forEach(function(j){ BYID[j.id] = j; });
   var MAILA_N = { A1:1, A2:2, B1:3 };
@@ -326,6 +331,13 @@
       },
       // Hizki-aukerak: las mismas pistas que Hizkiak
       hizkiaukerak: function(lv){ return pool('hizkiak', lv); },
+      // Azalpenak: las palabras con definición del EEH (D.J.az.L: [palabra, definición, pista fácil, etiqueta, frase, forma])
+      azalpenak: function(lv){
+        var out = [];
+        ((D.J.az && D.J.az.L) || []).forEach(function(z, ai){ if (okV(z[0])) out.push({ c:'az', vi:z[0], ai:ai, a:D.V[z[0]][0], tags:['w:' + z[0]] }); });
+        hzIndex(out);
+        return out;
+      },
       // Hizkiak: cada pista posible; la rueda se monta con ellas al pedir la pregunta
       hizkiak: function(lv){
         var out = [];
@@ -393,11 +405,22 @@
       return (ESV[v[3] + '|' + norm(v[1])] || []).map(function(wi){ return D.V[wi][0]; });
     }
     function hzArau(l, arau, a){ a = hzN(a); return arau === 'hasi' ? a.charAt(0) === l : a.indexOf(l) >= 0; }
+    // Azalpenak: la palabra y su familia tapadas en la definición (la misma raíz que no puede salir en la pista fácil, tools/jokoa/azalpenak-lib.mjs)
+    var AZ_ATZ = /^(|a|ak|an|ra|ko|tik|rekin|ren|ri|k|rik|z)$/;
+    function azEstali(def, w){
+      w = lc(w); var r = w.length <= 3 ? w : w.slice(0, Math.max(4, w.length - 2)), short = w.length <= 3;
+      return String(def).replace(/[a-zñü]+/gi, function(t){ var x = lc(t); return x.indexOf(r) === 0 && (!short || AZ_ATZ.test(x.slice(r.length))) ? '▢▢▢' : t; });
+    }
     function hzLetra(l, arau, sd){
       var o = { l:l, arau:arau, c:sd.c, tags:sd.tags || [] };
       if (sd.c === 'iz' || sd.c === 'ad'){
         var v = D.V[sd.vi]; o.q = v[1]; o.eu = v[0]; o.es = v[1]; o.cl = v[2]; o.vi = sd.vi;
         o.ok = [v[0]].concat(hzBesteak(v).filter(function(w){ return lc(w) !== lc(v[0]) && hzArau(l, arau, w); }));
+      } else if (sd.c === 'az'){
+        var w = D.V[sd.vi], za = D.J.az.L[sd.ai];
+        o.eu = w[0]; o.es = w[1]; o.cl = w[2]; o.vi = sd.vi; o.ai = sd.ai; o.kat = w[3];
+        o.q = azEstali(za[1], w[0]); o.def = za[1]; o.lag = za[2]; o.etik = za[3];
+        o.ok = [w[0]].concat(hzBesteak(w).filter(function(x){ return lc(x) !== lc(w[0]) && hzArau(l, arau, x); }));
       } else if (sd.c === 'zenb'){
         var z = D.J.hiz.zenb[sd.zi]; o.q = String(z[0]); o.eu = z[1]; o.es = String(z[0]); o.ok = [z[1]]; o.zi = sd.zi;
       } else {
@@ -410,6 +433,11 @@
     }
     // las dos pistas de una letra, por orden: 1 = otra letra que lleva · 2 = cuántas letras tiene, con la de la regla y la de la 1.ª en su sitio
     function hzPista(L, n){
+      if (L.c === 'az'){     // Azalpenak: 1 = la pista fácil · 2 = cuántas letras, con la de la regla en su sitio
+        var az = { lag: n >= 1 ? L.lag : '' };
+        if (n >= 2){ az.hitzak = String(L.eu).trim().split(/\s+/).map(function(w){ return w.split('').map(function(ch){ return lc(ch) === L.l ? ch : ''; }); }); az.luzera = hzN(L.eu).length; }
+        return az;
+      }
       var out = { x: L.x || '' };
       if (n >= 2){
         var known = {}; known[L.l] = 1; if (L.x) known[L.x] = 1;
@@ -475,6 +503,11 @@
     }
     function hzAzalpena(L){
       var o = { c:L.c, eu:L.eu };
+      if (L.c === 'az'){
+        o.azalpena = { def:L.def, lag:L.lag, etik:L.etik, es:L.es, cl:L.cl, kat:L.kat };
+        o.esaldia = azEsaldia(L);
+        return o;
+      }
       if (L.c === 'kasu'){
         var t = D.FT[L.ti], K = KAS[L.k], r = erroa(t[0], L.eu);
         o.kasua = { k:L.k, eu:K.eu, qw:K.qw, tipo:K.tipo, short:K.short, key:K.key, rol: ROLE[L.k] ? ROLE[L.k].es : '', z:L.z, zenb: ZENB_LBL[L.z] || '',
@@ -522,6 +555,15 @@
       var mp = D.A[best[0]][best[1][0]], ir = L.c === 'kasu' && best[2] ? readings(L.ti, mp[0]).filter(function(r){ return r.k === pk(mp); })[0] : null;
       return { si:best[0], eu:s.eu, es:s.es, marks:best[1], berdina: best[2] === 0, forma: mp[0], fk: ir ? ir.k : (KAS[pk(mp)] ? pk(mp) : ''), fz: ir ? ir.z : (isPl(mp) ? 'pl' : ''),
         info:sinfo(best[0]), lerroak:esaldiLerroak(best[0], best[1][0]) };
+    }
+    // Azalpenak: la frase ya elegida al montar los datos; con piezas si la frase está troceada, si no el texto con la palabra marcada
+    function azEsaldia(L){
+      var z = D.J.az.L[L.ai], si = z[4], f = lc(z[5]), a = D.A[si], s = S(si), j = -1;
+      if (a) a.forEach(function(p, k){ if (j < 0 && lc(p[0]).split(/[^a-zñü]+/).indexOf(f) >= 0) j = k; });
+      var o = { si:si, eu:s.eu, es:s.es, forma:z[5], berdina: f === lc(L.eu), info:sinfo(si) };
+      if (a && j >= 0){ o.marks = [j]; o.lerroak = esaldiLerroak(si, j); }
+      else { o.marks = []; o.lerroak = []; o.testua = 1; }
+      return o;
     }
     // las líneas de Hitz-motorra: Tiempo (tiempo y marco del auxiliar), Sintaxis (función de cada caso) y Léxico (lema = castellano)
     function tenseOf(asp, ald){ var r = null; Object.keys(TENSE).forEach(function(tt){ if (TENSE[tt][0] === asp && TENSE[tt][1] === ald) r = tt; }); return r; }
@@ -837,6 +879,16 @@
         it.aukerak = 1;
         it.letrak.forEach(function(L){ var o = shuffle([{ f:L.eu, info:null }].concat(hzAukerak(P, L, lv))); L.aukerak = o.map(function(x){ return x.f; }); L.aukInfo = o.map(function(x){ return x.info; }); });
         return it;
+      },
+      // la rueda de definiciones: una palabra por letra con su definición del EEH; si una letra no tiene palabras con «empieza», va con «contiene»
+      azalpenak: function(lv){
+        var P = pool('azalpenak', lv), ix = hzIndex(P), used = {}, letrak = [], W = { az:1 };
+        HZ_LETRAK.forEach(function(l){
+          var arau = (l === 'r' || rnd() < HZ_BADU[lv]) ? 'badu' : 'hasi';
+          var o = hzPick(P, ix, l, arau, W, used) || hzPick(P, ix, l, arau === 'hasi' ? 'badu' : 'hasi', W, used);
+          if (o) letrak.push(o);
+        });
+        return letrak.length ? { mota:'hizkiak', az:1, letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
       }
     };
     function properFirst(si, t){

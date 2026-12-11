@@ -87,7 +87,7 @@ export default async function(t){
   }
   E.iragazi({ maila: 'B1', iturria: 'denak' });
   const empty = E.JOKOAK.flatMap(j => [0, 1, 2].filter(lv => !E.zenbat(j.id, lv)).map(lv => j.id + lv));
-  t.ok(E.JOKOAK.length === 14 && !empty.length, 'con todas las fuentes, los 14 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
+  t.ok(E.JOKOAK.length === 15 && !empty.length, 'con todas las fuentes, los 15 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
   t.ok(!probs.length, `${n} preguntas de todos los juegos, niveles y filtros: opciones sin repetir y la respuesta buena aceptada` + (probs.length ? ' — ' + [...new Set(probs)].slice(0, 4).join(' | ') : ''));
   t.ok(slow === 0, 'cada pregunta se monta en menos de 20 ms (sin análisis en el navegador)');
   const ks = new Set(E._pool('sailkatu', 0).map(s => s.k));
@@ -195,6 +195,39 @@ export default async function(t){
       }
     }
     t.ok(!bad.length, `Hizki-aukerak: ${nL} letras con ${(nOpt / nL).toFixed(2)} opciones de media; una sola buena, sin repetir; las trampas son del mismo nombre (otro caso u otro número), del mismo tipo con otro significado o números cercanos; ${Math.round(nRule / nTr * 100)} % cumplen también la regla de la letra` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 4).join(' | ') : ''));
+  }
+  // ── Azalpenak: la rueda de definiciones del EEH (CC BY 4.0) con la palabra tapada, pista fácil (⚠ Claude) y frase del banco
+  {
+    const AZ = D.J.az, lc2 = x => String(x).toLowerCase(), bad = [];
+    const raiz = w => { w = lc2(w); return w.length <= 3 ? w : w.slice(0, Math.max(4, w.length - 2)); };
+    const lleva = (txt, w) => { const r = raiz(w), sh = lc2(w).length <= 3; return lc2(txt).split(/[^a-zñü]+/).some(x => x && x.startsWith(r) && (!sh || /^(|a|ak|an|ra|ko|tik|rekin|ren|ri|k|rik|z)$/.test(x.slice(r.length)))); };
+    t.ok(AZ && AZ.L.length >= 900 && /EEH/.test(AZ.iturria) && /CC BY 4\.0/.test(AZ.iturria), `Azalpenak: ${AZ ? AZ.L.length : 0} palabras con su definición del EEH y la licencia escrita (${AZ ? AZ.iturria.split(' · ').slice(0, 2).join(' · ') : '—'})`);
+    AZ.L.forEach(z => {
+      const v = D.V[z[0]], s = D.S[z[4]];
+      if (!v || !z[1] || !z[2] || !s) { bad.push('incompleta ' + JSON.stringify(z).slice(0, 60)); return; }
+      if (!['A1', 'A2'].includes(v[5])) bad.push('nivel ' + v[0] + ' ' + v[5]);
+      if (lleva(z[2], v[0])) bad.push('la pista fácil lleva la palabra: ' + v[0] + ' / ' + z[2]);
+      if (z[2].length > 120 || !/[.!?…][»”")]?$/.test(z[2])) bad.push('pista larga o sin punto: ' + z[2]);
+      if (lc2(s[0]).split(/[^a-zñü]+/).indexOf(lc2(z[5])) < 0) bad.push('la frase no lleva la forma ' + z[5] + ': ' + s[0]);
+    });
+    E.iragazi({ maila: 'B1', iturria: 'denak' });
+    let nL = 0, conPz = 0;
+    for (let lv = 0; lv < 3; lv++) for (let i = 0; i < 15; i++) {
+      const q = E.galdera('azalpenak', lv);
+      if (!q || q.mota !== 'hizkiak' || !q.az || q.letrak.length < 20) { bad.push('rueda ' + lv); continue; }
+      if (new Set(q.letrak.map(L => L.eu)).size !== q.letrak.length) bad.push('palabra repetida en la rueda');
+      q.letrak.forEach(L => {
+        nL++;
+        if (L.c !== 'az' || !E.hizkia(L, L.eu).ok || !(L.arau === 'hasi' ? lc2(L.eu)[0] === L.l : lc2(L.eu).includes(L.l))) bad.push('letra ' + L.l + ' ' + L.eu);
+        if (lleva(L.q, L.eu)) bad.push('definición sin tapar: ' + L.eu + ' / ' + L.q);
+        const P1 = E.hzPista(L, 1), P2 = E.hzPista(L, 2);
+        if (P1.lag !== L.lag || P1.hitzak || P2.luzera !== L.eu.replace(/\s+/g, '').length || P2.hitzak[0].filter(Boolean).some(ch => lc2(ch) !== L.l)) bad.push('pistas ' + L.eu);
+        const A = E.hzAzalpena(L), S = A.esaldia;
+        if (!A.azalpena || A.azalpena.def !== L.def || !S || !S.eu) { bad.push('explicación ' + L.eu); return; }
+        if (!S.testua){ conPz++; const m = E.piezak(S.si)[S.marks[0]]; if (!m || lc2(m[0]).split(/[^a-zñü]+/).indexOf(lc2(S.forma)) < 0) bad.push('pieza marcada ' + L.eu); }
+      });
+    }
+    t.ok(!bad.length, `Azalpenak: ${nL} letras; la definición del EEH con la palabra y su familia tapadas, pista 1 = la explicación fácil, pista 2 = cuántas letras (solo la de la regla a la vista); la buena se acepta y la frase del banco lleva la palabra (${Math.round(conPz / nL * 100)} % con piezas)` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 4).join(' | ') : ''));
   }
   // ── la explicación de cada letra (las dos ruedas) y su frase del banco
   {

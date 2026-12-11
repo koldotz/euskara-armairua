@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Euskara Armairua — Jokoa · orokorra: los juegos de armairua con todas sus fuentes (Mintzamena, Ostalaritza, documentos, Hiztegia), siete juegos nuevos (con Hitz-motorra, Kasuen zuhaitza, Buruko neurona, las lokuzioak y una rueda de letras) y una lista de preparación del examen.">
+<meta name="description" content="Euskara Armairua — Jokoa · orokorra: los juegos de armairua con todas sus fuentes (Mintzamena, Ostalaritza, documentos, Hiztegia), juegos nuevos (con Hitz-motorra, Kasuen zuhaitza, Buruko neurona, las lokuzioak y tres ruedas de letras, una con las definiciones del diccionario EEH) y una lista de preparación del examen.">
 <meta name="theme-color" content="#171B18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -230,6 +230,17 @@ form.hz input{font:17px var(--f-mono);padding:9px 12px;border:1px solid var(--li
 .hz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .hz-opts .jk-opt{justify-content:flex-start;text-align:left;min-width:0;overflow-wrap:anywhere}
 .hz-ob{display:flex;justify-content:center}
+/* Azalpenak: la definición del EEH debajo de la rueda */
+.hz-azd{font:12px var(--f-ui);color:var(--muted);margin-top:4px}
+.hz-def{width:min(100%,560px);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:var(--r);padding:10px 14px;min-width:0}
+.hz-dq{font:500 17px/1.45 var(--f-body);color:var(--ink);margin:0;overflow-wrap:anywhere}
+.hz-dsrc{font:11.5px var(--f-ui);color:var(--muted);margin:6px 0 0}
+.hz-dsrc a,.hz-az .src a{color:inherit}
+.hz-mask{font-family:var(--f-mono);letter-spacing:-.08em;color:var(--sea)}
+.hz-ik{font:12.5px var(--f-ui);color:var(--muted)}
+.hz-lag{font:15px/1.45 var(--f-body);color:var(--ink);max-width:560px}
+.hz-azp{font:15.5px/1.5 var(--f-body);color:var(--ink);margin:4px 0}
+.hz-azp mark{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 2px}
 .hz-azw{width:100%;min-width:0}
 .hz-azw:empty{display:none}
 .hz-az{border-top:1px solid var(--line);padding-top:10px;margin-top:2px;font:14px/1.5 var(--f-ui);color:var(--ink-2);min-width:0}
@@ -378,7 +389,7 @@ body.playing nav.tabs{margin-top:0}
   <header>
     <div class="eyebrow">Tresnak · jokoak</div>
     <h1>Jokoa · orokorra</h1>
-    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además siete juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y Hizkiak, una rueda de letras con palabras, verbos, números y formas declinadas. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
+    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y tres ruedas de letras: Hizkiak (palabras, verbos, números y formas declinadas), Hizki-aukerak (con cuatro opciones) y Azalpenak, con la definición en euskera de Egungo Euskararen Hiztegia y una pista más fácil. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
     <p class="lead">Los juegos del curso siguen en su sitio, en <a href="a1.html#jokoa">A1 · Jokoa</a>.</p>
   </header>
   <nav class="tabs" aria-label="Vistas">
