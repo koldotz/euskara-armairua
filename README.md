@@ -55,6 +55,7 @@ euskara-armairua/
 ├── kasuak-aurkezpena.html            # Neurona · diapositivas de los casos
 ├── bakarka-hiztegia.html (+ .json)   # Léxico de Bakarka 1 y 3 con sus formas (⚠ Claude)
 ├── bakarka-1-sintesia.html, bakarka-3-sintesia.html  # Lecciones de Bakarka 1 y 3 resumidas (⚠ Claude)
+├── bilduma.html    # Hiztegia Mingaina · Euskara bilduma: todos los materiales en una estantería (integrada desde su artifact)
 ├── lan-mahaia.html (+ lan-mahaia/)  # Tresnak · mesa de trabajo: catálogo de todos los ejercicios; Aisa, Ostalaritza y Mintzamena se hacen aquí
 ├── lan-mahaia-udazkena.html  # Tresnak · Lan-mahaia, pestaña Udazkena: fichas de clase de otoño y Arian A1
 ├── jokoa.html      # Tresnak · Jokoa orokorra: 14 juegos y la lista de preparación del examen

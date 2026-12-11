@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Euskara · bilduma — todos los materiales de euskera en una estantería: síntesis de libros, vocabulario, gramática, fichas, ejercicios, la red y los planes, con buscador y filtros.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<title>Euskara · bilduma</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Euskara · bilduma, integrada desde el artifact DusGhaPNh8xSkb5ggxHTvp (11-12-2026) para no depender de él.
+   Una estantería: cada grupo es una balda y cada material una ficha con el color de su grupo.
+   Las fichas con página en armairua se abren aquí; las demás abren el artifact en claude.ai.
+   Colores claros por defecto y oscuros con prefers-color-scheme (sin light-dark(), para navegadores antiguos). */
+:root{color-scheme:light dark;
+  --ground:#F1EEE4;--surface:#FBF9F2;--surface-2:#E7E2D3;--ink:#1E1C17;--ink-2:#46423A;--muted:#6B6558;--line:#DAD3C2;--line-strong:#BDB5A1;
+  --sea:#1F5E4C;--gold:#8A6A19;--plum:#6A4C93;--rose:#9C3D6B;--teal:#1E6E7A;--iron:#B0472B;--olive:#5F6B2E;--blue:#2D5F8B}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#15140F;--surface:#1D1B15;--surface-2:#29261E;--ink:#EDE9DE;--ink-2:#CCC6B7;--muted:#989182;--line:#332F26;--line-strong:#4B4639;
+  --sea:#63C0A0;--gold:#D3AE5A;--plum:#B99BE0;--rose:#E58FB8;--teal:#6CC3CF;--iron:#E08A6B;--olive:#B4C27A;--blue:#8DB6DE}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 "Literata",Georgia,serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:22px 0 10px}
+.crumbs{font:500 12px/1.4 "Work Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 14px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--ink)}
+h1{font:600 clamp(36px,6vw,54px)/1.02 "Fraunces",Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 em{font-style:italic;font-weight:500;color:var(--sea)}
+.lede{font:400 16px/1.55 "Work Sans",system-ui,sans-serif;color:var(--ink-2);max-width:70ch;margin:10px 0 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line-strong);padding:12px 0;margin-top:16px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+input[type=search]{font:400 16px/1 "Work Sans",sans-serif;padding:10px 12px;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface);color:var(--ink);width:min(280px,100%);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13.5px/1 "Work Sans",sans-serif;padding:10px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.count{font:500 13px/1 "Work Sans",sans-serif;color:var(--muted);margin-left:auto}
+.shelf{padding:26px 0 6px}
+.shelf h2{display:flex;align-items:baseline;gap:10px;font:600 24px/1.1 "Fraunces",serif;margin:0 0 4px}
+.shelf h2 small{font:500 13px/1 "Work Sans",sans-serif;color:var(--muted)}
+.shelf .sd{font:400 14px/1.5 "Work Sans",sans-serif;color:var(--muted);margin:0 0 12px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px;padding-bottom:16px;border-bottom:6px solid var(--c);box-shadow:0 1px 0 var(--line-strong)}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:3px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s;min-height:132px}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px -14px rgba(0,0,0,.45);border-color:var(--c)}
+.card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.card b{font:600 17px/1.2 "Fraunces",serif}
+.card p{margin:0;font:400 13.5px/1.45 "Work Sans",sans-serif;color:var(--ink-2);flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 11.5px/1 "Work Sans",sans-serif;color:var(--muted)}
+.tag{padding:3px 7px;border-radius:2px;background:var(--surface-2);color:var(--ink-2)}
+.tag.new{background:var(--c);color:var(--surface)}
+.tag.web{background:transparent;border:1px solid var(--c);color:var(--c)}
+.open{margin-left:auto;color:var(--c);font-weight:600}
+.empty{font:400 15px/1.5 "Work Sans",sans-serif;color:var(--muted);padding:30px 0}
+footer{margin:30px 0 40px;font:400 12.5px/1.5 "Work Sans",sans-serif;color:var(--muted);max-width:90ch}
+footer p{margin:0 0 6px}
+.g-lib{--c:var(--sea)}.g-hiz{--c:var(--teal)}.g-gra{--c:var(--gold)}.g-fit{--c:var(--rose)}.g-ari{--c:var(--iron)}.g-sar{--c:var(--plum)}.g-pla{--c:var(--olive)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="crumbs" aria-label="Ruta"><a href="index.html">Euskara Armairua</a><span aria-hidden="true">/</span><a href="index.html#hiztegiak">Hiztegia Mingaina</a><span aria-hidden="true">/</span><span>Bilduma</span></nav>
+    <h1>Euskara <em>bilduma</em></h1>
+    <p class="lede">Todos los materiales de euskera en un sitio: elige una balda o busca por título y abre la ficha. Las que llevan «armairua» se abren aquí mismo; las que llevan «claude.ai ↗» abren el artifact original en otra pestaña.</p>
+  </header>
+</div>
+<div class="bar"><div class="wrap">
+  <input type="search" id="q" placeholder="Buscar: casos, A2, verbos…" aria-label="Buscar en los materiales">
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por grupo"></div>
+  <span class="count" id="count" aria-live="polite"></span>
+</div></div>
+<main class="wrap" id="main"></main>
+<div class="wrap"><footer>
+  <p>Los artifacts de claude.ai solo se abren para quien no es su autor si están compartidos como públicos. Las descripciones con «*» se dedujeron del título o de su descripción, sin abrir el contenido.</p>
+  <p>&#9888; Claude · por contrastar: fichas, resúmenes y explicaciones preparados por Claude, sin revisar todavía por un hablante.</p>
+</footer></div>
+
+<script>
+(function(){
+  // [id, nombre, descripción]
+  var G = [
+    ['lib', 'Síntesis de libros', 'Los libros resumidos lección a lección, con la rama, las fichas y las tablas.'],
+    ['hiz', 'Vocabulario', 'Diccionarios y cajas de palabras.'],
+    ['gra', 'Gramática', 'Casos, verbos y auxiliares explicados.'],
+    ['fit', 'Fichas y conversación', 'Temas del A1 para hablar de ti y de tu pueblo.'],
+    ['ari', 'Ejercicios', 'Cuadernos y mesas de trabajo.'],
+    ['sar', 'La red · Buruko neurona', 'El motor que conecta árbol, diccionario y contexto para montar frases.'],
+    ['pla', 'Planificación e informes', 'Plan de estudio y cobertura.']
+  ];
+  // [grupo, título, artifact, descripción, nivel, nuevo, página en armairua (si la hay)]
+  var A = [
+    ['lib', 'A2 bilduma · síntesis', 'NRCwkSANJa3xrfwSLYao9E', 'Tus 8 documentos A2 en 9 lecciones: describir lugares, ZEREZ y NORENTZAT, gustos, opinión, sintéticos, repaso del verbo, el examen A2 y textos breves.', 'A2', 1, ''],
+    ['lib', 'Bakarka 3 · síntesis', '6vNeXq6GBbJVDWehBMmJoZ', '9 lecciones centradas en el verbo: auxiliares nor-nori-nork y nor-nork, relativo, causales, concesivas, condicionales y sufijos.', 'A2', 0, 'bakarka-3-sintesia.html'],
+    ['lib', 'Bakarka 1 · síntesis', 'Ps5ia2R6FHRuG7rDKPcJhY', '14 lecciones con teoría, trampas, glosario, diálogos y lecturas, y tablas de casos y verbos.', 'A1', 0, 'bakarka-1-sintesia.html'],
+    ['hiz', 'Bakarka · hiztegia', 'MuSaLbS1TWnkcYmhh14X4N', '2.342 palabras de Bakarka 1 y 3 con sus formas, categorías y subcategorías explicadas en tres tonos.', 'A1-A2', 0, 'bakarka-hiztegia.html'],
+    ['hiz', 'Hitzen Kutxa', 'LDPHKejvfu4CFUbnHZsqqt', 'Las palabras del A1 por temas, con tarjetas.', 'A1', 0, 'a1.html#hiztegia'],
+    ['gra', 'Kasuen zuhaitza', '4QV4TTtHHzWCoYDPhKAbDm', 'El árbol de los casos: 5 familias, cada caso con sus verbos y frases.', 'A1', 0, 'kasuen-zuhaitza.html'],
+    ['gra', 'Gramatika sakonean', 'Cmb2XurSJHhdVzAWhtZ5nC', 'Los 13 casos, determinantes, posposiciones, auxiliares, sintéticos, tiempos, sufijos y adverbios, con ejercicios.', 'A1', 0, 'gramatika-sakonean.html'],
+    ['gra', 'Euskararen Geruzak', '7YfBJqkVRDy7NJxcCDx54F', 'La gramática del A1 por capas.', 'A1', 0, 'geruzak.html'],
+    ['gra', 'Aditz trinkoen sarea', 'RAdFhf57jZQgW6NbGuWJo1', 'Los verbos sintéticos en forma de red*.', 'A1-A2', 0, ''],
+    ['fit', 'Nire herria', '6FapFZiPSA2VPF3gerYTiR', 'Los ocho casos con el pueblo como tema: respuestas modelo, plano y ejercicios.', 'A1', 0, 'nire-herria.html'],
+    ['fit', 'Nor naiz?', 'Lb8BcM7HF2J9zQeJG9Wujm', 'Presentarse: nombre, origen, edad, gustos y familia.', 'A1', 0, 'nor-naiz.html'],
+    ['fit', 'Kasuak · Nire herria', 'T24wv26pDyCt4FPCFEHHxx', 'Presentación en diapositivas de los casos con el pueblo.', 'A1', 0, 'kasuak-aurkezpena.html'],
+    ['fit', 'Esaldi-eraikitzailea', 'V5y7xg9jgmNi7mHfCfjsmG', 'Constructor de frases: 14 situaciones en afirmativa, negativa y pregunta.', 'A1', 0, 'esaldi-eraikitzailea.html'],
+    ['ari', 'Ariketen Koadernoa', 'EGghYWoL9PUgP8DMQjkyZb', 'Cuaderno de ejercicios del A1.', 'A1', 0, 'a1.html#koadernoa'],
+    ['ari', 'Lan-mahaia', 'ByiKayxgoj2wbzWAZrUFav', 'Mesa de trabajo con 1.158 ejercicios de Aisa 1–20, sin audio*.', 'A1-A2', 0, 'lan-mahaia.html'],
+    ['ari', 'Lan mahaia · Udazkena', '2TSnRDLbT3aUGvpESGNfag', 'Versión de otoño de la mesa de trabajo*.', 'A1-A2', 0, 'lan-mahaia-udazkena.html'],
+    ['sar', 'Buruko neurona', 'Nj3GTMjEUHeNZidgXwULjw', 'Creas un contexto, la red se enciende, montas frases con piezas y el motor las analiza.', 'A1', 0, 'buruko-neurona.html'],
+    ['sar', 'Sarea mintzatzen', 'JYXU7exDEJoJj8xtjdXTzz', 'Mejora de la red en tres planos, con entrada de texto libre.', 'A1', 0, 'sarea-mintzatzen.html'],
+    ['sar', 'Sarea lotuta', 'DByChRn1UNKkrZJyxF9qgy', 'Maqueta de la red conectada de punta a punta, con los casos en tres capas.', 'A1', 0, ''],
+    ['sar', 'Sare neuronala eta puzzlea', '3Urh1QW41ZMQnoSyv81szX', 'Seis vistas de la red y del puzzle de la redacción.', 'A1', 0, ''],
+    ['sar', 'Sarearen burmuina', 'RMKSV5N5qXJAE8sMXH7uZf', 'Las 2.342 palabras como neuronas en 3D.', 'A1', 0, ''],
+    ['sar', 'Hiru zutabeen sarea', 'BQWZLqFwj5HL6Fn8BN6iPN', 'Propuesta para unir el árbol, el Hiztegia y la red.', 'A1', 0, ''],
+    ['sar', 'Hitz-motorra · nueva agrupación', 'YTaGQRsjCacEhswj6qYvZD', 'Verbos por significado y auxiliar, y sustantivos por patrón de declinación.', 'A1', 0, ''],
+    ['pla', 'Euskara Armairua · A1', '45U958FeMok6eLz1mgnNHb', 'La web del A1, con perfil y progreso.', 'A1', 0, 'a1.html'],
+    ['pla', 'Hogeita Zortzi Egun', '42TtV6pMznkmsvvj1nFi3p', 'Plan de 28 días hacia el A1.', 'A1', 0, 'a1.html#egutegia'],
+    ['pla', 'Armairua · mapa de cobertura', 'VyhEXirM2YNwPcZ9bdXxbU', 'Qué cubre Armairua frente al currículo, del A1 al C1.', 'A1-C1', 0, ''],
+    ['pla', 'Frases de los documentos · informe', 'YLqFyY514gComrqBTpPE7p', 'Qué frases se añadieron a Hitz-motorra y de dónde salen.', '—', 0, '']
+  ];
+  window.BILDUMA = { G: G, A: A };
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  var S = { g:'all', q:'' };
+  function fromHash(){ var h = location.hash.slice(1); S.g = G.some(function(g){ return g[0] === h; }) ? h : 'all'; }
+  function chips(){
+    $('#chips').innerHTML = '<button type="button" class="chip" data-g="all" aria-pressed="' + (S.g === 'all') + '">Todo</button>' +
+      G.map(function(g){ return '<button type="button" class="chip g-' + g[0] + '" data-g="' + g[0] + '" aria-pressed="' + (S.g === g[0]) + '"><i></i>' + esc(g[1]) + '</button>'; }).join('');
+  }
+  function card(a){
+    var web = !!a[6];
+    return '<a class="card" href="' + (web ? esc(a[6]) : 'https://claude.ai/artifact/' + a[2]) + '"' + (web ? '' : ' target="_blank" rel="noopener"') + '>' +
+      '<b>' + esc(a[1]) + '</b><p>' + esc(a[3]) + '</p><span class="meta"><span class="tag">' + esc(a[4]) + '</span>' + (a[5] ? '<span class="tag new">Nuevo</span>' : '') +
+      (web ? '<span class="tag web">armairua</span>' : '') + '<span class="open">' + (web ? 'Abrir →' : 'claude.ai ↗') + '</span></span></a>';
+  }
+  function render(){
+    var q = norm(S.q), n = 0;
+    var html = G.filter(function(g){ return S.g === 'all' || S.g === g[0]; }).map(function(g){
+      var items = A.filter(function(a){ return a[0] === g[0] && (!q || norm(a[1] + ' ' + a[3] + ' ' + a[4]).indexOf(q) >= 0); });
+      n += items.length;
+      if (!items.length) return '';
+      return '<section class="shelf g-' + g[0] + '" id="balda-' + g[0] + '"><h2>' + esc(g[1]) + ' <small>' + items.length + '</small></h2><p class="sd">' + esc(g[2]) + '</p><div class="grid">' + items.map(card).join('') + '</div></section>';
+    }).join('');
+    $('#main').innerHTML = html || '<p class="empty">No hay materiales con esa búsqueda.</p>';
+    $('#count').textContent = n + (n === 1 ? ' material' : ' materiales');
+  }
+  $('#chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-g]'); if (!b) return;
+    S.g = b.dataset.g;
+    try { history.replaceState(null, '', S.g === 'all' ? location.pathname : '#' + S.g); } catch (err) {}
+    chips(); render();
+  });
+  $('#q').addEventListener('input', function(e){ S.q = e.target.value; render(); });
+  window.addEventListener('hashchange', function(){ fromHash(); chips(); render(); });
+  // el filtro del enlace (#hiz, #sar…) también vale para la comprobación de anclas de las pruebas
+  window.ARMAIRUA_HASH_OK = function(h){ return h === 'all' || G.some(function(g){ return g[0] === h; }); };
+  fromHash(); chips(); render();
+})();
+</script>
+</body>
+</html>
