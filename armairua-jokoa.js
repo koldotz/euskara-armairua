@@ -3,7 +3,8 @@
    · Lokuzioak · Gurpila: las opciones alrededor de la pieza fija (un anillo).
    · Hizkiak: la rueda entera es una pregunta; cada letra se corrige al
      momento (E.hizkia), las pasadas vuelven al final y el tiempo es opcional
-     (armairua-jokoa-ui · hzT). No vuelve como fallo ni pasa sola.
+     (armairua-jokoa-ui · hzT). No vuelve como fallo ni pasa sola. Cada letra
+     tiene dos pistas que se piden por orden con 💡 o «?» (hzPista).
    · La siguiente pregunta se prepara mientras lees la corrección: «Hurrengoa →»
      (o Intro) la pone al momento. Al acertar puede pasar sola (≈1 s, se puede
      apagar); al fallar espera a que la leas. No hay temporizadores fijos.
@@ -286,17 +287,18 @@
   function hzClue(L){ return L.c === 'kasu' ? L.q + ' (' + L.es + ') · ' + L.sub : L.c === 'zenb' ? L.q : '«' + L.q + '»'; }
   function hzHtml(it){
     var n = it.letrak.length;
-    it._st = it.letrak.map(function(){ return ''; }); it._a = it.letrak.map(function(){ return ''; }); it._seen = it.letrak.map(function(){ return false; });
+    it._st = it.letrak.map(function(){ return ''; }); it._a = it.letrak.map(function(){ return ''; }); it._seen = it.letrak.map(function(){ return false; }); it._p = it.letrak.map(function(){ return 0; });
     it._i = 0; it._seen[0] = true; it._t = +UI.hzT || 0; it._left = it._t;
     var bubbles = it.letrak.map(function(L, i){
       var ang = -Math.PI / 2 + i * 2 * Math.PI / n, x = 50 + 44 * Math.cos(ang), y = 50 + 44 * Math.sin(ang);
       return '<span class="hz-l" data-hl="' + i + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%" aria-hidden="true">' + esc(L.l) + '</span>';
     }).join('');
     return '<div class="hz-wrap"><div class="hz-wheel">' + bubbles + '<div class="hz-c" id="hzc" aria-live="polite"></div></div>' +
+      '<div class="hz-pista" id="hzpista" aria-live="polite"></div>' +
       '<form class="hz" autocomplete="off"><input type="text" id="hz" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Tu respuesta para esta letra" placeholder="escribe y pulsa Intro"><button type="submit" class="btn primary">Egiaztatu</button><button type="button" class="btn" data-a="hz-pasa" title="También: Intro con la casilla vacía">Pasa ⏭</button></form>' +
       '<p class="hz-fb" id="hzfb" aria-live="polite"></p>' +
       '<div class="hz-bar"><span id="hzcnt"></span><label class="hz-tl">⏱ <select id="hzT" aria-label="Tiempo para la rueda">' + HZ_TIME.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === it._t ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select> <b id="hzclock"></b></label><button type="button" class="btn small" data-a="hz-amaitu">Terminar la rueda</button></div>' +
-      '<p class="jk-hint">Una pista por letra: la respuesta empieza por esa letra o, si lo pone, la contiene. Escribe la forma de diccionario (etxe, jan) o la forma declinada que se pide. Intro con la casilla vacía para pasar: las pasadas vuelven al final.</p></div>';
+      '<p class="jk-hint">Una definición por letra: la respuesta empieza por esa letra o, si lo pone, la contiene. Escribe la forma de diccionario (etxe, jan) o la forma declinada que se pide. Si no te sale, 💡 (o la tecla ?) da dos pistas, una detrás de otra: otra letra que lleva y cuántas letras tiene. Intro con la casilla vacía para pasar: las pasadas vuelven al final.</p></div>';
   }
   function hzCenter(it){
     var L = it.letrak[it._i], c = $('hzc'); if (!c) return;
@@ -304,8 +306,32 @@
       '<span class="hz-q">' + (L.c === 'kasu' ? '<b>' + esc(L.q) + '</b> <small>(' + esc(L.es) + ')</small><br><small>' + esc(L.sub) + '</small>' : L.c === 'zenb' ? '<b class="hz-n">' + esc(L.q) + '</b>' : '«' + esc(L.q) + '»') +
       (L.cl && L.c !== 'zenb' ? ' <span class="cl" title="Traducción de Claude">⚠</span>' : '') + '</span>';
     document.querySelectorAll('#q .hz-l').forEach(function(b, i){ b.classList.toggle('cur', i === it._i); });
+    hzPistaRender(it);
     var ok = 0, no = 0, pa = 0; it._st.forEach(function(x){ if (x === 'ok') ok++; else if (x === 'no') no++; else if (x === 'pasa') pa++; });
     $('hzcnt').innerHTML = '<b class="okc">✓ ' + ok + '</b> · <b class="noc">✗ ' + no + '</b> · ⏭ ' + pa + ' · quedan ' + (it.letrak.length - ok - no);
+  }
+  // las dos pistas de la letra que está en el centro: se piden una detrás de otra y se quedan si la letra vuelve
+  function hzPistaRender(it){
+    var el = $('hzpista'); if (!el) return;
+    var L = it.letrak[it._i], n = it._p[it._i] || 0, P = E.hzPista(L, n), h = '';
+    if (n >= 1) h += '<p class="hz-px">💡 ' + (P.x ? 'También lleva la <b>' + esc(P.x.toUpperCase()) + '</b>' : 'No lleva ninguna otra letra') + '</p>';
+    if (n >= 2){
+      var max = 0, said = [];
+      P.hitzak.forEach(function(w){ max = Math.max(max, w.length); said.push(w.map(function(ch){ return ch ? ch.toUpperCase() : 'hueco'; }).join(', ')); });
+      h += '<div class="hz-pt" role="img" aria-label="' + esc(P.luzera + ' letras: ' + said.join('; espacio; ')) + '">' +
+        P.hitzak.map(function(w){ return '<span class="hz-pw">' + w.map(function(ch){ return '<i' + (ch ? ' class="on"' : '') + '>' + esc(ch.toUpperCase()) + '</i>'; }).join('') + '</span>'; }).join('') + '</div>' +
+        '<p class="hz-pn">' + P.luzera + ' letras' + (P.hitzak.length > 1 ? ' en ' + P.hitzak.length + ' palabras (' + P.hitzak.map(function(w){ return w.length; }).join(' + ') + ')' : '') + '</p>';
+      el.dataset.max = max;
+    }
+    if (n < 2) h += '<button type="button" class="btn small" data-a="hz-pista" title="También: la tecla ? en la casilla">💡 ' + (n ? 'Pista 2: cuántas letras' : 'Pista 1: una letra más') + '</button>';
+    el.innerHTML = h;
+    var pt = el.querySelector('.hz-pt');     // las palabras largas (kontsumitzailearengandik) encogen para caber en una línea
+    if (pt) pt.style.fontSize = Math.max(10, Math.min(18, Math.floor(el.clientWidth / (+el.dataset.max * 1.24)))) + 'px';
+  }
+  function hzPista(){
+    var it = G && G.it; if (!it || it.mota !== 'hizkiak' || G.done) return;
+    if ((it._p[it._i] || 0) < 2){ it._p[it._i]++; hzPistaRender(it); }
+    var inp = $('hz'); if (inp) inp.focus({ preventScroll:true });
   }
   function hzClock(it){
     hzStop();
@@ -327,7 +353,8 @@
     if (!txt){ it._st[i] = 'pasa'; fb.innerHTML = '<span class="pa">⏭ ' + esc(L.l.toUpperCase()) + ': pasada, vuelve al final.</span>'; }
     else {
       var r = E.hizkia(L, txt); it._a[i] = txt; it._st[i] = r.ok ? 'ok' : 'no';
-      fb.innerHTML = r.ok ? '<span class="okc">✓ ' + esc(L.l.toUpperCase()) + ' · ' + esc(L.eu) + '</span>'
+      var pz = it._p[i] ? ' <small>(con ' + (it._p[i] === 1 ? '1 pista' : '2 pistas') + ')</small>' : '';
+      fb.innerHTML = r.ok ? '<span class="okc">✓ ' + esc(L.l.toUpperCase()) + ' · ' + esc(L.eu) + pz + '</span>'
                           : '<span class="noc">✗ ' + esc(L.l.toUpperCase()) + ': era <b>' + esc(L.eu) + '</b>' + (r.gertu ? ' (casi)' : '') + ' · has escrito «' + esc(txt) + '»</span>';
     }
     hzMark(i); $('hz').value = '';
@@ -338,7 +365,7 @@
   function hzEnd(){
     var it = G && G.it; if (!it || it.mota !== 'hizkiak' || G.done) return;
     hzStop();
-    answer(it.letrak.map(function(L, i){ return { a: it._st[i] === 'ok' || it._st[i] === 'no' ? it._a[i] : '', ikusi: !!it._seen[i] }; }));
+    answer(it.letrak.map(function(L, i){ return { a: it._st[i] === 'ok' || it._st[i] === 'no' ? it._a[i] : '', ikusi: !!it._seen[i], p: it._p[i] || 0 }; }));
   }
 
   // ── respuestas
@@ -356,6 +383,7 @@
       if (act === 'jarraitu'){ if (G && !G.plan && !G.wasPlan){ G.log = []; G.n = G.ok = 0; nextItem(); } else location.hash = 'jokoak'; return; }
       if (act === 'adarra'){ answerAdarra(); return; }
       if (act === 'hz-pasa'){ hzSubmit(''); return; }
+      if (act === 'hz-pista'){ hzPista(); return; }
       if (act === 'hz-amaitu'){ hzEnd(); return; }
       if (act === 'puzzlea'){ answerPuzzle(); return; }
       if (act === 'reset'){ if (confirm('¿Borrar todo el progreso de Jokoa · orokorra? (la lista de preparación vuelve a cero)')){ var st0 = E.fix(null); st0.t = Date.now(); saveSt(st0); renderChecklist(); } return; }   // se guarda vacío, no se borra: así el perfil también vuelve a cero
@@ -388,6 +416,7 @@
     if ($('play').hidden || !G || !G.it) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (e.key === 'Enter' && G.done && tag !== 'select'){ e.preventDefault(); nextItem(); return; }
+    if (e.key === '?' && e.target.id === 'hz' && !G.done){ e.preventDefault(); hzPista(); return; }   // ninguna respuesta lleva «?»
     if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!G.done && /^[1-4]$/.test(e.key)){
       var it = G.it;
@@ -534,8 +563,8 @@
   function fbHtml(it, res, ans){
     if (it.mota === 'hizkiak'){
       var nL = it.letrak.length;
-      return '<div class="verdict ' + (res.ok ? 'ok' : (res.bai >= nL * 0.6 ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Rueda completa: ' : '') + res.bai + ' de ' + nL + ' bien' + (res.huts ? ' · ' + res.huts + ' mal' : '') + (res.pasa ? ' · ' + res.pasa + ' pasadas' : '') + (res.gabe ? ' · ' + res.gabe + ' sin ver' : '') + '</div>' +
-        '<ul class="hz-sum">' + it.letrak.map(function(L, i){ var r = res.emaitzak[i]; return '<li class="' + (r === 1 ? 'ok' : r === 0 ? 'no' : 'pa') + '"><b>' + esc(L.l.toUpperCase()) + '</b>' + esc(L.eu) + ' <small>' + esc(hzClue(L)) + (r === 0 ? ' · has escrito «' + esc(ans[i].a) + '»' : r === -1 ? ' · pasada' : r == null ? ' · sin ver' : '') + '</small></li>'; }).join('') + '</ul>' +
+      return '<div class="verdict ' + (res.ok ? 'ok' : (res.bai >= nL * 0.6 ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Rueda completa: ' : '') + res.bai + ' de ' + nL + ' bien' + (res.huts ? ' · ' + res.huts + ' mal' : '') + (res.pasa ? ' · ' + res.pasa + ' pasadas' : '') + (res.gabe ? ' · ' + res.gabe + ' sin ver' : '') + (res.pistak ? ' · 💡 pistas en ' + res.pistak : '') + '</div>' +
+        '<ul class="hz-sum">' + it.letrak.map(function(L, i){ var r = res.emaitzak[i]; return '<li class="' + (r === 1 ? 'ok' : r === 0 ? 'no' : 'pa') + '"><b>' + esc(L.l.toUpperCase()) + '</b>' + esc(L.eu) + ' <small>' + esc(hzClue(L)) + (r === 0 ? ' · has escrito «' + esc(ans[i].a) + '»' : r === -1 ? ' · pasada' : r == null ? ' · sin ver' : '') + (r != null && ans[i].p ? ' · 💡 ' + ans[i].p : '') + '</small></li>'; }).join('') + '</ul>' +
         '<p class="src">Palabras y traducciones: ' + (E.iragazkiak().iturria === 'denak' ? 'todas las fuentes' : 'la fuente elegida') + ' (las del Hiztegia, ⚠ Claude); formas declinadas: motor de armairua (⚠ Claude).</p>';
     }
     var h = '<div class="verdict ' + (res.ok ? 'ok' : (res.gertu ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Zuzena' : (res.gertu ? '≈ Casi: revisa una letra' : '✗ Ez da hori')) + '</div>';

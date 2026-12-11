@@ -140,10 +140,18 @@ export default async function(t){
         if (!E.hizkia(L, L.eu).ok || E.hizkia(L, 'zzzz').ok) hBad.push('corrección ' + L.eu);
         if (seen.has(a(L.eu))) hBad.push('repetida ' + L.eu); seen.add(a(L.eu));
         if (lv === 0 && L.c === 'kasu') hBad.push('Erraza con forma declinada');
+        // las pistas: 1.ª, otra letra que lleva; 2.ª, el largo con la de la regla y la de la 1.ª en todos sus sitios
+        const w = a(L.eu), others = [...new Set(w)].filter(ch => ch !== L.l);
+        if (L.x ? (L.x === L.l || !w.includes(L.x)) : others.length) hBad.push('pista 1 ' + L.eu + ' → ' + L.x);
+        const P1 = E.hzPista(L, 1), P2 = E.hzPista(L, 2), flat = P2.hitzak.flat();
+        if (P1.hitzak || P1.x !== L.x) hBad.push('pista 1 da de más ' + L.eu);
+        if (P2.luzera !== w.length || flat.length !== w.length || flat.some((ch, j) => (ch ? ch.toLowerCase() : '') !== ([L.l, L.x].includes(w[j]) ? w[j] : ''))) hBad.push('pista 2 ' + L.eu + ' → ' + flat.map(ch => ch || '_').join(''));
+        if (L.arau === 'hasi' && !flat[0]) hBad.push('pista 2 sin la inicial ' + L.eu);
+        if (P2.hitzak.length !== L.eu.trim().split(/\s+/).length) hBad.push('pista 2 palabras ' + L.eu);
       });
     }
   }
-  t.ok(!hBad.length, `Hizkiak: ${hN} ruedas de 20–21 letras; cada respuesta empieza por su letra o la contiene, sin repetirse, y la buena se acepta` + (hBad.length ? ' — ' + hBad.slice(0, 3).join(' | ') : ''));
+  t.ok(!hBad.length, `Hizkiak: ${hN} ruedas de 20–21 letras; cada respuesta empieza por su letra o la contiene, sin repetirse, y la buena se acepta; la pista 1 da otra letra que lleva y la pista 2 el largo con las letras conocidas en su sitio` + (hBad.length ? ' — ' + hBad.slice(0, 3).join(' | ') : ''));
   {
     E.iragazi({ maila: 'B1', iturria: 'denak' });
     const q = E.galdera('hizkiak', 1);
@@ -152,6 +160,8 @@ export default async function(t){
     let s2 = E.erregistratu(E.fix(null), q, r);
     const touched = q.letrak.slice(0, 8).flatMap(L => L.tags).filter(tg => !/^w:/.test(tg)), unseen = q.letrak.slice(8).flatMap(L => L.tags).filter(tg => !/^w:/.test(tg) && !touched.includes(tg));
     t.ok(r.bai === 5 && r.huts === 2 && r.pasa === 1 && r.gabe === q.letrak.length - 8 && unseen.every(tg => !s2.el[tg]), 'Hizkiak: la rueda cuenta bien, mal, pasadas y sin ver; las letras que no llegaron a salir no cuentan en la lista');
+    const ansP = ans.map((x, i) => Object.assign({}, x, { p: i === 0 ? 2 : i === 5 ? 1 : i === 9 ? 2 : 0 })), rP = E.zuzendu(q, ansP);
+    t.ok(rP.bai === 5 && rP.huts === 2 && rP.pistak === 2, 'Hizkiak: acertar con pista sigue contando como bien, y el resumen cuenta las letras con pista (no las que no salieron)');
   }
 
   // ── la lista de preparación

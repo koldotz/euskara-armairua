@@ -27,7 +27,9 @@ const ANSWER = `function(ok){
     q('#q .leaf[data-leaf="' + leaf + '"]').click(); if (it.aukeraZ) q('#q [data-z="' + (it.ok.z || 'sg') + '"]').click(); return it.mota;
   }
   if (it.mota === 'adarra'){
-    var g = Object.keys(it.taula).filter(function(x){ return (it.taula[x] || '').toLowerCase() === it.ok.f.toLowerCase(); })[0], k2 = g.indexOf('.') >= 0 ? g.split('.')[1] : g, z = g.indexOf('.') >= 0 ? g.split('.')[0] : '';
+    // la casilla exacta primero: una forma puede estar en dos (jantziak = NORK singular y NOR plural) y con el número fijo valdría solo la suya
+    var exact = (it.ok.z ? it.ok.z + '.' : '') + it.ok.k, same = function(x){ return (it.taula[x] || '').toLowerCase() === it.ok.f.toLowerCase(); };
+    var g = same(exact) ? exact : Object.keys(it.taula).filter(same)[0], k2 = g.indexOf('.') >= 0 ? g.split('.')[1] : g, z = g.indexOf('.') >= 0 ? g.split('.')[0] : '';
     if (!ok){ var other = Object.keys(it.taula).filter(function(x){ return (it.taula[x] || '').toLowerCase() !== it.ok.f.toLowerCase() && (x.indexOf('.') < 0 ? '' : x.split('.')[0]) === (it.zFixed == null ? z : it.zFixed); })[0]; if (other){ k2 = other.indexOf('.') >= 0 ? other.split('.')[1] : other; } }
     q('#q .leaf[data-leaf="' + k2 + '"]').click(); if (it.zFixed == null && z) q('#q [data-z="' + z + '"]').click();
     q('#q [data-a="adarra"]').click(); return it.mota;
@@ -130,6 +132,42 @@ export default async function(t){
   await p.ev(`(function(){ var s = document.getElementById('hzT'); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles:true })); })()`);
   await p.ev(`document.querySelector('#q [data-a="hz-amaitu"]').click()`); await p.sleep(100);
   t.ok(await p.ev(`JOKOA_UI.G().done && /sin ver/.test(document.getElementById('fb').textContent)`), 'Hizkiak: «Terminar la rueda» corrige lo hecho y marca las letras sin ver');
+  // las dos pistas, una detrás de otra; se quedan si la letra vuelve y la siguiente letra empieza sin ellas
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiak-1'`); await p.sleep(250);
+  const pz = JSON.parse(await p.ev(`(function(){
+    var it = JOKOA_UI.G().it, q = function(s){ return document.querySelector(s); }, first = it._i, L = it.letrak[first], o = {};
+    var btn = function(){ var b = q('#hzpista [data-a="hz-pista"]'); return b ? b.textContent : ''; };
+    o.b0 = btn(); o.px0 = !!q('#hzpista .hz-px');
+    q('#hzpista [data-a="hz-pista"]').click();
+    o.px = (q('#hzpista .hz-px') || {}).textContent || ''; o.x = L.x; o.b1 = btn(); o.pt1 = !!q('#hzpista .hz-pt');
+    q('#hz').dispatchEvent(new KeyboardEvent('keydown', { key:'?', bubbles:true }));
+    var cells = [].slice.call(document.querySelectorAll('#hzpista .hz-pt i'));
+    o.n = cells.length; o.len = L.eu.replace(/\\s+/g, '').length; o.pat = cells.map(function(c){ return c.textContent || '_'; }).join('');
+    o.want = L.eu.replace(/\\s+/g, '').split('').map(function(ch){ return [L.l, L.x].indexOf(ch.toLowerCase()) >= 0 ? ch.toUpperCase() : '_'; }).join('');
+    o.b2 = btn(); o.pn = (q('#hzpista .hz-pn') || {}).textContent || ''; o.focus = document.activeElement && document.activeElement.id;
+    q('#hz').value = ''; q('#q form.hz').requestSubmit();
+    o.next = !q('#hzpista .hz-px') && /Pista 1/.test(btn());
+    var guard = 0; while (!JOKOA_UI.G().done && it._i !== first && guard++ < 40){ q('#hz').value = it.letrak[it._i].eu; q('#q form.hz').requestSubmit(); }
+    o.back = it._i === first && document.querySelectorAll('#hzpista .hz-pt i').length === o.n;
+    q('#hz').value = L.eu; q('#q form.hz').requestSubmit();
+    o.fbP = /con 2 pistas/.test(q('#hzfb').textContent) || (JOKOA_UI.G().done);
+    if (!JOKOA_UI.G().done) q('#q [data-a="hz-amaitu"]').click();
+    o.verd = (q('#fb .verdict') || {}).textContent || ''; o.sum = [].slice.call(document.querySelectorAll('#fb .hz-sum li')).filter(function(li){ return /💡 2/.test(li.textContent); }).length;
+    return JSON.stringify(o);
+  })()`));
+  t.ok(/Pista 1/.test(pz.b0) && !pz.px0 && pz.px.indexOf(pz.x.toUpperCase()) >= 0 && /Pista 2/.test(pz.b1) && !pz.pt1, 'Hizkiak · pista 1: al pedirla dice otra letra que lleva la respuesta, y el botón pasa a la pista 2 (' + pz.px.trim() + ')');
+  t.ok(pz.n === pz.len && pz.pat === pz.want && !pz.b2 && /letras/.test(pz.pn) && pz.focus === 'hz', 'Hizkiak · pista 2 (también con «?»): una casilla por letra, con la de la regla y la de la pista 1 en su sitio; no hay más pistas y el cursor sigue en la casilla (' + pz.pat + ' · ' + pz.pn + ')' + (pz.n === pz.len && pz.pat === pz.want && !pz.b2 && pz.focus === 'hz' ? '' : ' — ' + JSON.stringify({ n: pz.n, len: pz.len, want: pz.want, b2: pz.b2, focus: pz.focus })));
+  t.ok(pz.next && pz.back && pz.fbP && /pistas en 1/.test(pz.verd) && pz.sum === 1, 'Hizkiak: la siguiente letra empieza sin pistas, la letra pasada vuelve con las suyas y el resumen marca la letra hecha con pista' + (pz.next && pz.back ? '' : ' — ' + JSON.stringify(pz)));
+  {
+    await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiak-1'`); await p.sleep(250);
+    const two = JSON.parse(await p.ev(`(function(){
+      var it = JOKOA_UI.G().it, L = it.letrak[it._i], b = document.querySelector('#hzpista');
+      L.eu = 'berrogeita hamahiru'; L.l = 'h'; L.x = 'r'; it._p[it._i] = 1; b.querySelector('[data-a="hz-pista"]').click();
+      return JSON.stringify({ w: [].slice.call(b.querySelectorAll('.hz-pw')).map(function(w){ return [].slice.call(w.querySelectorAll('i')).map(function(c){ return c.textContent || '_'; }).join(''); }), pn: (b.querySelector('.hz-pn') || {}).textContent });
+    })()`));
+    t.ok(two.w.join(' ') === '__RR______ H___H_R_' && /18 letras en 2 palabras \(10 \+ 8\)/.test(two.pn), 'Hizkiak · pista 2 con dos palabras: cada palabra va aparte y se dice el largo de cada una (' + two.w.join(' ') + ' · ' + two.pn + ')');
+  }
+  if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiak-1'`); await p.sleep(250); await p.ev(`(function(){ var b = document.querySelector('#hzpista [data-a="hz-pista"]'); b.click(); document.querySelector('#hzpista [data-a="hz-pista"]').click(); })()`); await p.sleep(100); await p.shot(path.join(shots, 'hizkiak-pistak.png')); }
 
   // ── progreso guardado y lista de preparación
   const st = JSON.parse(await p.ev(`localStorage.getItem('euskara-jokoa-orokorra')`));
@@ -173,6 +211,16 @@ export default async function(t){
     await m.ev(`location.hash = 'jokoak'`); await m.sleep(150); await m.ev(`location.hash = 'j-hizkiak-1'`); await m.sleep(250);
     const fit = JSON.parse(await m.ev(`(function(){ var w = document.querySelector('#q .hz-wheel').getBoundingClientRect(), ls = [...document.querySelectorAll('#q .hz-l')].map(function(b){ return b.getBoundingClientRect(); }); return JSON.stringify({ w: w.width, out: ls.filter(function(r){ return r.left < 0 || r.right > document.documentElement.clientWidth; }).length, n: ls.length }); })()`));
     t.ok(fit.n >= 20 && fit.out === 0, 'a 320 px la rueda de Hizkiak cabe entera (' + Math.round(fit.w) + ' px, ' + fit.n + ' letras)');
+    // la pista 2 de la respuesta más larga posible (24 letras) cabe en una línea
+    const longw = JSON.parse(await m.ev(`(function(){
+      var it = JOKOA_UI.G().it, L = it.letrak[it._i], b = document.querySelector('#hzpista');
+      L.eu = 'kontsumitzailearengandik'; L.l = 'k'; L.x = 'r'; it._p[it._i] = 1;     // como si ya hubiera pedido la 1.ª: el clic pide la 2.ª
+      b.querySelector('[data-a="hz-pista"]').click();
+      var pt = b.querySelector('.hz-pt').getBoundingClientRect(), cells = [].slice.call(b.querySelectorAll('.hz-pt i')).map(function(c){ return c.getBoundingClientRect(); });
+      return JSON.stringify({ n: cells.length, lines: new Set(cells.map(function(r){ return Math.round(r.top); })).size, out: pt.right > document.documentElement.clientWidth || pt.left < 0, fs: parseFloat(getComputedStyle(b.querySelector('.hz-pt')).fontSize), sw: document.documentElement.scrollWidth - document.documentElement.clientWidth });
+    })()`));
+    if (shots) { await m.ev(`document.getElementById('hzpista').scrollIntoView({ block:'center' })`); await m.sleep(100); await m.shot(path.join(shots, 'movil-hizkiak-pistak.png')); }
+    t.ok(longw.n === 24 && longw.lines === 1 && !longw.out && longw.sw <= 0 && longw.fs >= 10, 'a 320 px la pista 2 de kontsumitzailearengandik (24 letras) cabe en una línea (' + longw.fs + ' px)' + (longw.lines === 1 ? '' : ' — ' + JSON.stringify(longw)));
   }
   if (shots) { await m.ev(`location.hash = 'j-adarra-2'`); await m.sleep(250); await m.shot(path.join(shots, 'movil-adarra.png')); await m.ev(`location.hash = 'j-hizkiak-1'`); await m.sleep(250); await m.shot(path.join(shots, 'movil-hizkiak.png')); await m.ev(`location.hash = 'j-lokuzioak-0'`); await m.sleep(250); await m.shot(path.join(shots, 'movil-gurpila.png')); }
   t.ok(!m.errs.length, 'móvil: sin errores de JavaScript' + (m.errs.length ? ' — ' + m.errs.slice(0, 2).join(' | ') : ''));

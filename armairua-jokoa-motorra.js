@@ -19,6 +19,8 @@
    · Hizkiak: una rueda con una pista por letra (palabra, verbo, número o forma
      declinada) que empieza por esa letra o la contiene. Toda la rueda es una
      sola pregunta: E.hizkia() corrige cada letra y E.zuzendu() la rueda entera.
+     Cada letra tiene dos pistas, por orden (E.hzPista): otra letra que lleva la
+     respuesta y, después, cuántas letras tiene, con las conocidas en su sitio.
 
    El progreso es una lista de comprobación para preparar el examen, sin puntos ni
    insignias: cada elemento (caso, tiempo, marco del auxiliar, persona, destreza de
@@ -393,7 +395,20 @@
       } else {
         var t = D.FT[sd.ti]; o.q = t[0]; o.sub = KAS[sd.kk].qw + (sd.z ? ' · ' + ZENB_LBL[sd.z] : ''); o.eu = sd.a; o.es = t[1]; o.cl = 1; o.k = sd.kk; o.ok = [sd.a];
       }
+      // la letra de la 1.ª pista: otra que también lleva la respuesta, elegida ya al montar la rueda (si la letra vuelve, la pista es la misma)
+      var bes = []; hzN(o.eu).split('').forEach(function(ch){ if (ch !== l && bes.indexOf(ch) < 0) bes.push(ch); });
+      o.x = bes.length ? pick(bes) : '';
       return o;
+    }
+    // las dos pistas de una letra, por orden: 1 = otra letra que lleva · 2 = cuántas letras tiene, con la de la regla y la de la 1.ª en su sitio
+    function hzPista(L, n){
+      var out = { x: L.x || '' };
+      if (n >= 2){
+        var known = {}; known[L.l] = 1; if (L.x) known[L.x] = 1;
+        out.hitzak = String(L.eu).trim().split(/\s+/).map(function(w){ return w.split('').map(function(ch){ return known[lc(ch)] ? ch : ''; }); });
+        out.luzera = hzN(L.eu).length;
+      }
+      return out;
     }
     function hzPick(P, ix, l, arau, W, used){
       var by = ix[arau][l]; if (!by) return null;
@@ -736,10 +751,12 @@
       }
       if (it.mota === 'lotu') return { ok: (ans || []).every(Boolean), emaitzak: ans };
       if (it.mota === 'hizkiak'){
-        // ans[i] = { a: lo escrito ('' si se pasó), ikusi: la letra llegó a salir } → 1 bien · 0 mal · -1 pasada · null sin ver
+        // ans[i] = { a: lo escrito ('' si se pasó), ikusi: la letra llegó a salir, p: pistas pedidas (0–2) } → 1 bien · 0 mal · -1 pasada · null sin ver
+        // las pistas no cambian la corrección: una letra acertada con pista cuenta como bien; solo se dice en el resumen
         var em = it.letrak.map(function(L, i){ var a = ans && ans[i]; if (!a || !a.ikusi) return null; if (!a.a) return -1; return hzOk(L, a.a) ? 1 : 0; });
         var bai = em.filter(function(r){ return r === 1; }).length, huts = em.filter(function(r){ return r === 0; }).length, pas = em.filter(function(r){ return r === -1; }).length;
-        return { ok: bai === em.length, emaitzak: em, bai: bai, huts: huts, pasa: pas, gabe: em.length - bai - huts - pas };
+        var pis = it.letrak.filter(function(L, i){ var a = ans && ans[i]; return a && a.ikusi && a.p > 0; }).length;
+        return { ok: bai === em.length, emaitzak: em, bai: bai, huts: huts, pasa: pas, gabe: em.length - bai - huts - pas, pistak: pis };
       }
       return { ok:false };
     }
@@ -853,7 +870,7 @@
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
       iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
       egoeraModua:egoeraModua,
-      zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu, hizkia:hizkia,
+      zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu, hizkia:hizkia, hzPista:hzPista,
       badu:function(g, lv, tag){ return pool(g, lv).some(function(sd){ return seedHas(sd, tag); }); },
       tokens:tokens, testua:testua, piezak:piezak, mirror:mirror, axOf:axOf, formak:formak, lab:lab, kasuAzalpena:kasuAzalpena, wkey:wkey, hash:hash,
       erregistratu:erregistratu, zerrenda:zerrenda, ahulenak:ahulenak, jokoakFor:jokoakFor, plana:plana, egoera:egoera, fix:fix,
