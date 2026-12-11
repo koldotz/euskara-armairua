@@ -87,7 +87,7 @@ export default async function(t){
   }
   E.iragazi({ maila: 'B1', iturria: 'denak' });
   const empty = E.JOKOAK.flatMap(j => [0, 1, 2].filter(lv => !E.zenbat(j.id, lv)).map(lv => j.id + lv));
-  t.ok(E.JOKOAK.length === 13 && !empty.length, 'con todas las fuentes, los 13 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
+  t.ok(E.JOKOAK.length === 14 && !empty.length, 'con todas las fuentes, los 14 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
   t.ok(!probs.length, `${n} preguntas de todos los juegos, niveles y filtros: opciones sin repetir y la respuesta buena aceptada` + (probs.length ? ' — ' + [...new Set(probs)].slice(0, 4).join(' | ') : ''));
   t.ok(slow === 0, 'cada pregunta se monta en menos de 20 ms (sin análisis en el navegador)');
   const ks = new Set(E._pool('sailkatu', 0).map(s => s.k));
@@ -162,6 +162,75 @@ export default async function(t){
     t.ok(r.bai === 5 && r.huts === 2 && r.pasa === 1 && r.gabe === q.letrak.length - 8 && unseen.every(tg => !s2.el[tg]), 'Hizkiak: la rueda cuenta bien, mal, pasadas y sin ver; las letras que no llegaron a salir no cuentan en la lista');
     const ansP = ans.map((x, i) => Object.assign({}, x, { p: i === 0 ? 2 : i === 5 ? 1 : i === 9 ? 2 : 0 })), rP = E.zuzendu(q, ansP);
     t.ok(rP.bai === 5 && rP.huts === 2 && rP.pistak === 2, 'Hizkiak: acertar con pista sigue contando como bien, y el resumen cuenta las letras con pista (no las que no salieron)');
+  }
+
+  // ── Hizki-aukerak: cuatro opciones por letra, una sola buena; las trampas son del mismo tipo
+  {
+    let bad = [], nL = 0, nOpt = 0, nRule = 0, nTr = 0;
+    for (const maila of ['A1', 'B1']) for (const it of ['denak', 'mz']) {
+      E.iragazi({ maila, iturria: it });
+      for (let lv = 0; lv < 3; lv++) for (let i = 0; i < 12; i++) {
+        const q = E.galdera('hizkiaukerak', lv);
+        if (!q || q.mota !== 'hizkiak' || !q.aukerak || q.letrak.length < 20) { bad.push(`${maila}/${it}/${lv}: sin rueda`); continue; }
+        q.letrak.forEach(L => {
+          nL++; nOpt += L.aukerak.length;
+          const n = x => x.toLowerCase().replace(/\s+/g, '');
+          const good = L.aukerak.filter(o => E.hizkia(L, o).ok);
+          if (L.aukerak.length < 3) bad.push('pocas opciones ' + L.eu + ': ' + L.aukerak.join('/'));
+          if (good.length !== 1 || n(good[0]) !== n(L.eu)) bad.push('buenas ' + L.eu + ': ' + good.join('/'));
+          if (new Set(L.aukerak.map(n)).size !== L.aukerak.length) bad.push('repetidas ' + L.aukerak.join('/'));
+          L.aukerak.forEach((o, k) => {
+            const inf = L.aukInfo[k];
+            if ((n(o) === n(L.eu)) !== (inf === null)) bad.push('info ' + o);
+            if (inf === null) return;
+            nTr++; if (L.arau === 'hasi' ? n(o)[0] === L.l : n(o).includes(L.l)) nRule++;
+            if (L.c === 'kasu') {
+              if (!inf.irak || !inf.irak.length || !E.formak(L.ti).some(f => n(f.f) === n(o))) bad.push('trampa no es del nombre ' + L.q + ': ' + o);
+              if (inf.irak.some(r => r.k === L.k && r.z === L.z)) bad.push('trampa con el mismo caso y número ' + o);
+              if (lv === 1 && inf.irak.every(r => r.z === 'pl')) bad.push('Ertaina con plural ' + o);
+            } else if (L.c === 'zenb') { if (typeof inf.n !== 'number' || inf.n === +L.q) bad.push('número ' + o); }
+            else if (!inf.es || inf.es.toLowerCase() === String(L.es).toLowerCase()) bad.push('misma traducción ' + o + ' = ' + inf.es);
+          });
+        });
+      }
+    }
+    t.ok(!bad.length, `Hizki-aukerak: ${nL} letras con ${(nOpt / nL).toFixed(2)} opciones de media; una sola buena, sin repetir; las trampas son del mismo nombre (otro caso u otro número), del mismo tipo con otro significado o números cercanos; ${Math.round(nRule / nTr * 100)} % cumplen también la regla de la letra` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 4).join(' | ') : ''));
+  }
+  // ── la explicación de cada letra (las dos ruedas) y su frase del banco
+  {
+    let bad = [], nL = 0, conF = 0, berdin = 0, tiempo = 0;
+    const lc2 = x => String(x).toLowerCase();
+    E.iragazi({ maila: 'B1', iturria: 'denak' });
+    for (let lv = 0; lv < 3; lv++) for (let i = 0; i < 20; i++) {
+      const q = E.galdera(i % 2 ? 'hizkiak' : 'hizkiaukerak', lv);
+      q.letrak.forEach(L => {
+        nL++;
+        const A = E.hzAzalpena(L);
+        if (L.c === 'kasu') {
+          const K = A.kasua;
+          if (!K || K.oina + K.amaiera !== L.eu || !lc2(K.lema).startsWith(lc2(K.oina).slice(0, 1)) || K.k !== L.k) bad.push('forma ' + L.eu + ' → ' + (K && K.oina + '+' + K.amaiera));
+          if (L.z && !K.taula.some(x => x.z === L.z && x.f === L.eu)) bad.push('tabla sin la forma ' + L.eu);
+        }
+        if (L.c === 'ad' && !A.aditza) bad.push('verbo sin datos ' + L.eu);
+        if (L.c === 'zenb' && +L.q > 20 && +L.q < 100 && +L.q % 20 && !(A.zenbakia.zatiak && A.zenbakia.zatiak[0].n + A.zenbakia.zatiak[2].n === +L.q)) bad.push('número ' + L.eu);
+        const S = A.esaldia; if (!S) return;
+        conF++; if (S.berdina) berdin++;
+        const a = E.piezak(S.si), m = S.marks.map(j => a[j]);
+        if (!m.length || m.some(x => !x)) { bad.push('frase sin la pieza ' + L.eu); return; }
+        if (L.c === 'kasu' && (m[0][5] !== L.ti || S.berdina !== (lc2(m[0][0]) === lc2(L.eu)))) bad.push('frase de otro nombre ' + L.eu + ' / ' + m[0][0]);
+        if (L.c === 'zenb' && m.map(x => lc2(x[0])).join(' ') !== lc2(L.eu)) bad.push('frase sin el número ' + L.eu);
+        if ((L.c === 'iz' || L.c === 'ad') && !m.some(x => lc2(x[2] || x[0]) === lc2(L.eu) || (x.length > 5 && x[1] !== 'aditza' && lc2(E.D.FT[x[5]][0]) === lc2(L.eu)) || (x[1] === 'aux' && E.axOf(x) && lc2(E.axOf(x)[7]) === lc2(L.eu)))) bad.push('frase sin la palabra ' + L.eu + ' / ' + m.map(x => x[0]).join(' '));
+        const verb = a.some(p => p[1] === 'aux' || p[1] === 'aditza'), T = S.lerroak.find(l => l[0] === 'Tiempo');
+        if (verb !== !!T) bad.push('Tiempo ' + S.eu);
+        if (T) tiempo++;
+        if (S.lerroak.some(l => !l[1] || /undefined|null|NaN/.test(l[1]))) bad.push('línea vacía ' + S.eu + ' ' + JSON.stringify(S.lerroak));
+      });
+    }
+    t.ok(!bad.length, `explicación de ${nL} letras: forma = raíz + terminación, el caso en cada número y, en ${conF} (${Math.round(conF / nL * 100)} %), una frase del banco que lleva esa palabra (${berdin} con la misma forma) con sus líneas Tiempo, Sintaxis y Léxico` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 4).join(' | ') : ''));
+    // la línea Tiempo usa el verbo más cercano a la palabra y la negativa
+    const s1 = E.D.S.findIndex(s => s[0] === 'Elkarrizketatutako emakumeak ez die dirurik ematen eskaleei.');
+    const L1 = s1 >= 0 ? E.esaldiLerroak(s1, 6) : [];
+    t.ok(s1 >= 0 && /Presente habitual.*«ematen» \+ «die».*NOR-NORI-NORK.*negativa/.test(L1[0][1]) && /NORK emakumeak \(sujeto que actúa\)/.test(L1[1][1]) && /eskale = mendigo/.test(L1[2][1]), 'las líneas de una frase: tiempo y marco del auxiliar (con la negativa), función de cada caso y léxico (' + (L1[0] || [])[1] + ')');
   }
 
   // ── la lista de preparación

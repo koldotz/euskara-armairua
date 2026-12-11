@@ -57,7 +57,7 @@ euskara-armairua/
 ├── bakarka-1-sintesia.html, bakarka-3-sintesia.html  # Lecciones de Bakarka 1 y 3 resumidas (⚠ Claude)
 ├── lan-mahaia.html (+ lan-mahaia/)  # Tresnak · mesa de trabajo: catálogo de todos los ejercicios; Aisa, Ostalaritza y Mintzamena se hacen aquí
 ├── lan-mahaia-udazkena.html  # Tresnak · Lan-mahaia, pestaña Udazkena: fichas de clase de otoño y Arian A1
-├── jokoa.html      # Tresnak · Jokoa orokorra: 13 juegos y la lista de preparación del examen
+├── jokoa.html      # Tresnak · Jokoa orokorra: 14 juegos y la lista de preparación del examen
 ├── .nojekyll       # Evita el procesado de Jekyll en GitHub Pages
 └── README.md
 ```

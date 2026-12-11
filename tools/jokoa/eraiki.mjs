@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════
-// Jokoa · orokorra: el banco de preguntas de los 13 juegos de jokoa.html
+// Jokoa · orokorra: el banco de preguntas de los 14 juegos de jokoa.html
 // ----------------------------------------------------------------------
 // Prepara de antemano todo lo que la página necesita. Así cada pregunta sale
 // al momento y el navegador no tiene que cargar el Hiztegia (1 MB) ni pasar

@@ -1,4 +1,4 @@
-// Jokoa · orokorra (jokoa.html): los 13 juegos con sus tres niveles se abren y se
+// Jokoa · orokorra (jokoa.html): los 14 juegos con sus tres niveles se abren y se
 // contestan bien y mal; la siguiente pregunta sale al momento (sin los 5–6 s de
 // espera del Jokoa del A1); lo fallado vuelve; el progreso queda en
 // euskara-jokoa-orokorra y la lista de preparación lo enseña; los saios de
@@ -36,7 +36,11 @@ const ANSWER = `function(ok){
   }
   if (it.mota === 'hizkiak'){
     var guard = 0;
-    while (!JOKOA_UI.G().done && guard++ < 80){ var L = it.letrak[it._i]; q('#hz').value = ok ? L.eu : 'xxxxx'; q('#q form.hz').requestSubmit(); }
+    while (!JOKOA_UI.G().done && guard++ < 80){
+      var L = it.letrak[it._i];
+      if (it.aukerak){ var kk = L.aukerak.indexOf(L.eu); q('#q [data-hzo="' + (ok ? kk : (kk + 1) % L.aukerak.length) + '"]').click(); }
+      else { q('#hz').value = ok ? L.eu : 'xxxxx'; q('#q form.hz').requestSubmit(); }
+    }
     return it.mota;
   }
   if (it.mota === 'puzzlea'){
@@ -56,14 +60,14 @@ export default async function(t){
 
   // ── la cuadrícula
   const grid = JSON.parse(await p.ev(`JSON.stringify({ n: document.querySelectorAll('.jc').length, nuevos: document.querySelectorAll('.jc.new').length, lv: document.querySelectorAll('.jc [data-cnt]').length, sin: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '…').length, vacios: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '—').map(x => x.closest('[data-cnt]').dataset.cnt) })`));
-  t.ok(grid.n === 13 && grid.nuevos === 7 && grid.lv === 39, '13 juegos (6 del Jokoa sin los de oído + 7 nuevos, con Lokuzioak y Hizkiak), cada uno con Erraza, Ertaina y Zaila');
+  t.ok(grid.n === 14 && grid.nuevos === 8 && grid.lv === 42, '14 juegos (6 del Jokoa sin los de oído + 8 nuevos, con Lokuzioak, Hizkiak e Hizki-aukerak), cada uno con Erraza, Ertaina y Zaila');
   t.ok(grid.sin === 0 && !grid.vacios.length, 'cada nivel dice cuántas preguntas tiene y ninguno está vacío con A1–A2 y todas las fuentes' + (grid.vacios.length ? ' — vacíos: ' + grid.vacios.join(', ') : ''));
   t.ok(await p.ev(`!document.querySelector('.jc').textContent.match(/XP|racha|insignia/i) && !document.body.textContent.match(/\\bXP\\b|🔥|insignias? ganad/i)`), 'sin XP, rachas ni insignias en la página');
   if (shots) await p.shot(path.join(shots, 'jokoak.png'));
 
   // ── todos los juegos y niveles: bien y mal
   const fails = [], slow = [];
-  for (const g of ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak']) {
+  for (const g of ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak', 'hizkiaukerak']) {
     for (const lv of [0, 1, 2]) {
       await p.ev(`location.hash = 'j-${g}-${lv}'`); await p.sleep(120);
       for (const ok of [true, false]) {
@@ -167,6 +171,52 @@ export default async function(t){
     })()`));
     t.ok(two.w.join(' ') === '__RR______ H___H_R_' && /18 letras en 2 palabras \(10 \+ 8\)/.test(two.pn), 'Hizkiak · pista 2 con dos palabras: cada palabra va aparte y se dice el largo de cada una (' + two.w.join(' ') + ' · ' + two.pn + ')');
   }
+  // ── la explicación de cada letra: al contestar sale debajo; con frase, sus piezas, los hilos del auxiliar y las líneas
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiak-2'`); await p.sleep(250);
+  const az = JSON.parse(await p.ev(`(function(){
+    var it = JOKOA_UI.G().it, E = JOKOA_UI.E(), q = function(s){ return document.querySelector(s); }, o = { kasu:null, fr:null };
+    var guard = 0;
+    while (!JOKOA_UI.G().done && guard++ < 30 && (!o.kasu || !o.fr)){
+      var i = it._i, L = it.letrak[i], A = E.hzAzalpena(L), wrong = !o.kasu && L.c === 'kasu';
+      q('#hz').value = wrong ? 'xxxxx' : L.eu; q('#q form.hz').requestSubmit();
+      var box = q('#hzaz'), dts = [].slice.call(box.querySelectorAll('.hz-azg dt')).map(function(d){ return d.textContent; });
+      if (L.c === 'kasu' && !o.kasu) o.kasu = { dts: dts, fm: (box.querySelector('.hz-fm') || {}).textContent, eu: L.eu, head: (box.querySelector('.hz-azh') || {}).textContent };
+      if (A.esaldia && !o.fr){
+        var hasMirror = !!box.querySelector('.hz-azs .mirror i[data-tag]'), linked = [].slice.call(box.querySelectorAll('.hz-azs .mirror i[data-tag]')).some(function(t){ return !!box.querySelector('.hz-azs .pz[data-case="' + t.dataset.tag + '"]'); });
+        o.fr = { mk: box.querySelectorAll('.hz-azs .pz.mk').length, marks: A.esaldia.marks.length, pz: box.querySelectorAll('.hz-azs .pz').length, lines: [].slice.call(box.querySelectorAll('.hz-azs .ex-g b')).map(function(b){ return b.textContent; }), paths: box.querySelectorAll('.hz-azs svg.wires path').length, linked: linked, es: !!box.querySelector('.hz-azs .ex-es') === !!A.esaldia.es };
+      }
+    }
+    return JSON.stringify(o);
+  })()`));
+  t.ok(az.kasu && ['Pregunta', 'Caso', 'Número', 'Forma'].every(x => az.kasu.dts.includes(x)) && az.kasu.fm.replace('-', '') === az.kasu.eu && /has escrito «xxxxx»/.test(az.kasu.head), 'Hizkiak: al fallar una forma declinada, la explicación recuerda la pregunta, el caso, el número y la forma como raíz + terminación (' + (az.kasu ? az.kasu.fm : '—') + ')');
+  t.ok(az.fr && az.fr.mk === az.fr.marks && az.fr.pz > 1 && az.fr.lines.length >= 1 && az.fr.es && (!az.fr.linked || az.fr.paths > 0), 'Hizkiak: con frase del banco, sus piezas con la palabra marcada, la traducción, las líneas (' + (az.fr ? az.fr.lines.join(', ') : '—') + ') y los hilos del auxiliar' + (az.fr ? '' : ' — ninguna letra con frase en 30'));
+
+  // ── Hizki-aukerak: cuatro opciones, teclas 1–4, «Tu opción» al fallar y el resumen con la explicación de cada letra
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiaukerak-1'`); await p.sleep(250);
+  const ha = JSON.parse(await p.ev(`(function(){
+    var it = JOKOA_UI.G().it, q = function(s){ return document.querySelector(s); }, o = {};
+    o.btn = document.querySelectorAll('#hzopts [data-hzo]').length; o.input = !!q('#hz'); o.pista = !!q('#hzpista');
+    var L = it.letrak[it._i], first = it._i, kk = L.aukerak.indexOf(L.eu), bad = (kk + 1) % L.aukerak.length;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: String(bad + 1), bubbles:true }));
+    o.moved = it._i !== first && it._st[first] === 'no';
+    o.tu = [].slice.call(document.querySelectorAll('#hzaz .hz-azg dt')).some(function(d){ return d.textContent === 'Tu opción'; });
+    o.tuTxt = (function(){ var dd = [].slice.call(document.querySelectorAll('#hzaz .hz-azg dt')).filter(function(d){ return d.textContent === 'Tu opción'; })[0]; return dd ? dd.nextElementSibling.textContent : ''; })();
+    o.fb = q('#hzfb').textContent;
+    var guard = 0; while (!JOKOA_UI.G().done && guard++ < 40){ var M = it.letrak[it._i]; q('#q [data-hzo="' + M.aukerak.indexOf(M.eu) + '"]').click(); }
+    o.done = JOKOA_UI.G().done; o.det = document.querySelectorAll('#fb .hz-sum details').length; o.n = it.letrak.length;
+    var d = document.querySelector('#fb .hz-sum details'); d.open = true;
+    return JSON.stringify(o);
+  })()`));
+  await p.sleep(100);
+  const opened = JSON.parse(await p.ev(`(function(){ var li = document.querySelector('#fb .hz-sum li'); return JSON.stringify({ open: li.classList.contains('open'), az: !!li.querySelector('.hz-az .hz-azg'), head: !!li.querySelector('.hz-azh') }); })()`));
+  t.ok(ha.btn === 4 && !ha.input && !ha.pista, 'Hizki-aukerak: cuatro opciones por letra, sin casilla para escribir ni pistas');
+  t.ok(ha.moved && ha.tu && /has elegido/.test(ha.fb), 'Hizki-aukerak: con la tecla de una opción mala se corrige, pasa a la siguiente letra y la explicación dice qué era tu opción (' + ha.tuTxt.trim() + ')');
+  t.ok(ha.done && ha.det === ha.n && opened.open && opened.az && !opened.head, 'Hizki-aukerak: el resumen trae la explicación de cada letra; al abrir una ocupa toda la fila');
+  if (shots) await p.shot(path.join(shots, 'hizkiaukerak-resumen.png'));
+  if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiaukerak-2'`); await p.sleep(250);
+    await p.ev(`(function(){ var it = JOKOA_UI.G().it, E = JOKOA_UI.E(); for (var g = 0; g < 25; g++){ var L = it.letrak[it._i], A = E.hzAzalpena(L); var kk = L.aukerak.indexOf(L.eu); document.querySelector('#q [data-hzo="' + (A.esaldia ? (kk + 1) % 4 : kk) + '"]').click(); if (A.esaldia) break; } })()`); await p.sleep(150);
+    await p.shot(path.join(shots, 'hizkiaukerak.png')); }
+
   if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiak-1'`); await p.sleep(250); await p.ev(`(function(){ var b = document.querySelector('#hzpista [data-a="hz-pista"]'); b.click(); document.querySelector('#hzpista [data-a="hz-pista"]').click(); })()`); await p.sleep(100); await p.shot(path.join(shots, 'hizkiak-pistak.png')); }
 
   // ── progreso guardado y lista de preparación
@@ -200,13 +250,18 @@ export default async function(t){
   const m = await t.tab({ width:320, height:700, mobile:true });
   await m.go(t.base + '/jokoa.html', 1500);
   const over = [];
-  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'prestaketa']) {
+  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'prestaketa']) {
     await m.ev(`location.hash = '${h}'`); await m.sleep(250);
     if (h !== 'prestaketa') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
     const o = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
     if (o > 0) over.push(h + ' +' + o + 'px');
+    if (/hizki/.test(h)) {     // el resumen con todas las explicaciones abiertas
+      await m.ev(`document.querySelectorAll('#fb .hz-sum details').forEach(function(d){ d.open = true; })`); await m.sleep(150);
+      const o2 = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
+      if (o2 > 0) over.push(h + ' (explicaciones abiertas) +' + o2 + 'px');
+    }
   }
-  t.ok(!over.length, 'a 320 px, ni el árbol, ni el puzzle, ni el anillo de Lokuzioak, ni la rueda de Hizkiak, ni la lista se salen de la pantalla' + (over.length ? ' — ' + over.join(', ') : ''));
+  t.ok(!over.length, 'a 320 px, ni el árbol, ni el puzzle, ni el anillo de Lokuzioak, ni las dos ruedas con sus explicaciones abiertas, ni la lista se salen de la pantalla' + (over.length ? ' — ' + over.join(', ') : ''));
   {
     await m.ev(`location.hash = 'jokoak'`); await m.sleep(150); await m.ev(`location.hash = 'j-hizkiak-1'`); await m.sleep(250);
     const fit = JSON.parse(await m.ev(`(function(){ var w = document.querySelector('#q .hz-wheel').getBoundingClientRect(), ls = [...document.querySelectorAll('#q .hz-l')].map(function(b){ return b.getBoundingClientRect(); }); return JSON.stringify({ w: w.width, out: ls.filter(function(r){ return r.left < 0 || r.right > document.documentElement.clientWidth; }).length, n: ls.length }); })()`));
