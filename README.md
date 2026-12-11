@@ -53,6 +53,7 @@ euskara-armairua/
 ├── nire-herria.html, nor-naiz.html   # Fichas A1 explicadas (se abren desde el mural)
 ├── esaldi-eraikitzailea.html         # Neurona · constructor de frases
 ├── kasuak-aurkezpena.html            # Neurona · diapositivas de los casos
+├── eskemak.html (+ armairua-eskemak-motorra.js)  # Neurona · Eskemak: 4 láminas interactivas (declinación, lugar, pregunta → caso, auxiliar)
 ├── bakarka-hiztegia.html (+ .json)   # Léxico de Bakarka 1 y 3 con sus formas (⚠ Claude)
 ├── bakarka-1-sintesia.html, bakarka-3-sintesia.html  # Lecciones de Bakarka 1 y 3 resumidas (⚠ Claude)
 ├── bilduma.html    # Hiztegia Mingaina · Euskara bilduma: todos los materiales en una estantería (integrada desde su artifact)
@@ -69,7 +70,7 @@ En Tresnak, **Ikasgela** son dos páginas con la misma cabecera y dos pestañas:
 
 El bloque **«Neurona eta Hiztegia»** de la portada tiene un selector con dos pestañas:
 
-- **Neurona** (`#kasuak`): el mural *Kasuen zuhaitza*, el motor *Buruko neurona*, *Sarea mintzatzen* (la red que habla), el constructor de frases y la presentación. Las fichas *Nire herria* y *Nor naiz?* ya no salen en la portada; se abren desde el mural.
+- **Neurona** (`#kasuak`): el mural *Kasuen zuhaitza*, las láminas *Eskemak*, el motor *Buruko neurona*, *Sarea mintzatzen* (la red que habla), el constructor de frases y la presentación. Las fichas *Nire herria* y *Nor naiz?* ya no salen en la portada; se abren desde el mural.
 - **Hiztegia Mingaina** (`#hiztegiak`): el vocabulario y las lecciones resumidas de *Bakarka 1* y *3*.
 
 Las páginas de las fichas y del vocabulario y `gramatika-sakonean.html` (en Tresnak) vienen de artifacts de Claude y se importan con `tools/fitxak/integrar.mjs` y `tools/fitxak/bakarka.mjs` (ver [tools/README.md](tools/README.md)): conservan su aspecto propio. De los libros solo llevan palabras sueltas, resúmenes propios y citas breves (lo vigila la prueba `datos/bakarka`).

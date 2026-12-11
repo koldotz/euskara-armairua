@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Eskemak · láminas de gramática vasca que se mueven y se explican: la declinación completa, los casos de lugar, la pregunta que dice el caso y qué auxiliar toca.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Eskemak · láminas</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Eskemak · láminas (Neurona): cuatro láminas que se mueven y se explican. Colores de los casos: Kasuen zuhaitza.
+   Nació como muestra local en piloto/eskemak (11-12-2026) y se publicó como tarjeta de Neurona el 11-12-2026. */
+:root{
+  --ground:#EDEEEA; --surface:#F8F9F6; --surface-2:#E4E7E0; --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE;
+  --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD; --olive:#5F7A2E; --olive-soft:#E3EBD2;
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:4px; --topbar:60px;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88;
+  --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A;
+  --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27; --olive:#A9C473; --olive-soft:#263318; color-scheme:dark } }
+.k-nor{--c:var(--sea);--cs:var(--sea-soft)} .k-nork{--c:var(--plum);--cs:var(--plum-soft)} .k-nori{--c:var(--rose);--cs:var(--rose-soft)}
+.k-noren,.k-norentzat{--c:var(--blue);--cs:var(--blue-soft)} .k-norekin{--c:var(--teal);--cs:var(--teal-soft)} .k-zerez{--c:var(--olive);--cs:var(--olive-soft)}
+.k-non,.k-nongo,.k-nondik,.k-nora,.k-norako,.k-noraino,.k-norantz{--c:var(--gold);--cs:var(--gold-soft)}
+.k-norengan,.k-norengana,.k-norengandik{--c:var(--brown);--cs:var(--brown-soft)} .k-mugagabe{--c:var(--mug);--cs:var(--mug-soft)} .k-rik{--c:var(--iron);--cs:var(--iron-soft)}
+.r-NOR{--c:var(--sea);--cs:var(--sea-soft)} .r-NORK{--c:var(--plum);--cs:var(--plum-soft)} .r-NORI{--c:var(--rose);--cs:var(--rose-soft)} .r-lehen{--c:var(--gold);--cs:var(--gold-soft)}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.55 var(--f-body);margin:0}
+button,input,select{font-family:var(--f-ui)}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.hub{position:sticky;top:0;z-index:80;background:var(--surface);border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1400px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:16px;min-height:var(--topbar)}
+.hub .brand{display:flex;flex-direction:column;justify-content:center;gap:1px;padding-right:20px;border-right:1px solid var(--line)}
+.hub .brand a{display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit}
+.hub .brand .home{font-family:var(--f-mono);color:var(--muted);font-size:15px}
+.hub .brand b{font-family:var(--f-display);font-size:18px;font-weight:700}
+.hub .brand b em{font-style:normal;color:var(--iron)}
+.hub .brand span{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.hub .ctx{font-family:var(--f-ui);font-size:14.5px;font-weight:600;color:var(--ink-2)}
+.hub .tag{margin-left:auto;font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px dashed var(--gold);border-radius:3px;padding:3px 7px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(16px, env(safe-area-inset-left, 0px)) 64px}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,38px)} h2{font-size:22px} h3{font-size:16px}
+p{margin:0}
+.eyebrow{font:600 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--ink-2);max-width:78ch;margin-top:8px}
+.muted{color:var(--muted)}
+.loading{padding:40px 0;color:var(--muted);font-style:italic}
+
+/* las cuatro láminas */
+.lams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 14px}
+.lams button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);min-width:0}
+.lams button:hover{border-color:var(--line-strong)}
+.lams button[aria-selected="true"]{border-color:var(--sea);box-shadow:inset 0 -3px 0 var(--sea)}
+.lams .n{font:600 20px/1 var(--f-display);color:var(--sea);flex:none;width:22px}
+.lams b{display:block;font:600 14px/1.25 var(--f-ui)}
+.lams small{display:block;font:12.5px/1.35 var(--f-ui);color:var(--muted);margin-top:2px}
+.wordbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.wordbar label{font:600 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wordbar input{font-size:15px;padding:6px 9px;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface);color:var(--ink);width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-ui);padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink-2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+.chip:disabled{opacity:.35;cursor:default}
+.winfo{font:13px var(--f-ui);color:var(--muted);flex-basis:100%}
+.winfo b{color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden}
+.seg button{font:500 13px var(--f-ui);padding:5px 11px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
+.seg button + button{border-left:1px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:disabled{opacity:.35;cursor:default}
+.btn{font:500 13.5px var(--f-ui);padding:6px 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--sea)}
+.btn[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+.lamina{display:none}
+.lamina.on{display:block;animation:lamIn .35s ease both}
+@keyframes lamIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lam-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:6px}
+.lam-h h2 .num{color:var(--sea);margin-right:6px}
+.gakoa{font-size:15.5px;color:var(--ink-2);max-width:80ch;margin-bottom:14px}
+.gakoa b{color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.two > aside{position:sticky;top:calc(var(--topbar) + 12px)}
+.src{font:12px/1.45 var(--f-ui);color:var(--muted);margin-top:10px}
+.warn{font:600 10.5px var(--f-ui);color:var(--gold);background:var(--gold-soft);border-radius:3px;padding:1px 6px;white-space:nowrap}
+
+/* piezas de las formas */
+.frm{font-family:var(--f-mono);font-size:14px;white-space:nowrap}
+.p-oin{color:var(--ink)} .p-lot{color:var(--muted)} .p-zenb{color:var(--c);opacity:.7;text-decoration:underline dotted;text-underline-offset:3px} .p-kasu{color:var(--c);font-weight:600}
+.kalk{color:var(--muted);font-size:10px;vertical-align:super;margin-left:1px}
+
+/* 1 · deklinabidea: una tabla, las familias como grupos de filas */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.dk{width:100%;border-collapse:separate;border-spacing:0}
+.dk th,.dk td{padding:5px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.dk thead th{font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong);background:var(--surface)}
+.dk tbody tr > :first-child{border-left:4px solid var(--c)}
+.dk tbody{transition:opacity .3s}
+.dk tbody.off{opacity:.42}
+.dk tr.fh th{padding:12px 10px 5px;font:13px/1.4 var(--f-ui);color:var(--muted);border-bottom:1px solid var(--line)}
+.dk tr.fh b{font:650 15.5px var(--f-display);color:var(--ink);margin-right:8px}
+.dk tr.fh .fhin{position:sticky;left:10px;max-width:calc(100vw - 64px)}
+.dk tr.fh em{display:block;font-style:normal;color:var(--ink-2);background:var(--surface-2);border-radius:4px;padding:4px 8px;margin-top:5px;font-size:12.5px}
+.dk .kc{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;line-height:1.2}
+.dk .kc b{font:600 12px var(--f-mono);color:var(--c);letter-spacing:.02em;min-width:96px}
+.dk .kc small{font:12px var(--f-ui);color:var(--muted)}
+.dk tr.sel{background:var(--cs)}
+.dk td.cell{cursor:pointer}
+.dk td.cell:hover{background:var(--cs)}
+.dk td.cell.cur{box-shadow:inset 0 0 0 2px var(--c)}
+.dk td.na{color:var(--line-strong);font-family:var(--f-mono)}
+.dk td.cell .frm{display:inline-block;animation:cellIn .4s ease both;animation-delay:calc(var(--i) * 12ms)}
+@keyframes cellIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.dk td.cell.hid .frm{visibility:hidden}
+.dk td.cell.hid{background:repeating-linear-gradient(135deg,var(--surface-2) 0 6px,transparent 6px 12px)}
+.exp .kh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kchip{font:600 12px var(--f-mono);letter-spacing:.04em;color:#fff;background:var(--c);border-radius:3px;padding:2px 8px}
+.exp .tipo{font:12.5px var(--f-ui);color:var(--muted)}
+.exp .qw{font:600 22px var(--f-display);margin-top:6px}
+.exp .big{font-size:26px;margin:4px 0 2px}
+.exp .big .frm{font-size:26px}
+.exp p{font-size:14.5px;line-height:1.5;margin-top:8px}
+.exp .short{font:600 13px var(--f-mono);color:var(--c);margin-top:2px}
+table.suf{border-collapse:collapse;margin-top:10px;font:12.5px var(--f-ui);width:100%}
+.suf th,.suf td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+.suf thead th{font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.suf td.hl{background:var(--cs);color:var(--ink);font-weight:600}
+.suf tr.me td:first-child{color:var(--c);font-weight:600}
+.exp .trap{background:var(--iron-soft);border-radius:4px;padding:7px 9px}
+.exp .ex{font-style:italic}
+.exp .kn{font:12.5px/1.45 var(--f-ui);color:var(--muted)}
+.exp a.more{display:inline-block;margin-top:10px;font:500 13.5px var(--f-ui)}
+
+/* 2 · lekuzkoak */
+.scene{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 2px}
+.scene svg{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.scene .stage-in{fill:var(--gold-soft)} .scene .wall{fill:none;stroke:var(--gold);stroke-width:3;stroke-linejoin:round}
+.scene .roof{fill:var(--gold);opacity:.85} .scene .ground{stroke:var(--line-strong);stroke-width:2}
+.scene .doorgap{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 4;opacity:.6}
+.scene .fig{fill:var(--ink);transition:transform 1.5s cubic-bezier(.45,.05,.25,1)}
+.scene .fig.pulse{animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{50%{opacity:.35}}
+.scene .trk{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round}
+.scene .trk.d{stroke-dasharray:7 7}
+.scene .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.5s cubic-bezier(.45,.05,.25,1) forwards}
+.scene .draw.d{stroke-dasharray:7 7;stroke-dashoffset:0;animation:fadeIn 1.2s ease .6s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.scene .stop{stroke:var(--gold);stroke-width:4;opacity:0;transition:opacity .4s .9s}
+.scene .stop.on{opacity:1}
+.scene .sign{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scale(.6);transition:opacity .4s,transform .5s}
+.scene .sign.on{opacity:1;transform:none}
+.scene .tie{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:4 5;opacity:0;transition:opacity .5s 1s}
+.scene .tie.on{opacity:1}
+.scene .halo{fill:none;stroke:var(--brown);stroke-width:2.5;opacity:0}
+.scene .halo.on{animation:halo 1.6s ease-out 2}
+@keyframes halo{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.scene .halo{transform-box:fill-box;transform-origin:center}
+.scene .think{fill:none;stroke:var(--brown);stroke-width:2;stroke-dasharray:3 6;opacity:0;transition:opacity .6s .3s}
+.scene .think.on{opacity:1}
+.scene .person-t{fill:var(--brown)}
+.scene .lbl{font:600 13px var(--f-mono);fill:var(--muted)}
+.scene .say{position:absolute;left:14px;top:10px;font-family:var(--f-mono)}
+.scene .say .q{font:600 20px var(--f-display);color:var(--ink)}
+.scene .say .es{font:13px var(--f-ui);color:var(--muted)}
+.scene .say .frm{font-size:24px;display:block;margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:var(--r);background:var(--surface);min-width:0}
+.card:hover{background:var(--cs)}
+.card[aria-pressed="true"]{background:var(--cs);border-color:var(--c)}
+.card .q{font:600 13px var(--f-mono);color:var(--c)}
+.card .frm{font-size:14.5px;white-space:normal;overflow-wrap:anywhere}
+.card small{font:12px/1.3 var(--f-ui);color:var(--muted)}
+.card .kalk{font-size:9px}
+.l2-exp{margin-top:10px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+.l2-exp .adib{font:600 19px var(--f-body)}
+.l2-exp .adib .frm{font-size:19px;font-family:var(--f-body);font-weight:600}
+.l2-exp p{font-size:14.5px;margin-top:6px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font:13px var(--f-ui)}
+.chain .frm{font-size:13.5px;padding:2px 6px;border-radius:3px;background:var(--surface-2)}
+.chain .ar{color:var(--muted)}
+.sec2{margin-top:26px}
+.sec2 h3{margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+
+/* 3 · galdera-gurpila */
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.wheelbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;align-items:center}
+.wheel{width:min(100%,470px);height:auto;display:block;overflow:visible}
+.wheel .sec{cursor:pointer;transition:transform .35s cubic-bezier(.3,1.4,.6,1),opacity .3s}
+.wheel .sec path{fill:var(--cs);stroke:var(--surface);stroke-width:2;transition:fill .3s}
+.wheel .sec text{font:500 10.5px var(--f-mono);fill:var(--ink-2);pointer-events:none}
+.wheel .sec:hover path{fill:var(--c);opacity:.55}
+.wheel .sec.on path{fill:var(--c)}
+.wheel .sec.on text{fill:#fff;font-weight:600}
+.wheel .sec.ok path{fill:var(--ok)}
+.wheel .sec.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.wheel .rim{font:600 10.5px var(--f-mono);fill:var(--muted)}
+.wheel .rim.on{fill:var(--ink)}
+.wheel .famarc{fill:none;stroke-width:5;stroke-linecap:butt}
+.wheel .needle{transition:transform 1s cubic-bezier(.2,.9,.25,1);transform-origin:0 0}
+.wheel .needle path{fill:var(--ink)}
+.wheel .hub-c{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.wheel .hq{font:600 21px var(--f-display);fill:var(--ink)}
+.wheel .hf{font:600 16px var(--f-mono)}
+.wheel .hs{font:12px var(--f-ui);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:12.5px var(--f-ui);color:var(--muted);margin:6px 0 4px;justify-content:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.asmatu{font:14px var(--f-ui);margin-top:8px}
+.asmatu .fb{font-weight:600}
+.asmatu .fb.ok{color:var(--ok)} .asmatu .fb.bad{color:var(--iron)}
+.qa{border-left:3px solid var(--c);padding:4px 10px;margin-top:10px}
+.qa .eu{font-weight:600} .qa .es{font-style:italic;color:var(--muted);font-size:14px}
+table.mini{border-collapse:collapse;margin-top:10px;font:13px var(--f-ui)}
+.mini th,.mini td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left}
+.mini th{font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* 4 · laguntzailea */
+.l4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.tree{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.tree svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tree .lk{fill:none;stroke:var(--line-strong);stroke-width:2;transition:stroke .3s,stroke-width .3s}
+.tree .lk.on{stroke:var(--sea);stroke-width:4;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .6s ease forwards}
+.tq{position:relative;z-index:1;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);padding:8px 10px;text-align:center;transition:border-color .3s,opacity .3s}
+.tq.on{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea-soft)}
+.tq.dim{opacity:.4}
+.tq p{font:600 13.5px/1.35 var(--f-ui)}
+.tq small{display:block;font:12px/1.35 var(--f-ui);color:var(--muted);margin-top:2px}
+.tq .yn{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.tq .yn button{font:600 12.5px var(--f-ui);padding:3px 12px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer}
+.tq .yn button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+.t1{max-width:300px;margin:0 auto}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.t3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:30px}
+.leaf{all:unset;position:relative;z-index:1;cursor:pointer;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);padding:8px 6px;text-align:center;min-width:0;transition:all .3s}
+.leaf b{display:block;font:600 11px var(--f-mono);letter-spacing:.02em;color:var(--ink-2);overflow-wrap:anywhere}
+.leaf .ax{display:block;font:600 19px var(--f-display);margin-top:2px}
+.leaf small{display:block;font:11.5px/1.3 var(--f-ui);color:var(--muted);margin-top:2px}
+.leaf.on{border-color:var(--sea);background:var(--sea-soft);transform:translateY(-2px)}
+.leaf.dim{opacity:.45}
+.frame h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.frame h3 .ax{font-size:22px}
+.frame .fes{font-size:14.5px;color:var(--ink-2);margin-top:4px}
+.frame .verbs{font:13px var(--f-ui);color:var(--muted);margin-top:4px}
+table.axg{width:100%;border-collapse:collapse;margin-top:10px}
+.axg th,.axg td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.axg thead th{font:600 10px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.axg tbody tr{cursor:pointer;transition:background .2s}
+.axg tbody tr:hover{background:var(--surface-2)}
+.axg tbody tr.cur{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--sea)}
+.axg .pr{font:600 13.5px var(--f-mono);color:var(--c)}
+.axg .pes{font:12px var(--f-ui);color:var(--muted)}
+.ax-f{font:500 17px var(--f-mono);white-space:nowrap}
+.ax-f .z{border-radius:3px;padding:0 1px;transition:background .3s}
+.ax-f .z.r-NOR,.ax-f .z.r-NORK,.ax-f .z.r-NORI{color:var(--c);font-weight:600}
+.ax-f .z.r-lehen{color:var(--c);text-decoration:underline dotted;text-underline-offset:4px}
+.ax-f.na{color:var(--line-strong)}
+.lab{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.lab .roles{display:grid;gap:6px}
+.lab .rl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab .rl > span{font:600 10.5px var(--f-mono);letter-spacing:.08em;color:var(--c);width:44px}
+.lab .rl .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c)}
+.lab .rl .chip.alt{border-style:dashed;color:var(--muted)}
+.sent{font:600 21px/1.4 var(--f-body);margin-top:12px}
+.sent .w{border-bottom:3px solid transparent;padding:0 1px}
+.sent .w.r-NOR,.sent .w.r-NORK,.sent .w.r-NORI{border-bottom-color:var(--c);color:var(--c)}
+.sent .ax-f{font-size:19px}
+.sent-es{font-style:italic;color:var(--muted);margin-top:2px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.parts span{font:12.5px var(--f-ui);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:3px;padding:2px 7px;background:var(--surface)}
+.parts span b{font-family:var(--f-mono);color:var(--c)}
+.parts span.r-{--c:var(--line-strong)}
+
+footer{margin-top:36px;font:12px/1.5 var(--f-ui);color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px;max-width:110ch}
+
+@media (max-width:980px){ .two,.l3,.l4{grid-template-columns:minmax(0,1fr)} .two > aside{position:static} }
+@media (max-width:760px){ .lams{grid-template-columns:repeat(2,minmax(0,1fr))} .l2-exp{grid-template-columns:minmax(0,1fr)} .hub .brand span,.hub .ctx{display:none} header .lead{display:none} .hub .tag{font-size:9px} .scene .say .frm{font-size:19px} }
+@media (max-width:520px){ .wheel .sec text{font-size:14.5px} .wheel .rim{font-size:13px} }
+@media (max-width:420px){ .lams small{display:none} .dk th,.dk td{padding:4px 5px} .dk .kc{flex-direction:column;gap:0} .dk .kc b{min-width:0} .frm{font-size:12.5px} .t3{grid-template-columns:repeat(2,minmax(0,1fr))} .leaf .ax{font-size:16px} .sent{font-size:18px} .ax-f{font-size:15px} .axg th,.axg td{padding:5px 4px} }
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
+@media print{
+  :root{--ground:#fff;--surface:#fff}
+  .hub,.lams,.wordbar,.tools,.cards button:not([aria-pressed="true"]){display:none!important}
+  .lamina{display:block!important;break-after:page}
+  .two,.l3,.l4{grid-template-columns:1fr 300px}
+}
+</style>
+</head>
+<body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#kasuak" title="Neurona · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Neurona · Eskemak</span></div>
+  <div class="ctx">🗺️ Eskemak · láminas</div>
+  <span class="tag">4 láminas · ⚠ Claude</span>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Neurona · eskemak</div>
+    <h1>Eskemak · láminas</h1>
+    <p class="lead">Cuatro láminas para ver la gramática en movimiento. Cada una tiene una idea, cambia con lo que tocas y explica lo que ves. Las formas no están escritas a mano: salen del Hiztegia · Bakarka por el motor de armairua. Los casos, sus colores y sus explicaciones son los de Kasuen zuhaitza.</p>
+  </header>
+
+  <div class="lams" role="tablist" aria-label="Láminas">
+    <button type="button" role="tab" data-l="l1" aria-selected="true"><span class="n">1</span><span><b>Deklinabidea osoa</b><small>una palabra, todos sus casos</small></span></button>
+    <button type="button" role="tab" data-l="l2" aria-selected="false"><span class="n">2</span><span><b>Lekuzko kasuak</b><small>de dónde, dónde, a dónde</small></span></button>
+    <button type="button" role="tab" data-l="l3" aria-selected="false"><span class="n">3</span><span><b>Galdera → kasua</b><small>la pregunta dice el caso</small></span></button>
+    <button type="button" role="tab" data-l="l4" aria-selected="false"><span class="n">4</span><span><b>Zein laguntzaile?</b><small>naiz, dut, zait o diot</small></span></button>
+  </div>
+
+  <div class="wordbar" id="wordbar">
+    <label for="w">Hitza</label>
+    <input id="w" list="wl" autocomplete="off" spellcheck="false" placeholder="etxe, lagun, Bilbo…">
+    <datalist id="wl"></datalist>
+    <div class="chips" id="wchips"></div>
+    <div class="winfo" id="winfo"></div>
+  </div>
+
+  <div id="app"><p class="loading">Cargando el Hiztegia y Kasuen zuhaitza…</p></div>
+
+  <footer>
+    <span>Formas de los nombres: Hiztegia · Bakarka (<code>bakarka-hiztegia.json</code>) por el motor de Buruko neurona, que calcula NORENGAN, NORENGANDIK, NORAKO y ZEREZ. Las formas con <span class="kalk">*</span> no están en el Hiztegia: unas las calcula ese motor y otras esta página, pegando un sufijo (NORA, NONDIK y NORAKO mugagabes desde NON; NORAINO y NORANTZ desde NORA).</span>
+    <span>Casos, familias, colores, preguntas, explicaciones, trampas y ejemplos: Kasuen zuhaitza. Reglas de los nombres de lugar: Hiztegia · Bakarka.</span>
+    <span>Auxiliares: tablas del Hiztegia y de Buruko neurona. Son ⚠ Claude el reparto de cada auxiliar en partes (d-u-t), las frases de ejemplo y sus traducciones.</span>
+    <span>Las láminas no guardan nada: ni progreso ni perfil.</span>
+  </footer>
+</div>
+
+<script src="armairua-buruko-neurona-data.js"></script>
+<script src="armairua-buruko-neurona-motorra.js"></script>
+<script src="armairua-eskemak-motorra.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function md(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/~([^~]+)~/g, '<s>$1</s>'); }
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var M, E, ZH, HZ, C = {}, FAMI = {};
+  var CHIPS = ['etxe', 'mendi', 'kale', 'sagar', 'lagun', 'ume', 'Bilbo', 'Madril'];
+  var S = {
+    lam:'l1', word:'etxe',
+    l1:{ c:'nori', z:'sg', hide:false, shown:{} },
+    l2:{ c:'nora', z:'sg', g:'norengana', gw:'lagun', gz:'sg' },
+    l3:{ c:'nori', mode:'ikasi', turn:0, q:null, n:0, ok:0, done:false },
+    l4:{ fr:'nork', ald:'orain', q:{ nor:{ NOR:'1s' }, nori:{ NOR:'3s', NORI:'1s' }, nork:{ NOR:'3s', NORK:'1s' }, dio:{ NOR:'3s', NORI:'2s', NORK:'1s' } }, ans:{ nork:true, nori:false } }
+  };
+  var WT = {};                                   // tablas de formas ya calculadas
+
+  function entry(w){ return M.lemma(w, 'iz') || M.lemma(w, 'lek') || null; }
+  function tab(e){ return WT[e.id] || (WT[e.id] = E.taula(e)); }
+  function frm(e, g, o){
+    if (!o) return '<span class="frm na">—</span>';
+    return '<span class="frm">' + E.zatiak(e, g, o.f).map(function(p){ return '<span class="p-' + p.r + '">' + esc(p.t) + '</span>'; }).join('') +
+      (o.kalk ? '<sup class="kalk" title="' + esc(kalkTxt(o)) + '">*</sup>' : '') + '</span>';
+  }
+  function kalkTxt(o){
+    if (!o || !o.kalk) return '';
+    var from = { noren:'NOREN', nora:'NORA', non:'NON', mugagabe:'la forma sin artículo' }[o.kalk] || o.kalk.toUpperCase();
+    return 'No está en el Hiztegia: ' + (o.gure ? 'la calcula esta página' : 'la calcula el motor de armairua') + ' desde ' + from + '.';
+  }
+  function motaTxt(e){
+    var m = E.mota(e);
+    return m === 'lek' ? 'nombre de lugar: sin artículo ni plural' : m === 'biz' ? 'ser vivo: los casos de lugar llevan -gan-' : 'cosa o lugar común';
+  }
+
+  /* ── barra de la palabra ── */
+  function setWord(w){
+    var e = entry(w); if (!e) { $('winfo').innerHTML = '<b>«' + esc(w) + '»</b> no está en el Hiztegia como nombre.'; return; }
+    S.word = e.eu; $('w').value = e.eu;
+    [].forEach.call($('wchips').children, function(b){ b.setAttribute('aria-pressed', b.dataset.w === e.eu ? 'true' : 'false'); });
+    $('winfo').innerHTML = '<b>' + esc(e.eu) + '</b> · ' + esc(String(e.es || '').split(/[;(]/)[0]) + ' · ' + motaTxt(e);
+    if (E.mota(e) === 'biz') S.l2.gw = e.eu;
+    render();
+  }
+
+  /* ══ 1 · Deklinabidea osoa ══ */
+  function l1(){
+    var e = entry(S.word), t = tab(e), mt = E.mota(e), st = S.l1;
+    var cols = mt === 'lek' ? [['sg', 'Leku-izena']] : [['mg', 'Mugagabea'], ['sg', 'Singularra'], ['pl', 'Plurala']];
+    if (mt === 'lek') st.z = 'sg';
+    var i = 0, total = 0, shown = 0;
+    var body = ZH.FAM.map(function(F){
+      var cs = ZH.CASES.filter(function(c){ return c.fam === F.id && c.id !== 'mugagabe'; });
+      var off = (F.id === 'leku' && mt === 'biz') || (F.id === 'gana' && mt !== 'biz') || (mt === 'lek' && F.id !== 'leku');
+      var note = F.id === 'leku' && mt === 'biz' ? 'Con seres vivos no hay NON, NORA ni NONDIK: se usa -gan- (Lugar con personas).'
+        : F.id === 'gana' && mt !== 'biz' ? 'Solo con seres vivos (lagun, ama, mediku…). Prueba con «lagun».'
+        : mt === 'lek' && F.id !== 'leku' ? 'Los nombres de lugar del Hiztegia solo traen los casos de lugar.'
+        : F.id === 'kop' ? 'Mugagabe: sin -a ni -ak (zenbat etxe?). Es la primera columna de la tabla.' : '';
+      var rows = cs.map(function(c){
+        var tds = cols.map(function(z){
+          var g = z[0] + '.' + c.id, o = t[g];
+          if (c.id === 'rik' && z[0] !== 'mg') o = null;
+          if (!o) return '<td class="na" title="No hay esta forma">—</td>';
+          total++; if (!st.hide || st.shown[g]) shown++;
+          return '<td class="cell' + (st.hide && !st.shown[g] ? ' hid' : '') + (st.c === c.id && st.z === z[0] ? ' cur' : '') + '" data-g="' + g + '" data-c="' + c.id + '" style="--i:' + (i++) + '">' + frm(e, g, o) + '</td>';
+        }).join('');
+        return '<tr class="k-' + c.id + (st.c === c.id ? ' sel' : '') + '"><th><button type="button" class="kc" data-c="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(c.qw) + '</small></button></th>' + tds + '</tr>';
+      }).join('');
+      return '<tbody class="k-' + F.root + (off ? ' off' : '') + '"><tr class="fh"><th colspan="' + (cols.length + 1) + '"><div class="fhin"><b>' + esc(F.name) + '</b>' + esc(F.desc) + (note ? '<em>' + esc(note) + '</em>' : '') + '</div></th></tr>' + rows + '</tbody>';
+    }).join('');
+    var fams = '<div class="tblwrap"><table class="dk"><thead><tr><th>Kasua</th>' + cols.map(function(z){ return '<th>' + z[1] + '</th>'; }).join('') + '</tr></thead>' + body + '</table></div>';
+    return '<div class="lam-h"><h2><span class="num">1</span>Deklinabidea osoa</h2></div>' +
+      '<p class="gakoa">Una palabra y todos sus casos, por familias. <b>El tronco no cambia; cambia el final</b>, y cada familia tiene su color. Cambia la palabra arriba (prueba <i>sagar</i>, <i>lagun</i> o <i>Madril</i>) y mira qué se mueve. Toca un caso o una forma para ver por qué.</p>' +
+      '<div class="tools"><button type="button" class="btn" data-a="hide" aria-pressed="' + st.hide + '">' + (st.hide ? 'Ezkutatuta: toca para destapar' : 'Ezkutatu · ponte a prueba') + '</button>' +
+      (st.hide ? '<button type="button" class="btn" data-a="showall">Destapar todo</button><span class="muted" style="font:13px var(--f-ui)">' + shown + ' de ' + total + ' destapadas</span>' : '') +
+      '<span class="sp"></span><span class="muted" style="font:12.5px var(--f-ui)"><span class="p-oin">tronco</span> · <span class="k-nori"><span class="p-zenb">número</span> · <span class="p-kasu">caso</span></span> · <span class="kalk">*</span> calculada</span></div>' +
+      '<div class="two"><div>' + fams + '</div><aside class="panel exp k-' + st.c + '" id="l1exp">' + l1exp(e, t) + '</aside></div>';
+  }
+  function sufRow(c, e){
+    var mt = E.mota(e), re = mt === 'lek' ? /top[oó]nim|lugar/i : E.bokala(e) ? /vocal/i : /consonante/i;
+    var idx = -1; (c.suf || []).forEach(function(r, k){ if (idx < 0 && re.test(r[0])) idx = k; });
+    return idx;
+  }
+  function l1exp(e, t){
+    var c = C[S.l1.c], z = S.l1.z, g = z + '.' + c.id, o = t[g];
+    var colI = { mg:1, sg:2, pl:3 }[z], me = sufRow(c, e);
+    var suf = (c.suf && c.suf.length) ? '<table class="suf"><thead><tr><th></th><th>mugag.</th><th>sing.</th><th>plural</th></tr></thead><tbody>' + c.suf.map(function(r, k){
+      return '<tr' + (k === me ? ' class="me"' : '') + '>' + r.map(function(x, j){ return '<td' + (k === me && j === colI ? ' class="hl"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>' : '';
+    var ex = c.ex && c.ex.length ? '<p class="ex">' + md(c.ex[0]) + ' <span class="muted">— ' + md(c.ex[1] || '') + '</span></p>' : '';
+    return '<div class="kh"><span class="kchip">' + esc(c.name) + '</span><span class="tipo">' + esc(c.tipo || '') + ' · ' + esc(FAMI[c.fam].name) + '</span></div>' +
+      '<div class="qw">' + esc(c.qw) + '</div>' +
+      '<div class="big">' + (o ? frm(e, g, o) : '<span class="muted" style="font-size:16px">«' + esc(e.eu) + '» no tiene esta forma</span>') + '</div>' +
+      '<div class="short">' + esc(c.short) + '</div>' +
+      '<p>' + md(c.key) + '</p>' + suf +
+      (c.trap ? '<p class="trap"><b>Ojo:</b> ' + md(c.trap) + '</p>' : '') + ex +
+      (o && o.kalk ? '<p class="kn"><span class="kalk">*</span> ' + esc(kalkTxt(o)) + '</p>' : '') +
+      '<a class="more" href="kasuen-zuhaitza.html#' + c.id + '">Kasuen zuhaitza: ' + esc(c.name) + ' →</a>';
+  }
+
+  /* ══ 2 · Lekuzko kasuak ══ */
+  var L2C = ['nondik', 'non', 'nora', 'noraino', 'norantz', 'nongo', 'norako'];
+  var L2Q = { non:'non?', nondik:'nondik?', nora:'nora?', noraino:'noraino?', norantz:'norantz?', nongo:'nongo?', norako:'norako?' };
+  var GANC = ['norengandik', 'norengan', 'norengana'];
+  var GANES = { norengan:'en (alguien)', norengana:'a, hacia (alguien)', norengandik:'de (alguien)' };
+  function l2(){
+    var e = entry(S.word), mt = E.mota(e), st = S.l2, place = mt === 'lek';
+    var le = mt === 'biz' ? entry('etxe') : e, lt = tab(le), lplace = E.mota(le) === 'lek';
+    if (lplace) st.z = 'sg';
+    var z = st.z, cards = L2C.map(function(c){
+      var g = z + '.' + c, o = lt[g];
+      return '<button type="button" class="card k-' + c + '" data-l2="' + c + '" aria-pressed="' + (st.c === c) + '"><span class="q">' + L2Q[c] + '</span>' + frm(le, g, o) + '<small>' + esc(E.LEKU_ES[c]) + '</small></button>';
+    }).join('');
+    var ge = entry(st.gw), gt = tab(ge), gcards = GANC.map(function(c){
+      var g = st.gz + '.' + c, o = gt[g];
+      return '<button type="button" class="card k-' + c + '" data-l2g="' + c + '" aria-pressed="' + (st.g === c) + '"><span class="q">' + c + '?</span>' + frm(ge, g, o) + '<small>' + esc(GANES[c]) + '</small></button>';
+    }).join('');
+    var gchips = ['lagun', 'ama', 'mediku', 'ume'].concat(mt === 'biz' && ['lagun', 'ama', 'mediku', 'ume'].indexOf(e.eu) < 0 ? [e.eu] : []);
+    return '<div class="lam-h"><h2><span class="num">2</span>Lekuzko kasuak</h2></div>' +
+      '<p class="gakoa">Los casos de lugar son un movimiento: <b>de dónde sales (-tik), dónde estás (-n), a dónde vas (-ra)</b>, hasta dónde (-raino) y hacia dónde (-rantz). Toca un caso y mira cómo se mueve. Con personas no se usan estos: llevan <b>-gan-</b> (abajo).</p>' +
+      (mt === 'biz' ? '<p class="note" style="font:13px var(--f-ui);margin-bottom:10px">«' + esc(e.eu) + '» es un ser vivo: arriba se usa <i>etxe</i>, y «' + esc(e.eu) + '» va abajo, con -gan-.</p>' : '') +
+      '<div class="tools"><div class="seg" role="group" aria-label="Número">' + [['mg', 'Mugagabea'], ['sg', 'Singularra'], ['pl', 'Plurala']].map(function(x){
+        return '<button type="button" data-l2z="' + x[0] + '" aria-pressed="' + (z === x[0]) + '"' + (lplace && x[0] !== 'sg' ? ' disabled' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn" data-a="replay">▶ Otra vez</button><span class="sp"></span><span class="muted" style="font:12.5px var(--f-ui)">' + esc(le.eu) + ' · ' + esc(String(le.es || '').split(/[;(,]/)[0]) + '</span></div>' +
+      '<div class="scene k-' + st.c + '"><div class="say" id="say1"></div>' + scene1() + '</div>' +
+      '<div class="cards">' + cards + '</div>' +
+      '<div class="l2-exp panel k-' + st.c + '" id="l2exp">' + l2exp(le, lt) + '</div>' +
+      '<div class="sec2"><h3>Con personas: -gan-</h3><p class="gakoa" style="margin:4px 0 8px">' + esc(FAMI.gana.desc) + ' No se dice <s>lagunean</s> sino <i>lagunarengan</i>: NOREN (<i>lagunaren</i>) + -gan.</p>' +
+      '<div class="row"><div class="chips">' + gchips.map(function(w){ return '<button type="button" class="chip" data-gw="' + w + '" aria-pressed="' + (st.gw === w) + '">' + w + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="Número">' + [['sg', 'Singularra'], ['pl', 'Plurala']].map(function(x){ return '<button type="button" data-l2gz="' + x[0] + '" aria-pressed="' + (st.gz === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="scene k-' + st.g + '"><div class="say" id="say2"></div>' + scene2() + '</div>' +
+      '<div class="cards">' + gcards + '</div>' +
+      '<div class="l2-exp panel k-' + st.g + '" id="l2gexp">' + l2gexp(ge, gt) + '</div></div>';
+  }
+  function scene1(){
+    return '<svg viewBox="0 0 640 250" role="img" aria-label="Movimiento respecto a la casa">' +
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--gold)"/></marker></defs>' +
+      '<rect class="stage-in" x="430" y="110" width="150" height="96"/>' +
+      '<polygon class="roof" points="416,112 505,48 594,112"/>' +
+      '<path class="wall" d="M430 150 V110 H580 V206"/>' +
+      '<line class="doorgap" x1="430" y1="150" x2="430" y2="206"/>' +
+      '<line class="ground" x1="16" y1="206" x2="624" y2="206"/>' +
+      '<line class="stop" id="stop" x1="430" y1="140" x2="430" y2="240"/>' +
+      '<g class="sign" id="sign"><line x1="205" y1="206" x2="205" y2="128" stroke="var(--ink-2)" stroke-width="3"/><path d="M160 112 H238 L254 128 L238 144 H160 z" fill="var(--gold)"/><text id="signt" x="200" y="133" text-anchor="middle" style="font:600 12px var(--f-mono);fill:#fff"></text></g>' +
+      '<path class="tie" id="tie" d="M470 186 C 430 140, 380 140, 345 170"/>' +
+      '<path class="trk" id="trk" d="M0 0"/><path class="trk d" id="trk2" d="M0 0"/>' +
+      '<g class="fig" id="fig" style="transform:translate(505px,206px)"><circle cx="0" cy="-36" r="9"/><path d="M-10 0 V-16 a10 10 0 0 1 20 0 V0 z"/></g>' +
+      '</svg>';
+  }
+  function scene2(){
+    return '<svg viewBox="0 0 640 230" role="img" aria-label="Movimiento respecto a una persona">' +
+      '<defs><marker id="ah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--brown)"/></marker></defs>' +
+      '<line class="ground" x1="16" y1="196" x2="624" y2="196"/>' +
+      '<circle class="halo" id="halo" cx="500" cy="140" r="48"/>' +
+      '<g class="person-t" transform="translate(500,196)"><circle cx="0" cy="-92" r="20"/><path d="M-24 0 V-44 a24 24 0 0 1 48 0 V0 z"/></g>' +
+      '<path class="think" id="think" d="M232 140 C 300 90, 400 90, 468 118"/>' +
+      '<path class="trk" id="gtrk" d="M0 0" style="stroke:var(--brown)"/>' +
+      '<g class="fig" id="gfig" style="transform:translate(200px,196px)"><circle cx="0" cy="-36" r="9"/><path d="M-10 0 V-16 a10 10 0 0 1 20 0 V0 z"/></g>' +
+      '</svg>';
+  }
+  function l2exp(e, t){
+    var c = S.l2.c, z = S.l2.z, g = z + '.' + c, o = t[g], ad = o ? E.lekuAdib(c, o.f, z) : null, ZC = C[c];
+    var num = E.mota(e) === 'lek' ? 'Nombre de lugar: ' + esc(HZ.meta.rules.place) + '.'
+      : z === 'pl' ? 'Plural: <b>-eta-</b> entre la palabra y el sufijo: ' + chainOf(e, t, 'pl', ['non', 'nondik', 'nora']) + '.'
+      : z === 'mg' ? 'Mugagabe (zenbat etxetan?): <b>-ta-</b>: ' + chainOf(e, t, 'mg', ['non', 'nondik', 'nora']) + '.'
+      : 'Singular: sin marca de número: ' + chainOf(e, t, 'sg', ['non', 'nondik', 'nora']) + '.';
+    var fromNora = ['noraino', 'norantz', 'norako'].indexOf(c) >= 0 && t[z + '.nora'];
+    var chain = fromNora ? '<div class="chain">' + frm(e, z + '.nora', t[z + '.nora']) + '<span class="ar">→</span>' + ['noraino', 'norantz', 'norako'].map(function(k){ return frm(e, z + '.' + k, t[z + '.' + k]); }).join('<span class="ar">·</span>') + '<span class="muted">: salen de NORA (+ino, +ntz, +ko)</span></div>' : '';
+    return '<div><div class="adib">' + (ad ? esc(ad.eu) : '—') + ' <span class="warn">⚠ frase de Claude</span></div>' +
+      '<p class="muted">' + (ad ? esc(ad.glosa) + ' · ' : '') + '<b>' + esc(L2Q[c]) + '</b> = ' + esc(E.LEKU_ES[c]) + '</p>' + chain +
+      (o && o.kalk ? '<p class="kn"><span class="kalk">*</span> ' + esc(kalkTxt(o)) + '</p>' : '') + '</div>' +
+      '<div><p>' + (ZC ? md(ZC.key) : c === 'noraino' ? 'El límite: hasta ahí y no más. <i>Etxeraino</i> = hasta casa.' : 'La dirección, sin decir si se llega: <i>etxerantz</i> = hacia casa.') + '</p><p class="kn">' + num + '</p></div>';
+  }
+  function chainOf(e, t, z, ks){ return ks.map(function(k){ return frm(e, z + '.' + k, t[z + '.' + k]); }).join(', '); }
+  function l2gexp(e, t){
+    var c = S.l2.g, g = S.l2.gz + '.' + c, o = t[g], ad = o ? E.ganAdib(c, o.f) : null, ZC = C[c];
+    return '<div><div class="adib">' + (ad ? esc(ad.eu) : '—') + ' <span class="warn">⚠ frase de Claude</span></div><p class="muted">' + (ad ? esc(ad.glosa) + ' · ' : '') + '<b>' + c + '?</b> = ' + esc(GANES[c]) + '</p>' +
+      '<div class="chain">' + frm(e, S.l2.gz + '.noren', t[S.l2.gz + '.noren']) + '<span class="ar">→</span>' + GANC.map(function(k){ return frm(e, S.l2.gz + '.' + k, t[S.l2.gz + '.' + k]); }).join('<span class="ar">·</span>') + '<span class="muted">: NOREN + -gan</span></div></div>' +
+      '<div><p>' + (ZC ? md(ZC.key) : '') + '</p>' + (o && o.kalk ? '<p class="kn"><span class="kalk">*</span> ' + esc(kalkTxt(o)) + '</p>' : '') + '</div>';
+  }
+  // movimiento: [desde, hasta]
+  var MOV = { non:[505, 505], nondik:[505, 70], nora:[70, 505], noraino:[70, 414], norantz:[70, 255], nongo:[505, 330], norako:[70, 180] };
+  function moveFig(el, a, b, y){
+    el.classList.remove('pulse');
+    el.style.transition = 'none'; el.style.transform = 'translate(' + a + 'px,' + y + 'px)';
+    el.getBoundingClientRect();
+    el.style.transition = '';
+    requestAnimationFrame(function(){ el.style.transform = 'translate(' + b + 'px,' + y + 'px)'; });
+  }
+  function track(el, d, cls){
+    el.setAttribute('d', d); el.setAttribute('class', 'trk ' + (cls || ''));
+    el.removeAttribute('marker-end');
+    if (!d || d === 'M0 0') return;
+    var len = el.getTotalLength ? el.getTotalLength() : 600; el.style.setProperty('--len', len);
+    el.getBoundingClientRect(); el.setAttribute('class', 'trk draw ' + (cls || ''));
+  }
+  function play1(){
+    var c = S.l2.c, fig = $('fig'); if (!fig) return;
+    var e = entry(S.word), le = E.mota(e) === 'biz' ? entry('etxe') : e, o = tab(le)[S.l2.z + '.' + c];
+    $('say1').innerHTML = '<span class="q">' + L2Q[c] + '</span> <span class="es">' + esc(E.LEKU_ES[c]) + '</span>' + frm(le, S.l2.z + '.' + c, o);
+    $('stop').classList.toggle('on', c === 'noraino');
+    $('sign').classList.toggle('on', c === 'norako');
+    $('signt').textContent = o ? o.f : '';
+    $('tie').classList.toggle('on', c === 'nongo');
+    var m = MOV[c], t1 = $('trk'), t2 = $('trk2');
+    var D = { nondik:'M495 228 H80', nora:'M80 228 H498', noraino:'M80 228 H420', norantz:'M80 228 H250', nongo:'', non:'M480 228 H530', norako:'M215 228 H500' };
+    track(t1, D[c] || 'M0 0', c === 'norako' ? 'd' : '');
+    if (c !== 'non' && c !== 'nongo' && D[c]) t1.setAttribute('marker-end', 'url(#ah)');
+    track(t2, c === 'norantz' ? 'M262 228 H420' : 'M0 0', 'd');
+    if (c === 'norantz') t2.setAttribute('marker-end', 'url(#ah)');
+    if (REDUCE){ fig.style.transform = 'translate(' + m[1] + 'px,206px)'; return; }
+    moveFig(fig, m[0], m[1], 206);
+    if (c === 'non') fig.classList.add('pulse');
+  }
+  function play2(){
+    var c = S.l2.g, fig = $('gfig'); if (!fig) return;
+    var ge = entry(S.l2.gw), o = tab(ge)[S.l2.gz + '.' + c];
+    $('say2').innerHTML = '<span class="q">' + c + '?</span> <span class="es">' + esc(GANES[c]) + '</span>' + frm(ge, S.l2.gz + '.' + c, o);
+    var halo = $('halo'), think = $('think'), tr = $('gtrk');
+    halo.classList.remove('on'); halo.getBoundingClientRect();
+    think.classList.toggle('on', c === 'norengan');
+    if (c === 'norengan') halo.classList.add('on');
+    var m = c === 'norengana' ? [70, 430] : c === 'norengandik' ? [430, 70] : [200, 200];
+    track(tr, c === 'norengana' ? 'M80 218 H425' : c === 'norengandik' ? 'M425 218 H80' : 'M0 0', '');
+    if (c !== 'norengan') tr.setAttribute('marker-end', 'url(#ah2)');
+    if (REDUCE){ fig.style.transform = 'translate(' + m[1] + 'px,196px)'; return; }
+    moveFig(fig, m[0], m[1], 196);
+  }
+
+  /* ══ 3 · Galdera → kasua ══ */
+  var RIMX = { nor:'Ø', mugagabe:'Ø', norako:'-rako', norengana:'-gana', norengandik:'-gandik' };
+  function rimOf(c){ if (RIMX[c.id]) return RIMX[c.id]; var m = String(c.short).match(/-\(?[a-zñ()]+/i); return m ? m[0] : ''; }
+  function qOf(c){ return c.id === 'rik' ? '-rik' : String(c.qw).split(/\s+/)[0]; }
+  var R0 = 84, R1 = 196, RR = 214;
+  function pt(r, a){ var t = (a - 90) * Math.PI / 180; return [Math.round(r * Math.cos(t) * 10) / 10, Math.round(r * Math.sin(t) * 10) / 10]; }
+  function l3(){
+    var st = S.l3, cs = ZH.CASES, n = cs.length, step = 360 / n;
+    var secs = cs.map(function(c, i){
+      var a0 = i * step, a1 = (i + 1) * step, am = a0 + step / 2;
+      var p0 = pt(R1, a0), p1 = pt(R1, a1), q1 = pt(R0, a1), q0 = pt(R0, a0);
+      var d = 'M' + q0 + ' L' + p0 + ' A' + R1 + ' ' + R1 + ' 0 0 1 ' + p1 + ' L' + q1 + ' A' + R0 + ' ' + R0 + ' 0 0 0 ' + q0 + ' Z';
+      var lp = pt((R0 + R1) / 2 + 4, am), rot = am <= 180 ? am - 90 : am + 90;
+      var push = pt(7, am);
+      var on = st.c === c.id && (st.mode === 'ikasi' || st.done);
+      return '<g class="sec k-' + c.id + (on ? ' on' : '') + '" data-k="' + c.id + '" style="' + (on ? 'transform:translate(' + push[0] + 'px,' + push[1] + 'px)' : '') + '" tabindex="0" role="button" aria-label="' + esc(c.qw) + '">' +
+        '<path d="' + d + '"/><text transform="translate(' + lp + ') rotate(' + rot + ')" text-anchor="middle" dominant-baseline="middle">' + esc(qOf(c)) + '</text></g>';
+    }).join('');
+    var rims = cs.map(function(c, i){ var p = pt(RR, i * step + step / 2); return '<text class="rim' + (st.c === c.id ? ' on' : '') + '" x="' + p[0] + '" y="' + p[1] + '" text-anchor="middle" dominant-baseline="middle">' + esc(rimOf(c)) + '</text>'; }).join('');
+    var arcs = ZH.FAM.map(function(F){
+      var ix = cs.map(function(c, i){ return c.fam === F.id ? i : -1; }).filter(function(i){ return i >= 0; });
+      var a0 = ix[0] * step + 1, a1 = (ix[ix.length - 1] + 1) * step - 1, p0 = pt(R0 - 8, a0), p1 = pt(R0 - 8, a1);
+      return '<path class="famarc k-' + F.root + '" style="stroke:var(--c)" d="M' + p0 + ' A' + (R0 - 8) + ' ' + (R0 - 8) + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + p1 + '"/>';
+    }).join('');
+    var legend = ZH.FAM.map(function(F){ return '<span class="k-' + F.root + '"><i></i>' + esc(F.name) + '</span>'; }).join('');
+    return '<div class="lam-h"><h2><span class="num">3</span>Galdera → kasua</h2></div>' +
+      '<p class="gakoa">Cada caso responde a una pregunta: <b>la pregunta ya lleva el sufijo</b> (<i>nor-i?</i> → <i>etxe-ari</i>, <i>non-dik?</i> → <i>etxe-tik</i>). Toca una pregunta: la aguja la señala y el centro te da la forma de tu palabra. En «Asmatu», al revés: ves una forma y buscas su pregunta.</p>' +
+      '<div class="tools"><div class="seg" role="group" aria-label="Modo"><button type="button" data-l3m="ikasi" aria-pressed="' + (st.mode === 'ikasi') + '">Ikasi · aprender</button><button type="button" data-l3m="asmatu" aria-pressed="' + (st.mode === 'asmatu') + '">Asmatu · adivina</button></div>' +
+      (st.mode === 'ikasi' ? '<button type="button" class="btn" data-a="spin">🎯 Biratu · una al azar</button>' : '<button type="button" class="btn" data-a="next3">Hurrengoa →</button><span class="muted" style="font:13px var(--f-ui)">bien ' + st.ok + ' de ' + st.n + '</span>') + '</div>' +
+      '<div class="l3"><div class="wheelbox"><svg class="wheel" viewBox="-236 -236 472 472" role="group" aria-label="Rueda de preguntas">' + arcs + secs + rims +
+      '<g class="needle" id="needle" style="transform:rotate(' + st.turn + 'deg)"><path d="M-5 0 L0 -' + (R0 - 14) + ' L5 0 z"/></g>' +
+      '<circle class="hub-c" r="' + (R0 - 18) + '"/>' + hubTxt() + '</svg><div class="legend">' + legend + '</div></div>' +
+      '<aside class="panel exp k-' + st.c + '" id="l3exp">' + l3exp() + '</aside></div>';
+  }
+  function fit(txt, max, k){ return Math.max(10, Math.min(max, Math.floor(k / Math.max(1, String(txt).length)))); }
+  function hubTxt(){
+    var st = S.l3, e = entry(S.word), t = tab(e);
+    if (st.mode === 'asmatu' && st.q){
+      var qe = st.q.e;
+      return '<text class="hs" y="-24" text-anchor="middle">¿qué pregunta?</text><text class="hf k-' + (st.done ? st.q.c : 'mugagabe') + '" style="fill:var(--c);font-size:' + fit(st.q.f, 18, 200) + 'px" y="4" text-anchor="middle">' + esc(st.q.f) + '</text><text class="hs" y="26" text-anchor="middle">' + esc(qe.eu) + ' · ' + esc(st.q.z === 'pl' ? 'plural' : st.q.z === 'mg' ? 'mugagabe' : 'singular') + '</text>';
+    }
+    var c = C[st.c], g = (c.id === 'rik' ? 'mg' : 'sg') + '.' + c.id, o = t[g];
+    return '<text class="hq" y="-12" text-anchor="middle" style="font-size:' + fit(qOf(c), 24, 230) + 'px">' + esc(qOf(c)) + '</text><text class="hf k-' + c.id + '" style="fill:var(--c);font-size:' + fit(o ? o.f : '—', 18, 200) + 'px" y="14" text-anchor="middle">' + (o ? esc(o.f) : '—') + '</text><text class="hs" y="34" text-anchor="middle">' + esc(rimOf(c)) + '</text>';
+  }
+  function l3exp(){
+    var st = S.l3, c = C[st.c], e = entry(S.word), t = tab(e);
+    if (st.mode === 'asmatu' && !st.done) return '<div class="asmatu"><p><b>¿A qué pregunta responde <span class="frm" style="font-size:16px">' + esc(st.q ? st.q.f : '') + '</span>?</b></p><p class="muted" style="margin-top:6px">Toca su sector en la rueda. Las formas que valen para dos casos (<i>etxeak</i> = NORK singular y NOR plural) no salen.</p></div>';
+    var fb = st.mode === 'asmatu' ? '<div class="asmatu"><span class="fb ' + (st.q.right ? 'ok' : 'bad') + '">' + (st.q.right ? '✓ Bai: ' : '✗ Ez: ') + esc(st.q.f) + ' → ' + esc(qOf(c)) + '</span></div>' : '';
+    var typ = c.typ && c.typ.length >= 4 ? '<div class="qa"><div class="eu">' + md(c.typ[0]) + '</div><div class="es">' + md(c.typ[1]) + '</div><div class="eu" style="margin-top:4px">' + md(c.typ[2]) + '</div><div class="es">' + md(c.typ[3]) + '</div></div>' : '';
+    var we = st.mode === 'asmatu' && st.q ? st.q.e : e, wt = tab(we), mt = E.mota(we);
+    var cols = mt === 'lek' ? [['sg', 'forma']] : [['mg', 'mugag.'], ['sg', 'sing.'], ['pl', 'plural']];
+    var mini = '<table class="mini"><thead><tr>' + cols.map(function(z){ return '<th>' + z[1] + '</th>'; }).join('') + '</tr></thead><tbody><tr>' + cols.map(function(z){ var g = z[0] + '.' + c.id; return '<td>' + frm(we, g, c.id === 'mugagabe' && z[0] === 'mg' ? wt['mg.nor'] : wt[g]) + '</td>'; }).join('') + '</tr></tbody></table>';
+    return fb + '<div class="kh"><span class="kchip">' + esc(c.name) + '</span><span class="tipo">' + esc(c.tipo || '') + ' · ' + esc(FAMI[c.fam].name) + '</span></div>' +
+      '<div class="qw">' + esc(c.qw) + '</div><div class="short">' + esc(c.short) + '</div>' + typ + '<p>' + md(c.key) + '</p>' +
+      '<p class="kn">«' + esc(we.eu) + '» en ' + esc(c.name) + ':</p>' + mini +
+      '<a class="more" href="kasuen-zuhaitza.html#' + c.id + '">Kasuen zuhaitza: ' + esc(c.name) + ' →</a>';
+  }
+  function aimNeedle(id, extra){
+    var cs = ZH.CASES, i = cs.findIndex(function(c){ return c.id === id; }), step = 360 / cs.length, target = i * step + step / 2;
+    var cur = S.l3.turn, base = cur - ((cur % 360) + 360) % 360, nt = base + target;
+    if (nt < cur) nt += 360;
+    if (nt - cur > 360) nt -= 360;
+    S.l3.turn = nt + (extra || 0) * 360;
+  }
+  var ASMATU_W = ['etxe', 'mendi', 'kale', 'eskola', 'herri', 'lagun', 'ama', 'ume', 'sagar', 'Bilbo', 'mediku'];
+  function newQ(){
+    for (var k = 0; k < 40; k++){
+      var w = ASMATU_W[Math.floor(Math.random() * ASMATU_W.length)], e = entry(w); if (!e) continue;
+      var t = tab(e), keys = Object.keys(t).filter(function(g){ return g !== 'mg.nor' && C[g.split('.')[1]] && !/noraino|norantz/.test(g); });
+      var cnt = {}; keys.forEach(function(g){ cnt[t[g].f] = (cnt[t[g].f] || 0) + 1; });
+      keys = keys.filter(function(g){ return cnt[t[g].f] === 1; });
+      if (!keys.length) continue;
+      var g = keys[Math.floor(Math.random() * keys.length)];
+      S.l3.q = { e:e, g:g, f:t[g].f, c:g.split('.')[1], z:g.split('.')[0] }; S.l3.done = false; return;
+    }
+  }
+
+  /* ══ 4 · Zein laguntzaile? ══ */
+  var ROLE_ES = { NOR:'NOR', NORK:'NORK', NORI:'NORI' };
+  function l4(){
+    var st = S.l4, fr = st.fr, MK = E.MARKOAK[fr];
+    var a1 = st.ans.nork, a2 = st.ans.nori;
+    function yn(key, side){
+      var v = st.ans[key], act = key === 'nork' || st.ans.nork === side;
+      return '<div class="yn"><button type="button" data-yn="' + key + '" data-v="0" data-side="' + side + '" aria-pressed="' + (act && v === false) + '">Ez</button><button type="button" data-yn="' + key + '" data-v="1" data-side="' + side + '" aria-pressed="' + (act && v === true) + '">Bai</button></div>';
+    }
+    var tree = '<div class="tree" id="tree"><svg class="links" id="links"></svg>' +
+      '<div class="tq t1 on" id="q1"><p>¿Hay alguien que <i>hace</i> la acción?</p><small>el que come, ve, da o dice: <b class="k-nork" style="color:var(--c)">NORK</b> (nik, zuk, hark…)</small>' + yn('nork', null) + '</div>' +
+      '<div class="t2"><div class="tq' + (a1 === false ? ' on' : ' dim') + '" id="q2a"><p>¿Le pasa algo <i>a alguien</i>?</p><small>a quién le gusta, le parece, le falta: <b class="k-nori" style="color:var(--c)">NORI</b></small>' + yn('nori', false) + '</div>' +
+      '<div class="tq' + (a1 === true ? ' on' : ' dim') + '" id="q2b"><p>¿Se lo hace <i>a alguien</i>?</p><small>a quién se lo das, dices, llamas: <b class="k-nori" style="color:var(--c)">NORI</b></small>' + yn('nori', true) + '</div></div>' +
+      '<div class="t3">' + ['nor', 'nori', 'nork', 'dio'].map(function(k){ var m = E.MARKOAK[k]; return '<button type="button" class="leaf' + (fr === k ? ' on' : ' dim') + '" id="lf-' + k + '" data-fr="' + k + '"><b>' + m.eu + '</b><span class="ax">' + m.ex + '</span><small>' + m.bestea.join(', ') + '</small></button>'; }).join('') + '</div></div>';
+    return '<div class="lam-h"><h2><span class="num">4</span>Zein laguntzaile?</h2></div>' +
+      '<p class="gakoa">El auxiliar <b>copia a las personas de la frase</b>: quién es o está (NOR), quién lo hace (NORK) y a quién (NORI). Contesta las dos preguntas y sale el marco; luego cambia las personas y mira qué letra cambia en el auxiliar.</p>' +
+      '<div class="l4">' + tree + '<div class="panel frame" id="frame">' + l4frame() + '</div></div>';
+  }
+  function fixOpts(fr){
+    if (fr === 'nork') return { rol:'NOR', lbl:'NOR · lo que se ve', opts:[['3s', 'liburua'], ['3p', 'liburuak'], ['1s', 'ni'], ['2s', 'zu'], ['1p', 'gu'], ['2p', 'zuek']] };
+    if (fr === 'dio') return { rol:'NORI', lbl:'NORI · a quién', opts:E.PERS.map(function(p){ return [p, E.izenordaina('NORI', p)]; }) };
+    return null;
+  }
+  function axHtml(r){
+    if (!r) return '<span class="ax-f na">—</span>';
+    return '<span class="ax-f">' + E.auxZatiak(r).map(function(p){ return '<span class="z r-' + p.rol + '" title="' + esc(E.zatiAzalpena(p, r)) + '">' + esc(p.t) + '</span>'; }).join('') + '</span>';
+  }
+  function l4frame(){
+    var st = S.l4, fr = st.fr, MK = E.MARKOAK[fr], q = st.q[fr], fx = fixOpts(fr), vr = MK.aldagai;
+    var rows = E.pertsonak(fr, fx ? q[fx.rol] : null, 'orain'), rowsL = E.pertsonak(fr, fx ? q[fx.rol] : null, 'lehen');
+    var hasL = rowsL.some(function(x){ return x.row; });
+    if (!hasL && st.ald === 'lehen') st.ald = 'orain';
+    var grid = '<table class="axg"><thead><tr><th>' + vr + '</th><th>orain · presente</th><th>lehen · pasado</th></tr></thead><tbody>' + rows.map(function(x, k){
+      var pr = E.izenordaina(vr, x.pers);
+      return '<tr class="r-' + vr + (q[vr] === x.pers ? ' cur' : '') + '" data-p="' + x.pers + '"><td><span class="pr">' + esc(pr) + '</span><div class="pes">' + esc(E.ES_PERS[vr][x.pers]) + '</div></td><td>' + axHtml(x.row) + '</td><td>' + axHtml(rowsL[k].row) + '</td></tr>';
+    }).join('') + '</tbody></table>' + (hasL ? '' : '<p class="kn" style="font:12.5px var(--f-ui);color:var(--muted);margin-top:6px">El pasado de esta tabla no está en las tablas de armairua (solo el de liburua / liburuak y el de hari).</p>');
+    var roles = fr === 'nor' ? ['NOR'] : fr === 'nori' ? ['NORI'] : fr === 'nork' ? ['NORK', 'NOR'] : ['NORK', 'NORI'];
+    var lab = '<div class="lab"><div class="roles">' + roles.map(function(rl){
+      var opts = rl === 'NOR' && fr === 'nork' ? fixOpts('nork').opts : E.PERS.map(function(p){ return [p, E.izenordaina(rl, p)]; });
+      return '<div class="rl r-' + rl + '"><span>' + rl + '</span>' + opts.map(function(o){
+        var q2 = Object.assign({}, q); q2[rl] = o[0];
+        var ok = !!E.aux(fr, 'orain', q2);
+        return '<button type="button" class="chip' + (ok ? '' : ' alt') + '" data-rl="' + rl + '" data-p="' + o[0] + '" aria-pressed="' + (q[rl] === o[0]) + '"' + (ok ? '' : ' title="Con esta persona en el otro papel no se dice así: al tocarlo cambio la otra"') + '>' + esc(o[1]) + '</button>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+    var s = E.esaldia(fr, q, st.ald);
+    if (st.note) lab += '<p class="kn" style="font:12.5px var(--f-ui);color:var(--gold);margin-top:8px">' + esc(st.note) + '</p>';
+    lab += '<div class="row" style="margin-top:10px"><div class="seg" role="group" aria-label="Tiempo"><button type="button" data-ald="orain" aria-pressed="' + (st.ald === 'orain') + '">Orain</button><button type="button" data-ald="lehen" aria-pressed="' + (st.ald === 'lehen') + '"' + (E.esaldia(fr, q, 'lehen') ? '' : ' disabled') + '>Lehen</button></div></div>';
+    if (s){
+      lab += '<div class="sent">' + s.hitzak.map(function(w){ return w.rol === 'aux' ? axHtml(s.row) : '<span class="w r-' + w.rol + '">' + esc(w.t) + '</span>'; }).join(' ') + '.</div>' +
+        '<div class="sent-es">' + esc(s.es) + ' <span class="warn">⚠ frase de Claude</span></div>' +
+        '<div class="parts">' + E.auxZatiak(s.row).map(function(p){ return '<span class="r-' + p.rol + '"><b>' + esc(p.t) + '</b> ' + esc(E.zatiAzalpena(p, s.row)) + '</span>'; }).join('') + '</div>';
+    } else lab += '<p class="muted" style="margin-top:10px">Esa combinación no se dice así.</p>';
+    lab += '</div>';
+    return '<h3><span>' + MK.eu + '</span><span class="ax">' + MK.ex + '</span></h3><p class="fes">' + esc(MK.es) + '</p><p class="verbs">Verbos: ' + MK.bestea.join(', ') + ' · en la frase: <b>' + MK.aditza + '</b></p>' +
+      (fx ? '<p class="kn" style="font:12.5px var(--f-ui);color:var(--muted);margin-top:8px">La tabla cambia ' + vr + ' con ' + fx.lbl.split(' · ')[0] + ' = <b>' + esc(fx.opts.filter(function(o){ return o[0] === q[fx.rol]; })[0][1]) + '</b>. Cámbialo abajo.</p>' : '') +
+      grid + lab;
+  }
+  // líneas del árbol: del centro inferior de cada caja al centro superior de la siguiente
+  function links(){
+    var tree = $('tree'), svg = $('links'); if (!tree || !svg) return;
+    var R = tree.getBoundingClientRect();
+    function anchor(id, top){ var b = $(id).getBoundingClientRect(); return [b.left - R.left + b.width / 2, top ? b.top - R.top : b.bottom - R.top]; }
+    var st = S.l4, P = [['q1', 'q2a', st.ans.nork === false], ['q1', 'q2b', st.ans.nork === true],
+      ['q2a', 'lf-nor', st.fr === 'nor'], ['q2a', 'lf-nori', st.fr === 'nori'], ['q2b', 'lf-nork', st.fr === 'nork'], ['q2b', 'lf-dio', st.fr === 'dio']];
+    svg.innerHTML = P.map(function(p){
+      var a = anchor(p[0], false), b = anchor(p[1], true), my = (a[1] + b[1]) / 2;
+      return '<path class="lk' + (p[2] ? ' on' : '') + '" d="M' + a[0] + ' ' + a[1] + ' C ' + a[0] + ' ' + my + ', ' + b[0] + ' ' + my + ', ' + b[0] + ' ' + b[1] + '"/>';
+    }).join('');
+    [].forEach.call(svg.querySelectorAll('.lk.on'), function(p){ p.style.setProperty('--len', p.getTotalLength()); });
+  }
+  function setFrame(fr){
+    var st = S.l4; st.fr = fr; st.ans.nork = fr === 'nork' || fr === 'dio'; st.ans.nori = fr === 'nori' || fr === 'dio';
+  }
+
+  /* ── pintar ── */
+  function render(){
+    var app = $('app');
+    var h = S.lam === 'l1' ? l1() : S.lam === 'l2' ? l2() : S.lam === 'l3' ? l3() : l4();
+    app.innerHTML = '<section class="lamina on" id="' + S.lam + '">' + h + '</section>';
+    $('wordbar').style.display = S.lam === 'l4' ? 'none' : '';
+    if (S.lam === 'l2'){ play1(); play2(); }
+    if (S.lam === 'l4') requestAnimationFrame(links);
+  }
+  function go(l){
+    S.lam = l;
+    [].forEach.call(document.querySelectorAll('.lams button'), function(b){ b.setAttribute('aria-selected', b.dataset.l === l ? 'true' : 'false'); });
+    if (location.hash.slice(1) !== l) history.replaceState(null, '', '#' + l);
+    render();
+  }
+
+  /* ── eventos ── */
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest('button, .sec, td.cell'); if (!b) return;
+    var d = b.dataset;
+    if (d.l && b.closest('.lams')) return go(d.l);
+    if (d.w && b.closest('#wchips')) return setWord(d.w);
+    // 1
+    if (b.classList.contains('kc')){ S.l1.c = d.c; if (S.l1.z === 'mg' && d.c !== 'rik' && !tab(entry(S.word))['mg.' + d.c]) S.l1.z = 'sg'; if (d.c === 'rik') S.l1.z = 'mg'; return render(); }
+    if (b.tagName === 'TD' && d.g){ S.l1.c = d.c; S.l1.z = d.g.split('.')[0]; if (S.l1.hide) S.l1.shown[d.g] = 1; return render(); }
+    if (d.a === 'hide'){ S.l1.hide = !S.l1.hide; S.l1.shown = {}; return render(); }
+    if (d.a === 'showall'){ var t = tab(entry(S.word)); Object.keys(t).forEach(function(g){ S.l1.shown[g] = 1; }); return render(); }
+    // 2
+    if (d.l2){ S.l2.c = d.l2; return render(); }
+    if (d.l2z){ S.l2.z = d.l2z; return render(); }
+    if (d.l2g){ S.l2.g = d.l2g; return render(); }
+    if (d.l2gz){ S.l2.gz = d.l2gz; return render(); }
+    if (d.gw){ S.l2.gw = d.gw; return render(); }
+    if (d.a === 'replay'){ play1(); play2(); return; }
+    // 3
+    if (d.l3m){ S.l3.mode = d.l3m; if (d.l3m === 'asmatu'){ newQ(); } return render(); }
+    if (d.a === 'spin'){ var cs = ZH.CASES, pick = cs[Math.floor(Math.random() * cs.length)].id; S.l3.c = pick; aimNeedle(pick, 2); return render(); }
+    if (d.a === 'next3'){ newQ(); return render(); }
+    if (b.classList.contains('sec')){
+      var k = d.k, st = S.l3;
+      if (st.mode === 'asmatu'){
+        if (!st.q || st.done) return;
+        st.n++; st.q.right = k === st.q.c; if (st.q.right) st.ok++;
+        st.done = true; st.c = st.q.c; aimNeedle(st.q.c, 0); render();
+        var el = document.querySelector('.sec[data-k="' + k + '"]'); if (el) el.classList.add(st.q.right ? 'ok' : 'bad');
+        return;
+      }
+      st.c = k; aimNeedle(k, 0); return render();
+    }
+    // 4
+    if (d.yn){
+      var st4 = S.l4, v = d.v === '1';
+      if (d.yn === 'nork'){ st4.ans.nork = v; setFrame(v ? (st4.ans.nori ? 'dio' : 'nork') : (st4.ans.nori ? 'nori' : 'nor')); }
+      else { if (String(st4.ans.nork) !== String(d.side === 'true')) st4.ans.nork = d.side === 'true'; st4.ans.nori = v; setFrame(st4.ans.nork ? (v ? 'dio' : 'nork') : (v ? 'nori' : 'nor')); }
+      return render();
+    }
+    if (d.fr){ setFrame(d.fr); return render(); }
+    if (d.rl){
+      var f4 = S.l4.fr, q4 = Object.assign({}, S.l4.q[f4]); q4[d.rl] = d.p; S.l4.note = '';
+      if (!E.aux(f4, 'orain', q4)){
+        var other = ['NORK', 'NORI', 'NOR'].filter(function(r){ return r !== d.rl && q4[r] && !(r === 'NOR' && (f4 === 'nori' || f4 === 'dio')); })[0];
+        var fix = other && E.PERS.filter(function(p){ var x = Object.assign({}, q4); x[other] = p; return !!E.aux(f4, 'orain', x); })[0];
+        if (!fix) return;
+        S.l4.note = E.izenordaina(d.rl, d.p) + ' + ' + E.izenordaina(other, q4[other]) + ' no se dice así (sería «' + (d.rl === 'NOR' || other === 'NOR' ? 'neure burua' : 'neure buruari') + '»…): ' + other + ' pasa a ' + E.izenordaina(other, fix) + '.';
+        q4[other] = fix;
+      }
+      S.l4.q[f4] = q4; if (!E.aux(f4, 'lehen', q4)) S.l4.ald = 'orain';
+      return render();
+    }
+    if (d.ald){ S.l4.ald = d.ald; return render(); }
+  });
+  document.addEventListener('click', function(ev){
+    var tr = ev.target.closest('.axg tbody tr'); if (!tr) return;
+    var st = S.l4, vr = E.MARKOAK[st.fr].aldagai, q2 = Object.assign({}, st.q[st.fr]); q2[vr] = tr.dataset.p;
+    if (!E.aux(st.fr, 'orain', q2)) return;
+    st.q[st.fr] = q2; render();
+  });
+  document.addEventListener('keydown', function(ev){
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('sec')){ ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles:true })); }
+  });
+  $('w').addEventListener('change', function(){ setWord(this.value.trim()); });
+  window.addEventListener('resize', function(){ if (S.lam === 'l4') links(); });
+  window.addEventListener('hashchange', function(){ var h = location.hash.slice(1); if (E && /^l[1-4]$/.test(h) && h !== S.lam) go(h); });
+
+  /* ── carga ── */
+  Promise.all([
+    fetch('bakarka-hiztegia.json').then(function(r){ if (!r.ok) throw new Error('bakarka-hiztegia.json'); return r.json(); }),
+    fetch('kasuen-zuhaitza.html').then(function(r){ if (!r.ok) throw new Error('kasuen-zuhaitza.html'); return r.text(); })
+  ]).then(function(res){
+    HZ = res[0];
+    var t = res[1], i = t.indexOf('{"FAM"'); ZH = JSON.parse(t.slice(i, t.indexOf('<\/script>', i)));
+    ZH.CASES.forEach(function(c){ C[c.id] = c; }); ZH.FAM.forEach(function(F){ FAMI[F.id] = F; });
+    M = BN_MOTORRA.sortu({ hz:HZ, katalogoa:window.BURUKO_NEURONA });
+    E = ESKEMAK.sortu(M);
+    $('wl').innerHTML = HZ.entries.filter(function(e){ return (e.cat === 'iz' || e.cat === 'lek') && e.forms; }).map(function(e){ return '<option value="' + esc(e.eu) + '">'; }).join('');
+    $('wchips').innerHTML = CHIPS.map(function(w){ return '<button type="button" class="chip" data-w="' + w + '">' + w + '</button>'; }).join('');
+    var h = location.hash.slice(1); if (/^l[1-4]$/.test(h)) S.lam = h;
+    [].forEach.call(document.querySelectorAll('.lams button'), function(b){ b.setAttribute('aria-selected', b.dataset.l === S.lam ? 'true' : 'false'); });
+    setWord(S.word);
+    window.ESKEMAK_UI = { S:S, go:go, setWord:setWord, render:render, E:E, M:M };
+  })['catch'](function(err){ $('app').innerHTML = '<p class="loading">No se ha podido cargar ' + esc(err.message) + '. Abre la página desde el servidor (no como fichero suelto).</p>'; });
+})();
+</script>
+</body>
+</html>
