@@ -229,6 +229,32 @@ export default async function(t){
     }
     t.ok(!bad.length, `Azalpenak: ${nL} letras; la definición del EEH con la palabra y su familia tapadas, pista 1 = la explicación fácil, pista 2 = cuántas letras (solo la de la regla a la vista); la buena se acepta y la frase del banco lleva la palabra (${Math.round(conPz / nL * 100)} % con piezas)` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 4).join(' | ') : ''));
   }
+  // ── Azalpenak · 🧠 Análisis (E.azAnalisia): la pista de antes de contestar no deja ver la palabra en ninguna de las palabras
+  {
+    const lc2 = x => String(x).toLowerCase(), bad = [], st = { dk: 0, ad: 0, izl: 0, ne: 0, pz: 0, ad0: 0, hau: 0 };
+    E.iragazi({ maila: 'A2', iturria: 'denak' });
+    D.J.az.L.forEach((z, ai) => {
+      const v = D.V[z[0]], w = v[0], L = { c: 'az', ai, eu: w, vi: z[0], kat: v[3] };
+      let A; try { A = E.azAnalisia(L); } catch (e) { bad.push(w + ': ' + e.message); return; }
+      // todo lo que la página enseña tapado: textos sin lo de ⟦ ⟧, terminaciones (atz) solo si hay raíz común, vecinos, objetos, verbos
+      const vis = [];
+      (function walk(o, k){
+        if (o == null) return;
+        if (typeof o === 'string'){ if (!/^(oin|f|h|atz)$/.test(k)) vis.push(o.replace(/⟦[^⟧]*⟧/g, ' ')); return; }
+        if (Array.isArray(o)) return o.forEach(x => walk(x, k));
+        if (typeof o === 'object'){ if (o.atz != null && o.oin && lc2(w).startsWith(lc2(o.oin)) === false) bad.push(w + ': raíz ' + o.oin); Object.keys(o).forEach(kk => { if (kk !== 'src' && kk !== 'p') walk(o[kk], kk); }); }
+      })(A, '');
+      if (vis.join(' ').toLowerCase().split(/[^a-zñü]+/).includes(lc2(w))) bad.push(w + ': se ve la palabra');
+      const hau = A.eeh.a.filter(r => r.hau);
+      if (hau.length !== 1 || hau[0].def !== z[1] && !hau[0].def.replace(/[⟦⟧]/g, '').includes(z[1].slice(0, 20))) bad.push(w + ': la acepción de la rueda (' + hau.length + ')'); else st.hau++;
+      if (A.esaldia.piezak && !A.esaldia.piezak.some(x => x.mk)) bad.push(w + ': la frase sin la pieza tapada');
+      if (A.deklinabidea) st.dk++; if (A.izenondoa) st.izl++; if (A.neurona.ereduak.length || A.neurona.eszenak.length) st.ne++; if (A.esaldia.piezak) st.pz++;
+      if (v[3] === 'ad'){ st.ad0++; if (A.aditza && A.aditza.denborak && A.aditza.denborak.length === 5 && A.aditza.denborak.every(d => d.aux)) st.ad++; }
+    });
+    const n = D.J.az.L.length;
+    t.ok(!bad.length && st.hau === n && st.dk >= 550 && st.ad >= st.ad0 * 0.9 && st.izl >= 60,
+      `Azalpenak · 🧠 Análisis: en las ${n} palabras la pista no deja ver la palabra (clasificación, ${D.J.az.L.reduce((s, z) => s + ((z[6].gk || {}).a || []).length, 0)} acepciones y claves del EEH, formas, red y frase); la acepción de la rueda va marcada; declinación en ${st.dk}, los cinco tiempos en ${st.ad} de ${st.ad0} verbos, adjetivos ${st.izl}, Buruko neurona ${st.ne}, frase en piezas ${st.pz}` + (bad.length ? ' — ' + [...new Set(bad)].slice(0, 5).join(' | ') : ''));
+  }
   // ── la explicación de cada letra (las dos ruedas) y su frase del banco
   {
     let bad = [], nL = 0, conF = 0, berdin = 0, tiempo = 0;

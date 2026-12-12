@@ -202,22 +202,37 @@ export default async function(t){
     o.lag = (q('#hzpista .hz-lag') || {}).textContent || ''; o.lagOk = o.lag.indexOf(L.lag) >= 0 && /⚠ Claude/.test(o.lag); o.b1 = btn();
     q('#hzpista [data-a="hz-pista"]').click();
     o.cells = document.querySelectorAll('#hzpista .hz-pt i').length; o.len = L.eu.replace(/\\s+/g, '').length; o.b2 = btn();
+    // 🧠 Análisis: otra pista, con la palabra tapada; abrirla cuenta como pista
+    var an = q('#hzpista [data-a="hz-analisia"]'); o.anB = an ? an.textContent : ''; if (an) an.click();
+    var pan = q('#hzan .hz-anw.estali'), toks = pan ? pan.textContent.toLowerCase().split(/[^a-zñü]+/) : [];
+    o.anOpen = !!pan && (q('#hzpista [data-a="hz-analisia"]') || {}).getAttribute('aria-expanded') === 'true';
+    o.anSecs = pan ? [].slice.call(pan.querySelectorAll('.an-s')).map(function(x){ return x.className.replace('an-s an-s-', ''); }) : [];
+    o.anLeak = toks.indexOf(L.eu.toLowerCase()) >= 0; o.anMask = pan ? pan.querySelectorAll('.hz-mask').length : 0;
+    o.anAd = pan ? pan.querySelectorAll('.an-ad li:not(.an-hom)').length : 0; o.anHau = pan ? pan.querySelectorAll('.an-ad li.hau').length : 0;
+    o.anNet = !!(pan && pan.querySelector('.an-net')); o.anPz = !!(pan && pan.querySelector('.an-s-fr .pz.mk .hz-mask, .an-s-fr .hz-azp .hz-mask'));
     q('#hz').value = 'xxxxx'; q('#q form.hz').requestSubmit();
     var box = q('#hzaz');
+    o.fbTxt = (box.querySelector('.hz-azh') || {}).textContent || '';
+    var and = box.querySelector('details.hz-and'); o.and = !!and && and.open && and.textContent.toLowerCase().indexOf(L.eu.toLowerCase()) >= 0 && !and.querySelector('.hz-mask') && !and.querySelector('.an-s-fr') && !!box.querySelector('.hz-azs .pz.mk, .hz-azs .hz-azp mark');
     o.dts = [].slice.call(box.querySelectorAll('.hz-azg dt')).map(function(d){ return d.textContent; });
     o.fr = !!box.querySelector('.hz-azs .pz.mk, .hz-azs .hz-azp mark'); o.boxSrc = (box.querySelector('.hz-az > .src') || {}).textContent || '';
     o.next = it._st[0] === 'no' && (q('#hzdef .hz-dq') || {}).textContent !== o.def;
     var guard = 0; while (!JOKOA_UI.G().done && guard++ < 40){ q('#hz').value = it.letrak[it._i].eu; q('#q form.hz').requestSubmit(); }
-    o.done = JOKOA_UI.G().done; o.det = document.querySelectorAll('#fb .hz-sum details').length; o.n = it.letrak.length;
+    o.done = JOKOA_UI.G().done; o.det = document.querySelectorAll('#fb .hz-sum li > details').length; o.n = it.letrak.length; o.detAn = document.querySelectorAll('#fb .hz-sum details.hz-and').length;
     o.sumSrc = [].slice.call(document.querySelectorAll('#fb > .src, #fb .src')).map(function(x){ return x.textContent; }).join(' ');
     return JSON.stringify(o);
   })()`));
   t.ok(ap.az && ap.def.length > 5 && ap.def.toLowerCase().indexOf(ap.eu.toLowerCase()) < 0 && /EEH/.test(ap.src) && /CC BY 4\.0/.test(ap.src) && /·/.test(ap.cat), 'Azalpenak: la definición del EEH sale debajo de la rueda sin la palabra (tapada), con el tipo de palabra en el centro y la fuente con su licencia (' + ap.cat + ')');
   t.ok(/más fácil/.test(ap.b0) && ap.lagOk && /Pista 2/.test(ap.b1) && ap.cells === ap.len && !ap.b2, 'Azalpenak · pistas: la 1 es la explicación fácil A1–A2 marcada ⚠ Claude y la 2 dice cuántas letras (' + ap.lag.replace(/\s+/g, ' ').trim().slice(0, 70) + ')' + (/más fácil/.test(ap.b0) && ap.lagOk && /Pista 2/.test(ap.b1) && ap.cells === ap.len && !ap.b2 ? '' : ' — ' + JSON.stringify({ b0: ap.b0, b1: ap.b1, b2: ap.b2, cells: ap.cells, len: ap.len, eu: ap.eu, lagOk: ap.lagOk })));
   t.ok(['Definición', 'Pista fácil', 'Palabra'].every(x => ap.dts.includes(x)) && ap.fr && /CC BY 4\.0/.test(ap.boxSrc) && ap.next, 'Azalpenak: al contestar, la explicación trae la definición entera, la pista fácil, la palabra en castellano y una frase del banco con la palabra marcada; la siguiente letra cambia la definición');
-  t.ok(ap.done && ap.det === ap.n && /EEH/.test(ap.sumSrc), 'Azalpenak: el resumen trae la explicación de cada letra y la fuente');
+  t.ok(/Análisis/.test(ap.anB) && ap.anOpen && ['sk', 'eeh', 'fr'].every(x => ap.anSecs.includes(x)) && !ap.anLeak && ap.anMask > 0 && ap.anAd >= 1 && ap.anHau === 1 && ap.anPz && /💡 3/.test(ap.fbTxt),
+    'Azalpenak · 🧠 Análisis: otra pista antes de contestar, con la palabra tapada (▢▢▢ ×' + ap.anMask + '): clasificación, todas las acepciones del EEH con sus claves (' + ap.anAd + ', la de la rueda marcada), ' + ap.anSecs.join(' · ') + ' y la frase en piezas; cuenta como pista' + (ap.anOpen && !ap.anLeak && ap.anPz && /💡 3/.test(ap.fbTxt) ? '' : ' — ' + JSON.stringify({ anB: ap.anB, anOpen: ap.anOpen, anSecs: ap.anSecs, anLeak: ap.anLeak, anPz: ap.anPz, fb: ap.fbTxt })));
+  t.ok(ap.and, 'Azalpenak: al contestar, debajo de la frase (que se mantiene) sale el análisis completo con la palabra marcada, abierto si se pidió la pista');
+  t.ok(ap.done && ap.det === ap.n && ap.detAn === ap.n && /EEH/.test(ap.sumSrc), 'Azalpenak: el resumen trae la explicación de cada letra, con su análisis, y la fuente');
   if (shots) await p.shot(path.join(shots, 'azalpenak-resumen.png'));
-  if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-azalpenak-0'`); await p.sleep(250); await p.ev(`document.querySelector('#hzpista [data-a="hz-pista"]').click()`); await p.sleep(100); await p.shot(path.join(shots, 'azalpenak.png')); }
+  if (shots) { await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-azalpenak-0'`); await p.sleep(250); await p.ev(`document.querySelector('#hzpista [data-a="hz-pista"]').click()`); await p.sleep(100); await p.shot(path.join(shots, 'azalpenak.png'));
+    await p.ev(`document.querySelector('#hzpista [data-a="hz-analisia"]').click()`); await p.sleep(150);
+    for (const [k, sel] of [['1', '#hzan .an-s-sk'], ['2', '#hzan .an-s-dk, #hzan .an-s-ad, #hzan .an-s-izl'], ['3', '#hzan .an-s-ne, #hzan .an-s-fr']]) { await p.ev(`(function(){ var e = document.querySelector('${sel}'); if (e) e.scrollIntoView({ block:'start' }); })()`); await p.sleep(80); await p.shot(path.join(shots, 'azalpenak-analisia-' + k + '.png')); } }
 
   // ── Hizki-aukerak: cuatro opciones, teclas 1–4, «Tu opción» al fallar y el resumen con la explicación de cada letra
   await p.ev(`location.hash = 'jokoak'`); await p.sleep(150); await p.ev(`location.hash = 'j-hizkiaukerak-1'`); await p.sleep(250);

@@ -672,14 +672,73 @@ J.hiz = { zenb: hz.numbers.map(x => [x.n, x.eu]) };
   const Vix = {}; V.forEach((v, vi) => { const k = v[3] + '|' + lc(v[0]); if (!(k in Vix)) Vix[k] = vi; });
   const DA = { S: S.map(s => [s.eu, s.es]), A: S.map(s => s.A) }, formakAz = formakSortu({ FT, VT, hz }), ixAz = indizea(DA.S);
   const L = [], gabe = [];
+  // la pista «🧠 Análisis» (7.º campo): clasificación del Hiztegia, formas para la declinación o la conjugación, la red de
+  // Buruko neurona (escenas y patrones donde sale) y las claves de todas las acepciones del EEH (azalpenak.json · gakoak)
+  const hzBy = {}; hz.entries.forEach(e => { const k = lc(e.eu); (hzBy[k] = hzBy[k] || []).push(e); });
+  // las formas regulares de un nombre común de cosa (hz.meta.rules.noun): con vocal, en -a (el artículo se funde) y con consonante.
+  // La misma cuenta está en armairua-jokoa-motorra.js (azDeklinatu), que es la que se usa: aquí solo decide si la palabra la lleva.
+  function deklinatu(w){
+    const a = /a$/.test(w), C = !/[aeiou]$/.test(w), b = a ? w.slice(0, -1) : w, out = [];
+    const sg = { nor:'a', nork:'ak', nori:'ari', noren:'aren', norekin:'arekin', norentzat:'arentzat', zerez:'az', non: C ? 'ean' : 'an', nongo: C ? 'eko' : 'ko', nondik: C ? 'etik' : 'tik', nora: C ? 'era' : 'ra', norako: C ? 'erako' : 'rako' };
+    const pl = { nor:'ak', nork:'ek', nori:'ei', noren:'en', norekin:'ekin', norentzat:'entzat', zerez:'ez', non:'etan', nongo:'etako', nondik:'etatik', nora:'etara', norako:'etarako' };
+    const mg = { rik: C ? 'ik' : 'rik', non: C ? 'etan' : 'tan', nongo: C ? 'etako' : 'tako', nondik: C ? 'etatik' : 'tatik', nora: C ? 'etara' : 'tara' };
+    Object.keys(sg).forEach(k => out.push(['sg.' + k, (a && /^a/.test(sg[k]) ? b : w) + sg[k]]));
+    Object.keys(pl).forEach(k => out.push(['pl.' + k, (a ? b : w) + pl[k]]));
+    out.push(['mg.nor', w]); Object.keys(mg).forEach(k => out.push(['mg.' + k, w + mg[k]]));
+    return out;
+  }
+  const FTix = {}; FT.forEach((t, ti) => { const k = t[3] + '|' + lc(t[0]); if (!(k in FTix)) FTix[k] = ti; if (!(('*|' + lc(t[0])) in FTix)) FTix['*|' + lc(t[0])] = ti; });
+  function analisia(w, c){
+    const es = hzBy[w] || [], e = es.find(x => x.cat === c) || (c === 'iz' ? es.find(x => x.cat === 'lek') : null) || null, x = {};
+    if (e && e.tax && e.tax.length) x.t = e.tax;
+    if (e && e.biz) x.bz = 1;
+    if (c === 'ad'){
+      if (e && e.aux) x.fr = e.aux;
+      if (e && e.sint) x.sn = 1;
+      const f = (e && e.forms) || {};
+      if (f.partizipioa) x.fo = [f.partizipioa, f.burutugabea || '', f.geroa || '', f.aditz_izena || ''];
+    } else if (c === 'izl' && e && e.forms && e.forms.mugatua){
+      const f = e.forms; x.fo = [f.mugatua, f.plurala || '', f.konparatiboa || '', f.superlatiboa || '', f.gehiegizkoa || ''];
+    }
+    if (c !== 'ad'){
+      const ti = FTix[c + '|' + w] != null ? FTix[c + '|' + w] : (c === 'izl' || c === 'zenb' || c === 'iz') ? FTix['*|' + w] : null;
+      if (ti != null) x.ti = ti;
+      else if (e && e.forms && (e.forms.sg || e.forms.mg)){
+        const dk = []; ['sg', 'pl', 'mg'].forEach(z => Object.keys(e.forms[z] || {}).forEach(k => { if (/^[a-zñü]+$/i.test(e.forms[z][k])) dk.push([z + '.' + k, e.forms[z][k]]); }));
+        if (dk.length) x.dk = dk;
+      } else if (c === 'iz' && !/r$/.test(w)){ if (deklinatu(w).length) x.dkr = 1; }     // sin tabla: la página las calcula con las reglas del curso (E.azAnalisia); la -r no, porque unas se doblan y otras no
+    }
+    // Buruko neurona: en qué escenas está (l = lugar, h = palabra, r = papel) y en qué patrones (verbo, marco, hueco)
+    const ne = [], er = [];
+    K.eszenak.forEach((s, si) => {
+      const how = (s.lekua || []).includes(w) ? 'l' : (s.hitzak || []).includes(w) ? 'h' : (s.rolak || []).includes(w) ? 'r' : '';
+      if (how) ne.push([si, how]);
+      (s.ereduak || []).forEach(p => {
+        if (c === 'ad' && p.v === w) er.push([si, p.f, 'v', (p.obj || []).slice(0, 5), p.lek || '']);
+        else if (c !== 'ad' && (p.obj || []).includes(w)) er.push([si, p.f, 'o', p.v, p.lek || '']);
+        else if (c !== 'ad' && p.lek && (s.lekua || []).includes(w) && !er.some(r => r[3] === p.v && r[0] === si)) er.push([si, p.f, p.lek, p.v, '']);
+      });
+    });
+    if (ne.length) x.ne = ne;
+    if (er.length) x.er = er.slice(0, 8);
+    const gk = AZ.gakoak && AZ.gakoak[c + '|' + w];
+    if (gk) x.gk = gk;
+    return x;
+  }
   AZ.hitzak.forEach(([w, c, h, n, tag, def, lag, need]) => {
     const vi = Vix[c + '|' + w]; if (vi == null){ gabe.push(w + ' [' + c + '] sin palabra'); return; }
     const b = esaldia(DA, ixAz, formakAz(w, c), w, c, need);
     if (!b){ gabe.push(w + ' [' + c + '] sin frase' + (need ? ' con «' + need + '»' : '')); return; }
-    L.push([vi, def, lag, tag, b.si, b.f]);
+    const x = analisia(w, c); x.h = h; x.n = n;
+    L.push([vi, def, lag, tag, b.si, b.f, x]);
   });
   if (gabe.length) console.error('Azalpenak, fuera: ' + gabe.join(' · '));
-  J.az = { L, iturria: AZ.iturria };
+  // las clasificaciones del Hiztegia (código → [nombre, en una línea]) que salen en la rueda
+  const TX = {}, TD = hz.meta.taxonomy.desc || {};
+  hz.meta.taxonomy.blocks.forEach(bl => Object.keys(bl.labels).forEach(k => { const d = TD[k] || TD[k.split(':')[0]] || {}; TX[k] = [bl.labels[k], d.short || '', bl.code]; }));
+  const txUsed = {}; L.forEach(r => (r[6].t || []).forEach(k => { if (TX[k]) txUsed[k] = TX[k]; }));
+  Object.keys(TX).forEach(k => { if (!txUsed[k]) return; const bk = TX[k][2]; if (TD[bk] && !txUsed[bk]) txUsed[bk] = [TD[bk].name || bk, TD[bk].short || '', bk]; });
+  J.az = { L, iturria: AZ.iturria, tax: txUsed };
   lap('azalpenak: ' + L.length + ' palabras con definición del EEH (fuera a mano ' + AZ.kanpoan.length + (gabe.length ? ', sin frase ' + gabe.length : '') + ')');
 }
 lap('lokuzioak: ' + LOK.length + ' en el catálogo · Laguntzailea ' + LAGS.length + ' (reales ' + lagReal + ', de Claude ' + (LAGS.length - lagReal) + ') · Kasua ' + KASS.length + ' · números ' + J.hiz.zenb.length);

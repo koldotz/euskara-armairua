@@ -133,6 +133,55 @@ function adierak(e){
   }).filter(x => x.def && /[a-zñ]{3}/i.test(x.def) && !/^orobat\b|oharra\d?_|konbinatoria|agerraldi/i.test(x.def));
 }
 
+// ── Azalpenak · Análisis: las claves de la entrada entera, para la pista «🧠 Análisis» de la página
+//   · todas las acepciones de cada homógrafo, con su etiqueta (iz, du ad, izond, ipar…) y sus notas de uso
+//     («(hitz elkartuetan lehen osagai gisa)»); también las que solo son una nota;
+//   · la frecuencia de la nota de cabecera: agerraldiak, liburuak y artikuluak del corpus del EEH, y ETC;
+//   · las formas de la cabecera de los verbos (etor(ri), etortzen · eman, ematen du).
+// La palabra y su familia van entre ⟦ ⟧: la página las tapa antes de contestar y las marca después.
+function oharrak(t){
+  const out = [];
+  String(t).replace(/_oharra2_([\s\S]*?)_\/oharra2_/g, (m, s) => { const c = strip(s).replace(/^\(\s*|\s*\)$/g, '').trim(); if (c && !/konbinatoria|agerraldi/i.test(c)) out.push(c); return m; });
+  return out;
+}
+function adieraGuztiak(e){
+  const byN = {}; adierak(e).forEach(a => { if (!byN[a.n]) byN[a.n] = a; });
+  const seen = new Set(), out = [];
+  [e].concat(e.subs || []).forEach((r, ri) => {
+    const b = String(r.b || ''), ps = b.split(/_b_(\d+)_\/b_/);
+    const parts = ps.length > 1 ? ps.slice(1).reduce((acc, x, k) => (k % 2 ? acc[acc.length - 1].push(x) : acc.push([+x]), acc), []) : ri === 0 ? [[1, b.replace(HEAD, '')]] : [];
+    parts.forEach(([n, txt]) => {
+      if (seen.has(n)) return;
+      const a = byN[n], oh = oharrak(txt);
+      if (!a && !oh.length) return;
+      seen.add(n); out.push({ n, tag: a ? a.tag : '', def: a ? a.def : '', oh });
+    });
+  });
+  return out.sort((x, y) => x.n - y.n);
+}
+function maiztasuna(e){
+  const m = String(e.b || '').match(/_oharra_([\s\S]*?)_\/oharra_/); if (!m) return null;
+  const s = strip(m[1]).split(/;\s*cf\./)[0], num = x => +String(x).replace(/\./g, '');
+  const a = s.match(/([\d.]+) agerraldi, ([\d.]+) liburu eta ([\d.]+) artikulutan/), c = s.match(/ETCn ([\d.]+) agerraldi/);
+  return a || c ? [a ? num(a[1]) : 0, a ? num(a[2]) : 0, a ? num(a[3]) : 0, c ? num(c[1]) : 0] : null;
+}
+function buruFormak(e){
+  const b = String(e.b || '').replace(/_oharra\d?_[\s\S]*?_\/oharra\d?_/g, ' ').split(/_b_\d+_\/b_/)[0].replace(HEAD, '');
+  const s = strip(b).replace(/^[\s,]+/, ''), m = s.match(/^((?:[a-zñ()\-]+,\s*)+[a-zñ()\-]+)(?:\s+(da|du|dio|zaio))?(?=\s+ad\b|\s*$)/i);
+  return m ? { f: m[1], aux: m[2] || '' } : null;
+}
+// la palabra y su familia entre ⟦ ⟧: sus formas (tabla del banco, Hiztegia, terminaciones) y lo que empieza por su raíz
+function markatu(txt, w, forms){
+  const r = erroa(w), short = lc(w).length <= 3;
+  return String(txt).replace(/[a-zñü]+/gi, t => { const x = lc(t); return forms.has(x) || (x.startsWith(r) && (!short || /^(|a|ak|an|ra|ko|tik|rekin|ren|ri|k|rik|z)$/.test(x.slice(r.length)))) ? '⟦' + t + '⟧' : t; });
+}
+// las formas de la cabecera: solo el principio que comparten con la palabra (⟦ema⟧ten), para que se vea la terminación
+function markatuBuru(txt, w){
+  const y = lc(w);
+  return String(txt).replace(/[a-zñü]+/gi, t => { const x = lc(t); let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++; return i >= 2 ? '⟦' + t.slice(0, i) + '⟧' + t.slice(i) : t; });
+}
+const ageri = s => String(s).replace(/⟦[^⟧]*⟧/g, ' ');
+
 // ── el banco de Jokoa y las palabras de la rueda
 function bank(){
   const ctx = { window: {} }; vm.createContext(ctx);
@@ -196,7 +245,8 @@ if (MODE === 'bete') {
   for (const f of fs.readdirSync(LAG_DIR).filter(f => f.endsWith('.json')).sort()) {
     JSON.parse(fs.readFileSync(path.join(LAG_DIR, f), 'utf8')).forEach(r => { lag[r[1] + '|' + lc(r[0])] = { r, f }; });
   }
-  const errs = [], out = [], kanpoan = [];
+  const errs = [], out = [], kanpoan = [], gakoak = {};
+  const formakGk = formakSortu({ FT: D.FT, VT: D.VT, hz: JSON.parse(fs.readFileSync(path.join(ROOT, 'bakarka-hiztegia.json'), 'utf8')) });
   H.forEach(x => {
     const L = lag[x.c + '|' + x.w];
     if (!L) { errs.push('sin pista: ' + x.w + ' [' + x.c + ']'); return; }
@@ -207,6 +257,17 @@ if (MODE === 'bete') {
     if (!txt || txt.length > 120 || !/[.!?…][»”")]?$/.test(txt)) errs.push(L.f + ': ' + x.w + ' → pista vacía, larga o sin punto: «' + txt + '»');
     if (badaErroa(txt, x.w)) errs.push(L.f + ': ' + x.w + ' → la pista lleva la palabra o su raíz: «' + txt + '»');
     out.push({ w: x.w, c: x.c, h, n, tag: a.tag, def: a.def, lag: txt, es: es0 || '' });
+    // las claves de todas las acepciones (la elegida primero, por su homógrafo), con la palabra entre ⟦ ⟧
+    const fs0 = formakGk(x.w, x.c), ents = (by[x.w] || []).slice().sort((p, q) => (p.h === h ? -1 : q.h === h ? 1 : 0));
+    const gk = { a: [] }, mz = ents.length ? maiztasuna(ents.find(y => y.h === h) || ents[0]) : null;
+    if (mz) gk.m = mz;
+    ents.forEach(y => adieraGuztiak(y).forEach(ad => gk.a.push([y.h, ad.n, ad.tag, markatu(ad.def, x.w, fs0), ad.oh.map(o => markatu(o, x.w, fs0))])));
+    const bf = x.c === 'ad' && ents.length ? buruFormak(ents.find(y => y.h === h) || ents[0]) : null;
+    if (bf) gk.b = [markatuBuru(bf.f, x.w), bf.aux];
+    const leak = gk.a.some(r => badaErroa(ageri(r[3]) + ' ' + ageri(r[4].join(' ')), x.w)) || (gk.b && new RegExp('(^|[^a-zñ])' + x.w + '($|[^a-zñ])', 'i').test(ageri(gk.b[0])));
+    if (leak) errs.push('claves: ' + x.w + ' → la palabra queda a la vista');
+    if (!gk.a.some(r => r[0] === h && r[1] === n)) errs.push('claves: ' + x.w + ' → falta la acepción elegida ' + h + ' ' + n);
+    gakoak[x.c + '|' + x.w] = gk;
   });
   const extra = Object.keys(lag).filter(k => !H.some(x => x.c + '|' + x.w === k));
   if (extra.length) errs.push('pistas de palabras que no están en la rueda: ' + extra.join(', '));
@@ -215,9 +276,12 @@ if (MODE === 'bete') {
     iturria: 'Egungo Euskararen Hiztegia (EEH) · Ibon Sarasola, UPV/EHU · https://www.ehu.eus/eeh/ · CC BY 4.0 · volcado 2024-01-26',
     oharra: 'def = definición literal del EEH (acepción h/n, sin las notas de uso). lag = pista fácil A1–A2 escrita por Claude a partir de ella (⚠ Claude). 8.º campo opcional: texto que debe llevar la frase indexada (palabras con dos sentidos).',
     kanpoan,
-    hitzak: out.map(o => [o.w, o.c, o.h, o.n, o.tag, o.def, o.lag].concat(o.es ? [o.es] : []))
-  }, null, 0).replace(/\],\[/g, '],\n['));
-  console.log('escrito ' + path.relative(ROOT, OUT) + ': ' + out.length + ' palabras · fuera a mano: ' + kanpoan.length);
+    hitzak: out.map(o => [o.w, o.c, o.h, o.n, o.tag, o.def, o.lag].concat(o.es ? [o.es] : [])),
+    gakoakOharra: 'gakoak["c|w"] = claves de la entrada entera para la pista «Análisis»: a = [homógrafo, acepción, etiqueta, definición, notas de uso] de todas las acepciones (la elegida es h/n de hitzak); m = [agerraldi, liburu, artikulu, agerraldi ETC]; b = [formas de la cabecera, auxiliar]. La palabra y su familia van entre ⟦ ⟧.'
+  }, null, 0).replace(/\],\[/g, '],\n[').replace(/\}$/, ',"gakoak":{\n' + Object.keys(gakoak).map(k => JSON.stringify(k) + ':' + JSON.stringify(gakoak[k])).join(',\n') + '}}'));
+  const nAd = Object.values(gakoak).reduce((s, g) => s + g.a.length, 0);
+  console.log('escrito ' + path.relative(ROOT, OUT) + ': ' + out.length + ' palabras · fuera a mano: ' + kanpoan.length + ' · claves: ' + nAd + ' acepciones, ' +
+    Object.values(gakoak).filter(g => g.m).length + ' con frecuencia, ' + Object.values(gakoak).filter(g => g.b).length + ' verbos con cabecera');
 }
 
 // node tools/jokoa/eeh.mjs ikusi "" hitza1,hitza2 → todas las acepciones, enteras (para dudas)
