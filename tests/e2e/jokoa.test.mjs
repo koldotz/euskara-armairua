@@ -281,6 +281,42 @@ export default async function(t){
   const total = await p.ev(`JOKOA_UI.G().plan.length`);
   for (let i = 0; i < total; i++) { await p.ev(`(${ANSWER})(${i % 3 !== 0})`); await p.ev(`document.querySelector('#nx [data-a="next"]').click()`); }
   t.ok(total >= 15 && await p.ev(`/laburpena/.test(document.getElementById('ph').textContent) && document.querySelectorAll('#q .rr').length > 3`), 'el saio de examen (' + total + ' preguntas de juegos distintos) acaba con el resumen por elemento');
+  // ── Txapeldun: la macro partida a la carta (pestaña propia y botón junto al examen de prueba)
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(150);
+  const txBtn = await p.ev(`!!document.querySelector('#jhome a[href="#txapeldun"]')`);
+  await p.ev(`location.hash = 'txapeldun'`); await p.sleep(300);
+  const tx0 = JSON.parse(await p.ev(`(function(){ var q = function(s){ return document.querySelector(s); };
+    return JSON.stringify({ tab: !!q('nav.tabs a[data-v="txapeldun"][aria-current="page"]'), view: !q('#v-txapeldun').hidden && q('#v-jokoak').hidden, segs: document.querySelectorAll('#txap .seg').length,
+      kas: document.querySelectorAll('#txap [data-tx-t^="k:"]').length, cat: document.querySelectorAll('#txap [data-tx-t^="c:"]').length, den: document.querySelectorAll('#txap [data-tx-t^="t:"]').length, range: !!q('#txN'), sum: (q('#txsum') || {}).textContent || '' }); })()`));
+  t.ok(txBtn && tx0.tab && tx0.view && tx0.segs >= 3 && tx0.kas >= 15 && tx0.cat >= 5 && tx0.den === 6 && tx0.range && /pruebas/.test(tx0.sum),
+    'Txapeldun: pestaña propia (y botón junto al examen de prueba) con juegos al azar o elegidos, dificultad, número de pruebas, tiempo y temas: ' + tx0.kas + ' casos, ' + tx0.cat + ' tipos de palabra y 6 tiempos verbales');
+  await p.ev(`(function(){ var q = function(s){ return document.querySelector(s); };
+    q('[data-tx-modua="aukeratu"]').click(); q('[data-tx-all="0"]').click();
+    ['zuhaitza', 'adarra', 'sailkatu', 'osatu'].forEach(function(g){ q('[data-tx-j="' + g + '"]').click(); });
+    q('[data-tx-maila="1"]').click(); q('[data-tx-denbora="5"]').click();
+    var r = q('#txN'); r.value = 6; r.dispatchEvent(new Event('input', { bubbles:true }));
+    q('[data-tx-t="k:non"]').click(); q('[data-tx-t="k:nora"]').click(); })()`); await p.sleep(100);
+  const txc = JSON.parse(await p.ev(`JSON.stringify(JSON.parse(localStorage.getItem('armairua-jokoa-ui')).txap)`));
+  if (shots) { await p.shot(path.join(shots, 'txapeldun.png')); await p.ev(`document.querySelector('#txap .tx-f.tx-wide:last-of-type').scrollIntoView({ block:'start' })`); await p.sleep(80); await p.shot(path.join(shots, 'txapeldun-temas.png')); }
+  await p.ev(`document.querySelector('[data-tx="hasi"]').click()`); await p.sleep(300);
+  const tx1 = JSON.parse(await p.ev(`(function(){ var G = JOKOA_UI.G(); return JSON.stringify({ play: !document.getElementById('play').hidden, n: G.plan.length,
+    games: G.plan.every(function(x){ return ['zuhaitza', 'adarra', 'sailkatu', 'osatu'].indexOf(x[0]) >= 0; }), topics: G.plan.every(function(x){ return x[2] === 'k:non' || x[2] === 'k:nora'; }),
+    tags: G.it.tags.indexOf(G.plan[0][2]) >= 0, clock: (document.getElementById('txclock') || {}).textContent || '', head: document.getElementById('ph').textContent }); })()`));
+  t.ok(txc.modua === 'aukeratu' && txc.jokoak.length === 4 && txc.n === 6 && txc.maila === 1 && txc.denbora === 5 && txc.gaiak.length === 2 && tx1.play && tx1.n === 6 && tx1.games && tx1.topics && tx1.tags && /⏱ [45]:\d\d/.test(tx1.clock) && /NON|NORA/.test(tx1.head),
+    'Txapeldun: la configuración se guarda y la partida respeta los juegos elegidos, el número de pruebas, los temas (NON, NORA) y lleva reloj (' + tx1.clock + ')' + (tx1.games && tx1.topics ? '' : ' — ' + JSON.stringify(tx1)));
+  if (shots) await p.shot(path.join(shots, 'txapeldun-partida.png'));
+  for (let i = 0; i < tx1.n; i++) { await p.ev(`(${ANSWER})(true)`); await p.ev(`document.querySelector('#nx [data-a="next"]').click()`); }
+  if (shots) { await p.ev(`window.scrollTo(0, 0)`); await p.shot(path.join(shots, 'txapeldun-medalla.png')); }
+  const tx2 = JSON.parse(await p.ev(`JSON.stringify({ rep: (document.querySelector('#q .tx-rep') || {}).textContent || '', back: (document.querySelector('#ph .back') || {}).getAttribute('href'), again: !!document.querySelector('#q [data-tx="berriro"]'), hist: JSON.parse(localStorage.getItem('armairua-jokoa-ui')).txapH.length })`));
+  t.ok(/100 %/.test(tx2.rep) && /🥇/.test(tx2.rep) && /6 de 6/.test(tx2.rep) && tx2.back === '#txapeldun' && tx2.again && tx2.hist >= 1, 'Txapeldun: todo bien da la medalla de oro, el 100 % y el tiempo, «Jokatu berriro» y la partida pasa a las últimas');
+  await p.ev(`document.querySelector('#q [data-tx="berriro"]').click()`); await p.sleep(300);
+  await p.ev(`(function(){ var G = JOKOA_UI.G(); G.txap.t0 = Date.now() - 299500; })()`); await p.sleep(1800);
+  t.ok(await p.ev(`/se acabó el tiempo/.test((document.querySelector('#q .tx-rep') || {}).textContent || '')`), 'Txapeldun: al acabarse el tiempo la partida se cierra sola con su resumen');
+  await p.ev(`location.hash = 'txapeldun'`); await p.sleep(300);
+  const tx3 = await p.ev(`document.querySelectorAll('#txap .tx-hist li').length`);
+  await p.ev(`document.querySelector('[data-tx="sorpresa"]').click()`); await p.sleep(400);
+  t.ok(tx3 >= 2 && await p.ev(`!!(JOKOA_UI.G() && JOKOA_UI.G().plan && JOKOA_UI.G().plan.length >= 5 && !document.getElementById('play').hidden)`), 'Txapeldun: las últimas partidas salen en la pestaña y «Sorpresa» monta y empieza una partida al azar');
+  await p.ev(`(function(){ var t = JSON.parse(localStorage.getItem('armairua-jokoa-ui')); t.txap = { modua:'ausaz', jokoak:[], maila:'goraka', n:15, denbora:0, gaiak:[] }; localStorage.setItem('armairua-jokoa-ui', JSON.stringify(t)); })()`);
   // ── filtros
   await p.ev(`location.hash = 'jokoak'`); await p.sleep(150);
   await p.ev(`document.querySelector('[data-iturria="mz"]').click()`); await p.sleep(400);
@@ -293,9 +329,10 @@ export default async function(t){
   const m = await t.tab({ width:320, height:700, mobile:true });
   await m.go(t.base + '/jokoa.html', 1500);
   const over = [];
-  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'prestaketa']) {
+  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'prestaketa', 'txapeldun']) {
     await m.ev(`location.hash = '${h}'`); await m.sleep(250);
-    if (h !== 'prestaketa') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
+    if (h === 'txapeldun') await m.ev(`(function(){ var b = document.querySelector('[data-tx-modua="aukeratu"]'); if (b) b.click(); })()`);
+    if (h !== 'prestaketa' && h !== 'txapeldun') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
     const o = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
     if (o > 0) over.push(h + ' +' + o + 'px');
     if (/hizki|azalpen/.test(h)) {     // el resumen con todas las explicaciones abiertas

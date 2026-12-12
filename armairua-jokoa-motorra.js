@@ -34,6 +34,12 @@
    el número, la forma con su raíz y, si la palabra sale en el banco, una frase
    con sus piezas y las líneas Tiempo, Sintaxis y Léxico de Hitz-motorra.
 
+   Txapeldun (la macro partida): E.txapelduna({ jokoak, maila, n, gaiak }) → { plan,
+   falta, jokoak }. maila es 0|1|2, 'nahasia' o 'goraka' (por tercios); gaiak son
+   temas (k:caso, c:tipo de palabra, t:tiempo, f:marco del auxiliar) que se reparten
+   por turnos, cada uno en un juego que tenga preguntas de ese tema (en las ruedas,
+   al menos 40 palabras). E.txGaiak(gaiak) → { tema: [juegos] }.
+
    El progreso es una lista de comprobación para preparar el examen, sin puntos ni
    insignias: cada elemento (caso, tiempo, marco del auxiliar, persona, destreza de
    frase), cada campo de vocabulario por nivel y cada fuente queda sin empezar (⬜),
@@ -966,13 +972,13 @@
       },
       // una rueda: una pista por letra, del tipo que toque según el nivel; si una letra no tiene pistas con «empieza», va con «contiene»
       hizkiak: function(lv){
-        var P = pool('hizkiak', lv), ix = hzIndex(P), used = {}, letrak = [];
+        var P = WF || pool('hizkiak', lv), ix = hzIndex(P), used = {}, letrak = [];
         HZ_LETRAK.forEach(function(l){
           var arau = (l === 'r' || rnd() < HZ_BADU[lv]) ? 'badu' : 'hasi';
           var o = hzPick(P, ix, l, arau, HZ_W[lv], used) || hzPick(P, ix, l, arau === 'hasi' ? 'badu' : 'hasi', HZ_W[lv], used);
           if (o) letrak.push(o);
         });
-        return letrak.length ? { mota:'hizkiak', letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
+        return letrak.length >= (WF ? 8 : 1) ? { mota:'hizkiak', letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
       },
       // la misma rueda, pero cada letra con cuatro opciones: la buena y tres trampas (L.aukInfo dice qué es cada una)
       hizkiaukerak: function(lv){
@@ -984,13 +990,13 @@
       },
       // la rueda de definiciones: una palabra por letra con su definición del EEH; si una letra no tiene palabras con «empieza», va con «contiene»
       azalpenak: function(lv){
-        var P = pool('azalpenak', lv), ix = hzIndex(P), used = {}, letrak = [], W = { az:1 };
+        var P = WF || pool('azalpenak', lv), ix = hzIndex(P), used = {}, letrak = [], W = { az:1 };
         HZ_LETRAK.forEach(function(l){
           var arau = (l === 'r' || rnd() < HZ_BADU[lv]) ? 'badu' : 'hasi';
           var o = hzPick(P, ix, l, arau, W, used) || hzPick(P, ix, l, arau === 'hasi' ? 'badu' : 'hasi', W, used);
           if (o) letrak.push(o);
         });
-        return letrak.length ? { mota:'hizkiak', az:1, letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
+        return letrak.length >= (WF ? 8 : 1) ? { mota:'hizkiak', az:1, letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
       }
     };
     function properFirst(si, t){
@@ -1028,16 +1034,24 @@
       do { sd = byK ? pick(byK[pick(Object.keys(byK))]) : pick(P); tries++; } while (tries < 12 && P.length > 6 && RECENT.indexOf(seedId(g, lv, sd)) >= 0);
       var id = seedId(g, lv, sd);
       RECENT.push(id); if (RECENT.length > 40) RECENT.shift();
-      var it = MAKE[g](lv, sd);
+      WF = o.fokua && HZ_JOKOAK[g] ? P : null;     // las ruedas se montan con todo el pool: con foco, solo con lo que lo cumple
+      var it; try { it = MAKE[g](lv, sd); } finally { WF = null; }
       if (!it) return null;
       if (g === 'hizkiak') it.id = 'hizkiak:' + lv + ':' + hash(it.letrak.map(function(x){ return x.eu; }).join('|'));
       it.g = g; it.lv = lv; it.id = id; it.seed = sd;
       if (!it.tags) it.tags = sd.tags || [];
       return it;
     }
+    var WF = null, HZ_JOKOAK = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
     function berriro(it){ var n = MAKE[it.g](it.lv, it.seed); n.g = it.g; n.lv = it.lv; n.id = it.id; n.seed = it.seed; n.berriz = 1; return n; }
     function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
     function seedHas(sd, f){
+      if (f.indexOf('c:') === 0){            // c:<tipo de palabra> (iz, ad, izl, zenb…) → los juegos de palabras sueltas y las ruedas
+        var ct = f.slice(2);
+        if (sd.c === 'zenb' || sd.zi != null) return ct === 'zenb';
+        if (sd.c === 'kasu' || sd.si != null || sd.vi == null) return false;
+        return D.V[sd.vi][3] === ct;
+      }
       if (f.indexOf('e:') === 0){            // e:<campo>:<nivel> → palabras
         var bits = f.split(':'); if (sd.vi != null){ var v = D.V[sd.vi]; return v[4] === bits[1] && v[5] === bits[2]; }
         if (sd.ws) return sd.ws.some(function(vi){ var w = D.V[vi]; return w[4] === bits[1] && w[5] === bits[2]; });
@@ -1176,6 +1190,49 @@
       return out;
     }
 
+    // ── Txapeldun: una macro partida a la carta
+    // cfg = { jokoak: [ids] (vacío = todos, al azar), maila: 0|1|2|'nahasia'|'goraka', n: pruebas, gaiak: [k:…, t:…, c:…] }
+    // Cada prueba es [juego, nivel, foco]. Con temas, cada prueba trabaja uno (por turnos, barajados) en un juego elegido que
+    // tenga preguntas de ese tema; si en su nivel no hay, se busca en el nivel más cercano. Sin temas, juegos al azar
+    // sin repetir el anterior. → { plan, falta: temas sin ningún juego, jokoak: juegos con preguntas }
+    var HZ_OSO = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
+    function txapLv(cfg, i, n){ var m = cfg.maila; if (m === 'nahasia') return Math.floor(rnd() * 3); if (m === 'goraka') return Math.min(2, Math.floor(i * 3 / Math.max(1, n))); return +m || 0; }
+    // ¿tiene el juego preguntas de ese tema en ese nivel? (con los filtros de ahora; se guarda hasta que cambian)
+    // una rueda con foco necesita bastantes palabras de ese tema (al menos 8 letras): se piden 40
+    function txBadu(g, lv, tag){
+      var k = 'tx:' + g + ':' + lv + ':' + (tag || '') + ':' + F.maila + ':' + F.iturria;
+      if (!(k in CACHE)) CACHE[k] = !tag ? zenbat(g, lv) > 0 : HZ_OSO[g] ? pool(g, lv).filter(function(sd){ return seedHas(sd, tag); }).length >= 40 : pool(g, lv).some(function(sd){ return seedHas(sd, tag); });
+      return CACHE[k];
+    }
+    // los juegos que tienen preguntas de cada tema, en algún nivel: { tag: [juegos] }
+    function txGaiak(tags){
+      var out = {};
+      tags.forEach(function(t){ out[t] = JOKOAK.map(function(j){ return j.id; }).filter(function(g){ return [0, 1, 2].some(function(lv){ return txBadu(g, lv, t); }); }); });
+      return out;
+    }
+    function txapelduna(cfg){
+      cfg = cfg || {};
+      var ids = (cfg.jokoak && cfg.jokoak.length ? cfg.jokoak : JOKOAK.map(function(j){ return j.id; })).filter(function(id){ return BYID[id]; });
+      var n = Math.max(1, Math.min(60, +cfg.n || 15)), gaiak = shuffle(cfg.gaiak || []), plan = [], falta = [], prev = null;
+      var lvsOf = function(lv){ return lv === 0 ? [0, 1, 2] : lv === 1 ? [1, 0, 2] : [2, 1, 0]; }, badu = txBadu;
+      var hasGames = ids.filter(function(g){ return [0, 1, 2].some(function(lv){ return badu(g, lv, null); }); });
+      var ok = gaiak.filter(function(t){ var any = hasGames.some(function(g){ return [0, 1, 2].some(function(lv){ return badu(g, lv, t); }); }); if (!any) falta.push(t); return any; });
+      for (var i = 0; i < n && hasGames.length; i++){
+        var lv = txapLv(cfg, i, n), tag = ok.length ? ok[i % ok.length] : null, pickd = null;
+        var tries = lvsOf(lv);
+        for (var a = 0; a < tries.length && !pickd; a++){
+          var c = hasGames.filter(function(g){ return badu(g, tries[a], tag); });
+          if (c.length > 1 && prev) c = c.filter(function(g){ return g !== prev; });
+          if (c.length > 2){ var c2 = c.filter(function(g){ return !HZ_OSO[g] || rnd() < 0.5; }); if (c2.length) c = c2; }     // las ruedas (21 letras) salen menos
+          if (c.length) pickd = [pick(c), tries[a]];
+        }
+        if (!pickd) continue;
+        prev = pickd[0];
+        plan.push([pickd[0], pickd[1], tag]);
+      }
+      return { plan:plan, falta:falta, jokoak:hasGames };
+    }
+
     return {
       D:D, JOKOAK:JOKOAK, BYID:BYID, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
@@ -1184,7 +1241,7 @@
       zenbat:zenbat, galdera:galdera, berriro:berriro, zuzendu:zuzendu, hizkia:hizkia, hzPista:hzPista, hzAzalpena:hzAzalpena, azAnalisia:azAnalisia, esaldiLerroak:esaldiLerroak,
       badu:function(g, lv, tag){ return pool(g, lv).some(function(sd){ return seedHas(sd, tag); }); },
       tokens:tokens, testua:testua, piezak:piezak, mirror:mirror, axOf:axOf, formak:formak, lab:lab, kasuAzalpena:kasuAzalpena, wkey:wkey, hash:hash,
-      erregistratu:erregistratu, zerrenda:zerrenda, ahulenak:ahulenak, jokoakFor:jokoakFor, plana:plana, egoera:egoera, fix:fix,
+      erregistratu:erregistratu, zerrenda:zerrenda, ahulenak:ahulenak, jokoakFor:jokoakFor, plana:plana, txapelduna:txapelduna, txGaiak:txGaiak, egoera:egoera, fix:fix,
       _pool:pool, norm:norm
     };
   }

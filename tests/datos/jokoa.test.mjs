@@ -310,4 +310,29 @@ export default async function(t){
   t.ok(!JSON.stringify(st).match(/xp|izarra|domina|badge|streak/i), 'el progreso no guarda puntos, rachas ni insignias');
   const plan = E.plana('azterketa', st);
   t.ok(plan.length >= 15, 'el saio de examen mezcla ' + plan.length + ' preguntas de juegos distintos');
+
+  // ── Txapeldun (E.txapelduna): la macro partida sigue lo programado
+  const CAT = ['iz', 'ad', 'izl', 'adb', 'zenb', 'izord', 'det', 'post', 'jun', 'lek', 'esk'];
+  const gaiak = [...E.KAS_ORD.map(k => 'k:' + k), ...CAT.map(x => 'c:' + x), ...D.EL.denborak.map(x => 't:' + x[0]), 'f:nor', 'f:nork', 'f:nori', 'f:dio'];
+  const TG = E.txGaiak(gaiak);
+  t.ok(gaiak.every(g => TG[g].length), `los ${gaiak.length} temas de Txapeldun (casos, tipos de palabra, tiempos y marcos) tienen al menos un juego`);
+  // los temas de una pregunta: los suyos, los de sus parejas o letras y el tipo de cada palabra
+  const temak = q => { const s = new Set(q.tags || []);
+    [q.pairs, q.letrak, q.items].forEach(a => (a || []).forEach(x => { (x.tags || []).forEach(g => s.add(g)); if (x.vi != null) s.add('w:' + x.vi); if (x.c === 'zenb' || x.zi != null) s.add('c:zenb'); }));
+    [...s].forEach(g => { const m = /^w:(\d+)$/.exec(g); if (m && D.V[+m[1]]) s.add('c:' + D.V[+m[1]][3]); }); return s; };
+  const txBad = []; let txN = 0;
+  ['goraka', 'nahasia', 0, 1, 2].forEach((maila, r) => gaiak.forEach((g, i) => { if ((i + r) % 2) return;
+    const p = E.txapelduna({ n: 4, maila, gaiak: [g] });
+    if (p.plan.length !== 4) txBad.push(g + ': ' + p.plan.length + ' de 4');
+    p.plan.forEach(([j, lv, tg]) => { txN++; const qq = E.galdera(j, lv, { fokua: tg });
+      if (!TG[g].includes(j)) txBad.push(g + ': ' + j + ' no tiene ese tema');
+      else if (!qq) txBad.push(j + '/' + lv + '/' + tg + ': sin pregunta');
+      else if (!temak(qq).has(tg)) txBad.push(j + '/' + lv + '/' + tg + ': la pregunta no lleva el tema'); });
+  }));
+  t.ok(!txBad.length, `Txapeldun: con un tema, cada una de las ${txN} preguntas (en los 5 modos de dificultad) sale de un juego que lo tiene y lo lleva` + (txBad.length ? ' — ' + txBad.slice(0, 3).join(' | ') : ''));
+  const txG = E.txapelduna({ n: 12, maila: 1, jokoak: ['lotu', 'sailkatu', 'hizkiak'] }).plan;
+  t.ok(txG.length === 12 && txG.every(p => ['lotu', 'sailkatu', 'hizkiak'].includes(p[0]) && p[1] === 1) && txG.every((p, i) => !i || p[0] !== txG[i - 1][0]), 'Txapeldun: solo los juegos elegidos, en su nivel, y nunca el mismo dos veces seguidas');
+  const txUp = E.txapelduna({ n: 9, maila: 'goraka' }).plan.map(p => p[1]).join('');
+  t.ok(txUp === '000111222', 'Txapeldun «goraka» sube de Erraza a Zaila por tercios (' + txUp + ')');
+  t.ok(E.txapelduna({ n: 5, gaiak: ['k:non', 'zz:ezer'] }).falta.join() === 'zz:ezer', 'Txapeldun avisa de los temas que ningún juego tiene');
 }
