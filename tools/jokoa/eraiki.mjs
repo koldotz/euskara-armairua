@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════
-// Jokoa · orokorra: el banco de preguntas de los 15 juegos de jokoa.html
+// Jokoa · orokorra: el banco de preguntas de los 16 juegos de jokoa.html
 // ----------------------------------------------------------------------
 // Prepara de antemano todo lo que la página necesita. Así cada pregunta sale
 // al momento y el navegador no tiene que cargar el Hiztegia (1 MB) ni pasar
@@ -23,6 +23,10 @@
 //   · Egungo Euskararen Hiztegia (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0):
 //     la definición de cada palabra de la rueda Azalpenak, tal cual, con una
 //     pista fácil A1–A2 escrita por Claude (tools/jokoa/eeh.mjs → azalpenak.json).
+//   · Ordu Asmatu: las frases con horas de tools/jokoa/orduak.json (Mintzamena,
+//     Ostalaritza y la carpeta EUS sin libros comerciales; tools/jokoa/orduak.mjs),
+//     con la hora y el caso de cada expresión. Las reglas, las formas y las trampas
+//     las pone armairua-orduak.js en la página. Van en J.or, con sus propias fuentes.
 // El análisis por piezas de cada frase es el del motor de armairua: TESTU_LIBREA
 // con la búsqueda de arreglos apagada, como en tools/hitz-esaldiak.
 //
@@ -741,6 +745,12 @@ J.hiz = { zenb: hz.numbers.map(x => [x.n, x.eu]) };
   J.az = { L, iturria: AZ.iturria, tax: txUsed };
   lap('azalpenak: ' + L.length + ' palabras con definición del EEH (fuera a mano ' + AZ.kanpoan.length + (gabe.length ? ', sin frase ' + gabe.length : '') + ')');
 }
+// Ordu Asmatu: las frases con horas (tools/jokoa/orduak.mjs → orduak.json), tal cual; sus fuentes van aparte (J.or.I)
+{
+  const OR = JSON.parse(R('tools/jokoa/orduak.json'));
+  J.or = { I: OR.I, E: OR.E, iturria: OR.iturria };
+  lap('orduak: ' + OR.E.length + ' frases con horas de ' + OR.I.length + ' fuentes');
+}
 lap('lokuzioak: ' + LOK.length + ' en el catálogo · Laguntzailea ' + LAGS.length + ' (reales ' + lagReal + ', de Claude ' + (LAGS.length - lagReal) + ') · Kasua ' + KASS.length + ' · números ' + J.hiz.zenb.length);
 
 // ── 6 · catálogo de la lista de preparación
@@ -775,7 +785,8 @@ const out = '/* ══ Armairua · Jokoa · orokorra: banco de preguntas (genera
   '   Frases de Mintzamena (Gobierno Vasco), Ostalaritza (HABE · Elhuyar) y de los documentos de Hitz-motorra; palabras de esas\n' +
   '   fuentes y del Hiztegia · Bakarka. Traducciones de Claude marcadas (cl = 1). Análisis por piezas, tablas de formas,\n' +
   '   variantes, campos y escenas: motor de armairua (⚠ Claude). Azalpenak: definiciones de Egungo Euskararen Hiztegia\n' +
-  '   (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0, https://www.ehu.eus/eeh/) con pistas fáciles de Claude. */\n' +
+  '   (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0, https://www.ehu.eus/eeh/) con pistas fáciles de Claude. Ordu Asmatu: frases con\n' +
+  '   horas de esas fuentes y de la carpeta EUS (sin libros comerciales); reglas en armairua-orduak.js. */\n' +
   'var JOKOA_DATA = ' + JSON.stringify(D) + ';\n';
 console.log('Tamaño: ' + Math.round(out.length / 1024) + ' KB · KB por parte: ' + sizes);
 console.log('frases ' + D.S.length + ' (troceadas ' + D.A.filter(Boolean).length + ') · palabras ' + D.V.length + ' · grupos ' + D.G.length + ' · nombres ' + FT.length + ' · verbos ' + VT.length + ' · auxiliares ' + AX.length);

@@ -230,6 +230,19 @@ form.hz input{font:17px var(--f-mono);padding:9px 12px;border:1px solid var(--li
 .hz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .hz-opts .jk-opt{justify-content:flex-start;text-align:left;min-width:0;overflow-wrap:anywhere}
 .hz-ob{display:flex;justify-content:center}
+/* Ordu Asmatu: el reloj de agujas y la hora digital */
+.jk-ordua{display:flex;align-items:center;justify-content:center;gap:16px 22px;flex-wrap:wrap;margin:2px 0 10px}
+.jk-ordua:empty{display:none}
+.jk-clk{width:168px;height:168px;flex:none}
+.jk-clk .cf{fill:var(--surface);stroke:var(--ink-2);stroke-width:3}
+.jk-clk .tk{stroke:var(--muted);stroke-width:1}
+.jk-clk .tk5{stroke:var(--ink);stroke-width:2.6}
+.jk-clk text{font:600 15px var(--f-ui);fill:var(--ink);text-anchor:middle}
+.jk-clk .hh{stroke:var(--ink);stroke-width:6.5;stroke-linecap:round}
+.jk-clk .mh{stroke:var(--sea);stroke-width:3.5;stroke-linecap:round}
+.jk-clk .cc{fill:var(--sea)}
+.jk-digi{font:600 38px/1 var(--f-mono);color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:6px;padding:10px 16px;letter-spacing:2px;font-variant-numeric:tabular-nums}
+@media (max-width:420px){ .jk-clk{width:140px;height:140px} .jk-digi{font-size:30px} }
 /* Azalpenak: la definición del EEH debajo de la rueda */
 .hz-azd{font:12px var(--f-ui);color:var(--muted);margin-top:4px}
 .hz-def{width:min(100%,560px);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:var(--r);padding:10px 14px;min-width:0}
@@ -499,7 +512,7 @@ body.playing nav.tabs{margin-top:0}
   <header>
     <div class="eyebrow">Tresnak · jokoak</div>
     <h1>Jokoa · orokorra</h1>
-    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y tres ruedas de letras: Hizkiak (palabras, verbos, números y formas declinadas), Hizki-aukerak (con cuatro opciones) y Azalpenak, con la definición en euskera de Egungo Euskararen Hiztegia y una pista más fácil. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
+    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y tres ruedas de letras: Hizkiak (palabras, verbos, números y formas declinadas), Hizki-aukerak (con cuatro opciones) y Azalpenak, con la definición en euskera de Egungo Euskararen Hiztegia y una pista más fácil. Y Ordu Asmatu, para decir la hora: el reloj, la forma que pide cada frase real (también en cifras: 07:30ean) y la hora digital con la parte del día. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
     <p class="lead">Los juegos del curso siguen en su sitio, en <a href="a1.html#jokoa">A1 · Jokoa</a>.</p>
   </header>
   <nav class="tabs" aria-label="Vistas">
@@ -537,6 +550,7 @@ body.playing nav.tabs{margin-top:0}
     <span>Fuentes: Mintzamena (Gobierno Vasco · UZEI 2015), con frases y traducciones del libro; Ostalaritza (HABE · Elhuyar 2005), con diálogos y glosario; frases sueltas de los documentos de Hitz-motorra (exámenes, fichas del euskaltegi, HABE, Aisa), con la página de cada una; palabras del Hiztegia · Bakarka (traducción y campos ⚠ Claude). Las traducciones de Claude llevan el aviso ⚠.</span>
     <span>Lokuzioak: las lokuzioak y su auxiliar salen del Hiztegia · Bakarka; las frases reales, de las fuentes de arriba. Donde no hay frases reales, y para el caso que pide cada verbo, las frases son de Claude y llevan el aviso «⚠ frase de Claude» (tabla en tools/jokoa/lokuzioak.mjs).</span>
     <span>Generado por el motor de armairua (⚠ Claude): el análisis por piezas, las formas declinadas, las variantes con error, los distractores, los campos y las escenas. Los casos, sus familias y sus explicaciones son los de Kasuen zuhaitza; los auxiliares y las capas, los de Buruko neurona. El banco se monta con tools/jokoa/eraiki.mjs.</span>
+    <span>Ordu Asmatu: las reglas salen de Euskaltzaindia («Orduak nola esan», «Zenbakien deklinabideaz»), del libro de estilo del IVAP («Ordua») y de las fichas del euskaltegi (ORDUAK, el test ORDUAK DATAK); las partes del día, de Abarrak, Maldrilgo apunteak y los cuadernos de gramática de HABE. Las frases son de Mintzamena, Ostalaritza y documentos de la carpeta de clase, sin libros comerciales, con su página (tools/jokoa/orduak.mjs). Las trampas son los errores que marcan esas fichas y otras horas; las monta armairua-orduak.js.</span>
     <span>Lo que haces aquí se guarda en este navegador y, si entras con tu perfil, viaja con él a tus otros dispositivos. Los fallos pasan también a «Nire akatsak».</span>
   </footer>
 </div>
@@ -574,6 +588,7 @@ window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena
 <script src="armairua-pisuak.js"></script>
 <script src="armairua-akatsak.js"></script>
 <script src="armairua-jokoa-data.js"></script>
+<script src="armairua-orduak.js"></script>
 <script src="armairua-jokoa-motorra.js"></script>
 <script src="armairua-jokoa.js"></script>
 <script src="config.js"></script>

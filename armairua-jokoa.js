@@ -1,5 +1,5 @@
 /* ══ Armairua · Jokoa · orokorra: la página (jokoa.html) ═════════════════════════════
-   Pinta los 15 juegos con el motor JOKOA_MOTORRA y los datos JOKOA_DATA.
+   Pinta los 16 juegos con el motor JOKOA_MOTORRA y los datos JOKOA_DATA.
    · Lokuzioak · Gurpila: las opciones alrededor de la pieza fija (un anillo).
    · Hizkiak y Hizki-aukerak (cuatro opciones por letra, it.aukerak): la rueda
      entera es una pregunta; cada letra se corrige al momento (E.hizkia), las
@@ -223,7 +223,22 @@
     return h;
   }
   function esHtml(es, cl){ return '<p class="es">«' + esc(es) + '»' + (cl === 2 ? ' <span class="cl" title="Frase escrita por Claude (euskera y castellano), no sale de ninguna fuente">⚠ frase de Claude</span>' : cl ? ' <span class="cl" title="Traducción de Claude, sin revisar por el libro">⚠ traducción de Claude</span>' : '') + '</p>'; }
-  function promptHtml(it){
+  // Ordu Asmatu: el reloj de agujas y la hora digital (24 h) encima de la pregunta
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function erlojuaSvg(h, m){
+    var t = '', n = '', i, a;
+    for (i = 0; i < 60; i++){ a = i * Math.PI / 30; var r1 = i % 5 ? 88 : 81; t += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 94).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 94).toFixed(1) + '" class="' + (i % 5 ? 'tk' : 'tk5') + '"/>'; }
+    for (i = 1; i <= 12; i++){ a = i * Math.PI / 6; n += '<text x="' + (100 + Math.sin(a) * 67).toFixed(1) + '" y="' + (100 - Math.cos(a) * 67 + 5.5).toFixed(1) + '">' + i + '</text>'; }
+    return '<svg class="jk-clk" viewBox="0 0 200 200" role="img" aria-label="Reloj de agujas: ' + h + ':' + pad2(m) + '"><circle cx="100" cy="100" r="96" class="cf"/>' + t + n +
+      '<line x1="100" y1="108" x2="100" y2="55" class="hh" transform="rotate(' + (((h % 12) + m / 60) * 30).toFixed(1) + ' 100 100)"/>' +
+      '<line x1="100" y1="112" x2="100" y2="22" class="mh" transform="rotate(' + (m * 6) + ' 100 100)"/><circle cx="100" cy="100" r="5" class="cc"/></svg>';
+  }
+  function orduHtml(o){
+    var d = o.h24 != null ? pad2(o.h24) + ':' + pad2(o.m) : '';
+    return '<div class="jk-ordua">' + (o.erlojua ? erlojuaSvg(o.h, o.m) : '') + (d ? '<div class="jk-digi" role="img" aria-label="Hora digital: ' + d + '">' + d + '</div>' : '') + '</div>';
+  }
+  function promptHtml(it){ var g = it.galdera || {}; return (g.ordua ? orduHtml(g.ordua) : '') + promptHtml0(it); }
+  function promptHtml0(it){
     var g = it.galdera || {};
     if (g.q != null) return '<div class="jk-q">' + esc(g.q).replace('___', '<span class="blank">___</span>') + '</div>';
     if (g.prompt != null) return '<div class="jk-prompt' + (g.prompt.length > 70 ? ' long' : '') + '">' + esc(g.prompt) + (it.info && it.info.cl && /euskaraz\?$/.test(g.prompt) ? ' <span class="cl">⚠ traducción de Claude</span>' : '') + '</div>';
@@ -827,7 +842,7 @@
         '<ul class="hz-sum">' + it.letrak.map(function(L, i){ var r = res.emaitzak[i]; return '<li class="' + (r === 1 ? 'ok' : r === 0 ? 'no' : 'pa') + '"><details><summary><b>' + esc(L.l.toUpperCase()) + '</b>' + esc(L.eu) + ' <small>' + esc(hzClue(L)) + (r === 0 ? ' · has ' + (it.aukerak ? 'elegido' : 'escrito') + ' «' + esc(ans[i].a) + '»' : r === -1 ? ' · pasada' : r == null ? ' · sin ver' : '') + (r != null && ans[i].p ? ' · 💡 ' + ans[i].p : '') + '</small></summary>' + hzAzHtml(it, i, r, ans[i].a, true) + '</details></li>'; }).join('') + '</ul>' +
         '<p class="src">Palabras y traducciones: ' + (E.iragazkiak().iturria === 'denak' ? 'todas las fuentes' : 'la fuente elegida') + ' (las del Hiztegia, ⚠ Claude); ' + (it.az ? EEH_SRC + '; pistas fáciles: ⚠ Claude.' : 'formas declinadas: motor de armairua (⚠ Claude).') + '</p>';
     }
-    var h = '<div class="verdict ' + (res.ok ? 'ok' : (res.gertu ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Zuzena' : (res.gertu ? '≈ Casi: revisa una letra' : '✗ Ez da hori')) + '</div>';
+    var h = '<div class="verdict ' + (res.ok ? 'ok' : (res.gertu ? 'near' : 'bad')) + '">' + (res.ok ? '✓ Zuzena' : (res.gertu ? (res.oharra ? '≈ Casi' : '≈ Casi: revisa una letra') : '✗ Ez da hori')) + '</div>';
     var right = '';
     if (it.mota === 'idatzi' && !res.ok) right = 'Era: <b>' + esc(it.ok[0]) + '</b>' + (ans ? ' · has escrito «' + esc(ans) + '»' : '');
     if (it.mota === 'ordenatu' && !res.ok) right = 'Era: <b>' + esc(it.eu) + '</b>';
@@ -842,6 +857,8 @@
     if (it.mota === 'aukera' && it.aukerakAx && !res.ok) right = it.aukerakAx.map(function(x){ return '<b>' + esc(x[0]) + '</b> ' + esc(x[7] ? x[7] : E.FR_LBL[x[1]]) + ' (' + esc(E.mirror(x)) + ')'; }).join(' · ');
     if (it.mota === 'aukera' && it.g === 'denbora' && it.t && E.TENS[it.t]) right += (right ? '<br>' : '') + esc(E.TENS[it.t].eu) + ' · ' + esc(E.TENS[it.t].es) + ' (' + esc(E.TENS[it.t].ex) + ')';
     if (right) h += '<p class="right">' + right + '</p>';
+    if (res.oharra) h += '<ul class="why"><li>' + esc(res.oharra) + '</li></ul>';
+    if (it.besteak && it.besteak.length) h += '<p class="right">También vale: ' + it.besteak.slice(0, 4).map(function(b){ return '<b>' + esc(b) + '</b>'; }).join(' · ') + '</p>';
     if (it.zergatik && it.zergatik.length) h += '<ul class="why">' + it.zergatik.map(function(z){ return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>';
     if (it.azalpena) h += '<p class="azal">' + md(it.azalpena) + '</p>';
     var si = it.info && it.info.si != null ? it.info.si : (it.si != null ? it.si : null);
@@ -851,7 +868,9 @@
     } else if (it.es && it.mota !== 'egia' && it.mota !== 'lotu' && it.g !== 'zein'){
       h += '<div class="full"><span class="eu">' + esc(it.eu) + '</span>' + esHtml(it.es, it.info && it.info.cl) + '</div>';
     }
+    if (it.eredua) h += '<p class="src">Así sale en ' + esc(it.eredua.src) + (it.eredua.p ? ' · or. ' + esc(it.eredua.p) : '') + ': <b>' + esc(it.eredua.eu) + '</b>' + (it.eredua.es ? ' «' + esc(it.eredua.es) + '»' : '') + '</p>';
     if (it.info && it.info.src) h += '<p class="src">' + esc(it.info.src) + (it.info.p ? ' · or. ' + esc(it.info.p) : '') + (it.info.m ? ' · ' + esc(it.info.m) : '') + '</p>';
+    if (it.arauak) h += '<p class="src">Reglas: ' + esc(it.arauak) + '. Formas y trampas: armairua-orduak.js.</p>';
     return h;
   }
   function pzHtml(p){
@@ -875,6 +894,7 @@
     if (ty === 'p') return ({ '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' })[id] || id;
     if (ty === 'x'){ var x = D.EL.esaldia.filter(function(r){ return r[0] === id; })[0]; return x ? x[1] : id; }
     if (ty === 'i'){ var s = D.I.filter(function(r){ return r[0] === id; })[0]; return s ? s[1] : id; }
+    if (ty === 'o'){ var o = E.OR_EL.filter(function(x){ return x[0] === id; })[0]; return o ? o[1] : id; }
     if (ty === 'e'){ var b = id.split(':'); return (E.EREMU[b[0]] ? E.EREMU[b[0]].eu : b[0]) + ' · ' + b[1]; }
     if (ty === 'l'){ var lk = D.EL.lokuzioak.filter(function(r){ return r[0] === id; })[0]; return lk ? 'Lokuzioak · ' + lk[1] : id; }
     return t;
@@ -940,7 +960,7 @@
       '<fieldset class="tx-f tx-wide"><legend>1 · Jokoak · juegos</legend>' + seg('tx-modua', [['ausaz', '🎲 Ausaz', 'todos, al azar'], ['aukeratu', '☑️ Aukeratu', 'los elijo yo']], t.modua) +
         (t.modua === 'aukeratu' ? '<div class="tx-games">' + E.JOKOAK.map(function(j){ var on = t.jokoak.indexOf(j.id) >= 0; return '<button type="button" class="tx-g" data-tx-j="' + j.id + '" aria-pressed="' + on + '"><span class="tx-gi" aria-hidden="true">' + j.ic + '</span><b>' + esc(j.eu) + '</b><small>' + esc(j.es) + '</small></button>'; }).join('') + '</div>' +
           '<div class="tx-row"><button type="button" class="btn small" data-tx-all="1">Todos</button><button type="button" class="btn small" data-tx-all="0">Ninguno</button></div>'
-          : '<p class="tx-help">Cada prueba sale de uno de los 15 juegos, sin repetir el anterior (las ruedas de letras, que son largas, salen menos).</p>') + '</fieldset>' +
+          : '<p class="tx-help">Cada prueba sale de uno de los ' + E.JOKOAK.length + ' juegos, sin repetir el anterior (las ruedas de letras, que son largas, salen menos).</p>') + '</fieldset>' +
       '<fieldset class="tx-f"><legend>2 · Zailtasuna · dificultad</legend>' + seg('tx-maila', TX_MAILA, t.maila) + '</fieldset>' +
       '<fieldset class="tx-f"><legend>3 · Probak · pruebas</legend><div class="tx-n"><input type="range" id="txN" min="5" max="40" step="1" value="' + t.n + '" aria-label="Número de pruebas"><output id="txNo" for="txN">' + t.n + '</output> pruebas</div></fieldset>' +
       '<fieldset class="tx-f"><legend>4 · Denbora · tiempo total</legend>' + seg('tx-denbora', TX_DENB, t.denbora) + '</fieldset>' +
@@ -963,7 +983,7 @@
     var falta = t.gaiak.filter(function(g){ return !(av[g] || []).some(function(x){ return js.indexOf(x) >= 0; }); });
     var d = TX_DENB.filter(function(x){ return x[0] === t.denbora; })[0];
     el.innerHTML = '<p><b>' + t.n + ' pruebas</b> · ' + esc(m ? m[1] + ' (' + m[2] + ')' : '') + ' · ' + esc(d ? d[1] : '') + (t.denbora ? ' en total' : ' de tiempo') + ' · ' +
-      (t.modua === 'aukeratu' ? (js.length ? js.length + ' juego' + (js.length === 1 ? '' : 's') + ': ' + js.map(function(g){ return E.BYID[g].ic; }).join(' ') : '<span class="noc">elige al menos un juego</span>') : 'los 15 juegos, al azar') +
+      (t.modua === 'aukeratu' ? (js.length ? js.length + ' juego' + (js.length === 1 ? '' : 's') + ': ' + js.map(function(g){ return E.BYID[g].ic; }).join(' ') : '<span class="noc">elige al menos un juego</span>') : 'los ' + E.JOKOAK.length + ' juegos, al azar') +
       ' · ' + (t.gaiak.length ? 'temas: ' + t.gaiak.map(function(g){ return '<span class="tx-tp' + (falta.indexOf(g) >= 0 ? ' off' : '') + '">' + esc(txTagLbl(g)) + '</span>'; }).join(' ') : 'de todo') + '</p>' +
       (falta.length ? '<p class="tx-warn">⚠ Sin preguntas en los juegos elegidos: ' + falta.map(function(g){ return esc(txTagLbl(g)); }).join(', ') + '. Esos temas no saldrán.</p>' : '') +
       '<p class="tx-flt">Con los filtros de arriba: ' + esc(filterTxt()) + '.</p>';
@@ -1049,6 +1069,7 @@
       z.kasuak.map(function(f){ return '<div class="cf"><h3>' + esc(f.eu) + '</h3><p class="fd">' + esc(f.desc) + '</p>' + f.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
     h += '<section class="panel"><h2>Aditza · el verbo</h2><div class="fams">' + z.aditza.map(function(g){ return '<div class="cf"><h3>' + esc(g.eu) + '</h3>' + g.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
     h += '<section class="panel"><h2>Esaldia · la frase</h2><div class="cf">' + z.esaldia.map(rowHtml).join('') + '</div></section>';
+    if (z.orduak && z.orduak.length) h += '<section class="panel"><h2>Orduak · la hora</h2><p class="lead">Ordu Asmatu: cada manera de decir la hora, con las reglas de Euskaltzaindia, el IVAP y las fichas del euskaltegi.</p><div class="cf">' + z.orduak.map(rowHtml).join('') + '</div></section>';
     h += '<section class="panel"><h2>Hiztegia · campos por nivel</h2><p class="lead">Palabras aprendidas de cada campo en A1, A2 y B1 (niveles de Hitz-motorra). Toca una casilla para practicar ese campo.</p><div class="ehz-w"><table class="ehz"><thead><tr><th>Campo</th><th>A1</th><th>A2</th><th>B1</th></tr></thead><tbody>' +
       z.eremuak.map(function(e){ return '<tr><th><b>' + esc(e.eu) + '</b><small>' + esc(e.es) + '</small></th>' + ['A1', 'A2', 'B1'].map(function(m){ var c = e.mailak[m]; if (!c) return '<td class="na">—</td>'; return '<td><a href="#" data-fokua="e:' + e.id + ':' + m + '" title="Practicar ' + esc(e.eu) + ' · ' + m + '">' + stIcon(c.st) + ' <span>' + c.ikasi + '/' + c.tot + '</span></a></td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div></section>';

@@ -30,6 +30,13 @@
      E.azAnalisia(L) da la pista «🧠 Análisis»: clasificación, las claves de
      todas las acepciones del EEH, declinación o conjugación, Buruko neurona y
      la frase en piezas, con la palabra y su familia entre ⟦ ⟧ para taparlas.
+   · Ordu Asmatu: la hora. Las reglas, las formas buenas y las trampas son las de
+     armairua-orduak.js (window.ORDUAK: Euskaltzaindia, IVAP y las fichas del
+     euskaltegi); las frases, las de D.J.or (tools/jokoa/orduak.mjs), cada una con
+     la hora y el caso de su expresión. 0 = el reloj (Zer ordu da?), 1 = la forma
+     en una frase real (con la parte del día o en cifras: 07:30ean) y 2 = escribir
+     la hora digital con la parte del día, o la que falta en la frase. Etiquetas
+     o:puntu|laurden|erdi|eta|gutxi|non|nondik|arte|zatiak|zifra (E.OR_EL).
    En las ruedas, E.hzAzalpena(L) explica cada letra: la pregunta, el caso y
    el número, la forma con su raíz y, si la palabra sale en el banco, una frase
    con sus piezas y las líneas Tiempo, Sintaxis y Léxico de Hitz-motorra.
@@ -63,7 +70,8 @@
     { id:'lokuzioak', eu:'Lokuzioak', es:'barre egin, zain egon: pieza, auxiliar y caso', ic:'🧩', berria:1, mailak:['Gurpila: la pieza que falta', 'Laguntzailea: el auxiliar que piden', 'Kasua: el caso del complemento'] },
     { id:'hizkiak', eu:'Hizkiak', es:'la rueda de letras', ic:'🔤', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
     { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎯', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
-    { id:'azalpenak', eu:'Azalpenak', es:'la rueda de definiciones (EEH)', ic:'📖', berria:1, mailak:['Empieza por la letra', 'A veces «contiene»', 'Más «contiene»'] }
+    { id:'azalpenak', eu:'Azalpenak', es:'la rueda de definiciones (EEH)', ic:'📖', berria:1, mailak:['Empieza por la letra', 'A veces «contiene»', 'Más «contiene»'] },
+    { id:'orduak', eu:'Ordu Asmatu', es:'adivina la hora', ic:'🕐', berria:1, mailak:['Zer ordu da? · el reloj', 'Zer ordutan? · en la frase', 'Idatzi · escribe la hora'] }
   ];
   var BYID = {}; JOKOAK.forEach(function(j){ BYID[j.id] = j; });
   var MAILA_N = { A1:1, A2:2, B1:3 };
@@ -236,6 +244,48 @@
     }
     function soloSeeds(){ return soloAll().filter(function(x){ return okFT(x.ti); }).map(function(x){ return { ti:x.ti, f:x.f, k:x.k, z:x.z, tags:['k:' + x.k] }; }); }
 
+    // ── Ordu Asmatu: las reglas (window.ORDUAK, armairua-orduak.js) y las frases con horas (D.J.or)
+    // J.or.E: [eu, es, cl, fuente, página, horas[[i, forma, zatia, h, m, kasua, h24]], cifras[[i, texto, h24, m, kasua]], clave, laburra]
+    function OR(){ return root.ORDUAK || null; }
+    function orJ(){ return (D.J && D.J.or && D.J.or.E) ? D.J.or : null; }
+    var OR_EL = [['puntu', 'Ordu osoak', 'en punto · ordu bata, hirurak, laurak'], ['laurden', 'Eta laurden', 'y cuarto · laurak eta laurden, lau eta laurdenak'],
+      ['erdi', 'Eta erdiak', 'y media · hiru eta erdiak (no *hirurak eta erdiak)'], ['eta', 'Eta + minutuak', 'hasta la media · bostak eta hamar'],
+      ['gutxi', 'Gutxi', 'pasada la media · zortziak hogei gutxi'], ['non', 'Zer ordutan?', 'a las… · seietan, seiak eta bostean'],
+      ['nondik', 'Ordutik ordura', 'de… a… · bederatzietatik ordu bietara'], ['arte', 'Arte', 'hasta las… · zazpiak arte'],
+      ['zatiak', 'Eguneko zatiak', 'goizaldeko, goizeko, eguerdiko, arratsaldeko, gaueko'], ['zifra', 'Zifretan', '07:30ean, 09:00etan, 01:00ean']];
+    // los minutos que salen: de cinco en cinco; desde A2, también los sueltos hasta y media (07:12, 10:23)
+    function orMinOk(m){ return m % 5 === 0 || (F.maila !== 'A1' && m < 30); }
+    function orTags(h, m, kasua, extra){ var x = OR().formak(h, m, kasua); var t = ['o:' + x.mota]; if (kasua !== 'nor') t.push('o:' + (kasua === 'nora' ? 'nondik' : kasua)); return t.concat(extra || []); }
+    function orGroup(ei){ var J = orJ(); return J.I[J.E[ei][3]][2]; }
+    function orOkE(ei){ return F.iturria === 'denak' || orGroup(ei) === F.iturria; }
+    // el nivel de una frase: A1 cortas con «Zer ordu da?» o «Zer ordutan?»; A2 hasta 14 palabras; B1 el resto
+    function orMaila(e, kasua, zf){ var n = e[0].split(/\s+/).length; if (!zf && n <= 9 && (kasua === 'nor' || kasua === 'non')) return 'A1'; return n <= 14 ? 'A2' : 'B1'; }
+    // las horas de las frases de una fuente (para el reloj y la hora digital cuando se elige una fuente)
+    function orOrduak(){
+      var J = orJ(), out = [];
+      J.E.forEach(function(e, ei){ if (!orOkE(ei)) return; e[5].forEach(function(o){ out.push([o[3], o[4], o[6]]); }); e[6].forEach(function(z){ out.push([OR().h12(z[2]), z[3], z[2]]); }); });
+      return out;
+    }
+    // la expresión con la parte del día delante (goizeko zortzietan): dónde empieza
+    function orHasi(e, o){ var pre = e[0].slice(0, o[0]), mm = /(\S+)\s+$/.exec(pre); return o[2] && mm && lc(mm[1]) === o[2] ? mm.index : o[0]; }
+    var OR_ERED = null;     // la fila de Mintzamena u Ostalaritza con esa hora y ese caso: el modelo oficial
+    function orEredua(h, m, kasua, ei){
+      var J = orJ(); if (!J) return null;
+      if (!OR_ERED){ OR_ERED = {}; J.E.forEach(function(e, i){ var g = J.I[e[3]][2]; if (g !== 'mz' && g !== 'os') return; e[5].forEach(function(o){ var k = o[3] + ':' + o[4] + ':' + o[5]; if (OR_ERED[k] == null || (e[8] && !J.E[OR_ERED[k]][8])) OR_ERED[k] = i; }); }); }
+      var i = OR_ERED[h + ':' + m + ':' + kasua]; if (i == null || i === ei) return null;
+      var x = J.E[i]; return { eu:x[0], es:x[1], src:J.I[x[3]][1], p:x[4] };
+    }
+    function orArauak(mota, kasua, extra){
+      var A = OR().ARAUAK, ks = [mota].concat(kasua && kasua !== 'nor' ? [kasua] : [], extra || []), it = [], seen = {};
+      var tx = ks.map(function(k){ var a = A[k]; a.it.forEach(function(x){ if (!seen[x]){ seen[x] = 1; it.push(x); } }); return '*' + a.eu + '* ' + a.es; });
+      return { azalpena:tx.join(' '), arauak:it.join(' · ') };
+    }
+    function orPad(m){ return (m < 10 ? '0' : '') + m; }
+    function orBesteak(onak, ok){ var n = OR().nrm(ok); return onak.filter(function(f){ return OR().nrm(f) !== n; }).map(cap); }
+    // una parte del día que no vale a esa hora (para la trampa)
+    var OR_ZBESTE = { goizaldeko:['arratsaldeko', 'gaueko'], goizeko:['arratsaldeko', 'gaueko'], eguerdiko:['gaueko', 'goizeko'], arratsaldeko:['goizeko', 'gaueko'], arratseko:['goizeko', 'eguerdiko'], iluntzeko:['goizeko'], gaueko:['goizeko', 'eguerdiko'] };
+    function orZatiTranpa(h24){ var Z = OR().zatiak(h24), c = OR_ZBESTE[Z.kanon].filter(function(z){ return Z.onak.indexOf(z) < 0; }); return c.length ? pick(c) : null; }
+
     var POOLS = {
       lotu: function(lv){
         if (lv === 0){
@@ -345,6 +395,38 @@
         var out = [];
         ((D.J.az && D.J.az.L) || []).forEach(function(z, ai){ if (okV(z[0])) out.push({ c:'az', vi:z[0], ai:ai, a:D.V[z[0]][0], tags:['w:' + z[0]] }); });
         hzIndex(out);
+        return out;
+      },
+      // Ordu Asmatu: 0 = el reloj · 1 = la forma en una frase real (o en cifras) · 2 = escribir (la hora digital o la que falta en la frase)
+      // grp: el tipo de pregunta (en 0, la clase de hora); se elige primero el grupo y luego la pregunta
+      orduak: function(lv){
+        var O = OR(), J = orJ(), out = [], seen = {};
+        if (!O || !J || F.iturria === 'bk') return out;
+        function addC(h, m){ h = O.h12(h); var k = h + ':' + m; if (seen[k] || !O.badago(m) || !orMinOk(m)) return; seen[k] = 1; var x = O.formak(h, m, 'nor'); out.push({ oid:'c' + k, t:'erlojua', h:h, m:m, grp:x.mota, tags:orTags(h, m, 'nor') }); }
+        if (lv === 0){
+          if (F.iturria === 'denak'){ for (var h = 1; h <= 12; h++) for (var m = 0; m < 60; m++) addC(h, m); }
+          else orOrduak().forEach(function(x){ addC(x[0], x[1]); });
+          return out;
+        }
+        J.E.forEach(function(e, ei){
+          if (!orOkE(ei)) return;
+          e[5].forEach(function(o, oi){
+            if (!O.formak(o[3], o[4], o[5]) || !okLv(orMaila(e, o[5]))) return;
+            if (lv === 1 && e[8] && o[5] === 'nor') return;       // las filas cortas de «Zer ordu da?» son el reloj del nivel 0
+            var z = lv === 1 && o[2] && o[6] != null;              // en 1, si la frase dice la parte del día, se elige también
+            out.push({ oid:'e' + ei + '.' + oi, t:'esaldia', ei:ei, oi:oi, z:z ? 1 : 0, grp: lv === 1 ? 'e:' + (o[5] === 'nora' ? 'nondik' : o[5]) : 'e', tags:orTags(o[3], o[4], o[5], z ? ['o:zatiak'] : []) });
+          });
+          if (lv === 1 && F.maila !== 'A1') e[6].forEach(function(z, zi){
+            if (!O.zifra(z[2], z[3], z[4]) || !okLv(orMaila(e, z[4], true))) return;
+            out.push({ oid:'z' + ei + '.' + zi, t:'zifra', ei:ei, zfi:zi, grp:'zifra', tags:['o:zifra'].concat(z[4] !== 'non' ? ['o:nondik'] : []) });
+          });
+        });
+        if (lv === 2){
+          var ks = F.maila === 'A1' ? ['nor'] : ['nor', 'non'];
+          function addD(h24, m){ ks.forEach(function(k){ var key = h24 + ':' + m + ':' + k; if (seen[key] || !O.badago(m) || !orMinOk(m) || !O.formak(h24, m, k)) return; seen[key] = 1; out.push({ oid:'d' + key, t:'digitala', h24:h24, m:m, kasua:k, grp:'d:' + k, tags:orTags(h24, m, k, ['o:zatiak']) }); }); }
+          if (F.iturria === 'denak'){ for (var h24 = 0; h24 < 24; h24++) for (var m2 = 0; m2 < 60; m2++) addD(h24, m2); }
+          else orOrduak().forEach(function(x){ if (x[2] != null) addD(x[2], x[1]); });
+        }
         return out;
       },
       // Hizkiak: cada pista posible; la rueda se monta con ellas al pedir la pregunta
@@ -970,6 +1052,56 @@
         return { mota:'aukera', galdera:{ q:k[4] }, cue:k[5], lema:D.FT[ti][0], ezaugarri:L2[0], aukerak:fs.map(function(o){ return o.f; }), ok:fs.map(function(o){ return o.g; }).indexOf(k[2]),
           k:caseOf(k[2]), eu:full, es:k[5], info:Object.assign({}, CL, { es:k[5] }), azalpena:k[6], hint:'¿Qué forma pide «' + L2[0] + '»?', tags:sd.tags };
       },
+      // Ordu Asmatu: el reloj, la frase (con la parte del día o en cifras) y la hora digital para escribir
+      orduak: function(lv, sd){
+        var O = OR(), J = orJ(); if (!O || !J) return null;
+        var why = function(o){ return o.mota === 'ordua' ? o.why : '«' + cap(o.f) + '»: ' + o.why; };
+        if (sd.t === 'erlojua'){
+          var x = O.formak(sd.h, sd.m, 'nor'), tr = O.tranpak(sd.h, sd.m, 'nor', { rnd:rnd, n:3, forma:1 }), ar = orArauak(x.mota, 'nor');
+          var opts = shuffle([{ f:x.kanon, ok:1 }].concat(tr)), lbl = sd.h + ':' + orPad(sd.m);
+          return { mota:'aukera', galdera:{ ordua:{ h:sd.h, m:sd.m, erlojua:1 }, prompt:'Zer ordu da?' }, aukerak:opts.map(function(o){ return cap(o.f); }), ok:opts.map(function(o){ return o.ok; }).indexOf(1),
+            zergatik:opts.filter(function(o){ return !o.ok; }).map(why), azalpena:ar.azalpena, arauak:ar.arauak, besteak:orBesteak(x.onak, x.kanon), eredua:orEredua(sd.h, sd.m, 'nor'),
+            eu:cap(x.kanon), es:lbl, ordua:{ h:sd.h, m:sd.m, kasua:'nor' }, info:{ src:'Ordu Asmatu · el reloj (formas de las reglas)', cl:0 }, hint:'Lee el reloj: la aguja corta es la hora y la larga, los minutos.', tags:sd.tags };
+        }
+        if (sd.t === 'digitala'){      // 2: la hora digital, a escribir con la parte del día
+          var D2 = O.formak(sd.h24, sd.m, sd.kasua, { formala:1, h24:sd.h24 }), Zt = O.zatiak(sd.h24), ok2 = Zt.kanon + ' ' + D2.kanon, ar4 = orArauak(D2.mota, sd.kasua, ['zatiak']);
+          // también valen: las otras formas con su parte del día y, desde las 13:00, la lectura de 24 horas (hamazazpiak eta berrogeita bost), que no la lleva
+          var normal = O.formak(sd.h24, sd.m, sd.kasua).onak, w24 = O.zenb(sd.h24), bes2 = [];
+          var is24 = function(f){ return sd.h24 >= 13 && normal.indexOf(f) < 0 && (f.indexOf(w24 + ' ') === 0 || f.indexOf(w24 + 'ak ') === 0); };
+          Zt.onak.forEach(function(zz){ D2.onak.forEach(function(f){ var g2 = zz + ' ' + f; if (!is24(f) && g2 !== ok2) bes2.push(cap(g2)); }); });
+          D2.onak.forEach(function(f){ if (is24(f)) bes2.push(cap(f)); });
+          return { mota:'idatzi', galdera:{ ordua:{ h:O.h12(sd.h24), m:sd.m, h24:sd.h24, erlojua:0 }, prompt:O.GALDERA[sd.kasua] }, ezaugarri:'con la parte del día: goizeko, eguerdiko, arratsaldeko, gaueko…', ok:[ok2].concat(bes2),
+            ordua:{ h:O.h12(sd.h24), m:sd.m, kasua:sd.kasua, h24:sd.h24, zatia:'behar' }, azalpena:ar4.azalpena, arauak:ar4.arauak, besteak:bes2, eredua:orEredua(O.h12(sd.h24), sd.m, sd.kasua),
+            eu:cap(ok2), es:O.irakurri(sd.h24, sd.m), info:{ src:'Ordu Asmatu · la hora digital (formas de las reglas)', cl:0 }, tags:sd.tags };
+        }
+        var e = J.E[sd.ei], info = { src:J.I[e[3]][1], p:e[4], cl:e[2] };
+        if (sd.t === 'zifra'){
+          var z = e[6][sd.zfi], Z = O.zifra(z[2], z[3], z[4]), base = z[1].slice(0, 5), right = base + Z.ok;
+          var zo = shuffle([Z.ok].concat(sample(Z.tranpak, 3))), ar2 = orArauak('zifra', null);
+          var lee = z[3] === 0 ? (z[2] === 1 ? '01:00 es «ordu bata», singular: -ean, -etik, -era.' : 'En punto, la hora va en plural: -etan, -etatik, -etara.') : 'El minuto se lee «' + O.zenb(z[3]) + '» y va en singular: «' + O.zenb(z[3]) + '» + -' + Z.ok + ' → ' + right + '.';
+          return { mota:'aukera', galdera:{ q:e[0].slice(0, z[0]) + '___' + e[0].slice(z[0] + z[1].length) }, cue:e[1], aukerak:zo.map(function(x){ return base + x; }), ok:zo.indexOf(Z.ok),
+            zergatik:[lee].concat(zo.filter(function(x){ return x !== Z.ok; }).map(function(x){ return '«' + base + x + '»: ' + Z.why; })), azalpena:ar2.azalpena, arauak:ar2.arauak,
+            eu:e[0], es:e[1], info:info, hint:'¿Qué terminación lleva la hora en cifras?', tags:sd.tags };
+        }
+        var o = e[5][sd.oi], h = o[3], m = o[4], k = o[5], h24 = o[6], X = O.formak(h, m, k);
+        var i0 = sd.z ? orHasi(e, o) : o[0], i1 = o[0] + o[1].length, right2 = e[0].slice(i0, i1), up = /^[A-ZÁÉÍÓÚÑ]/.test(right2);
+        var q = e[0].slice(0, i0) + '___' + e[0].slice(i1), ord = { h:h, m:m, h24:h24, erlojua:1 };
+        var ar3 = orArauak(X.mota, k, sd.z ? ['zatiak'] : []), ered = orEredua(h, m, k, sd.ei), bes = orBesteak(X.onak, o[1]);
+        if (lv === 2){
+          var zt = o[2] ? 'ez' : h24 != null ? 'aukeran' : null;
+          return { mota:'idatzi', galdera:{ q:q, ordua:ord }, cue:e[1], ezaugarri:O.GALDERA[k] + (o[2] ? ' · la parte del día ya está' : ''), ok:[o[1]].concat(bes), ordua:{ h:h, m:m, kasua:k, h24:h24, zatia:zt },
+            azalpena:ar3.azalpena, arauak:ar3.arauak, besteak:bes, eredua:ered, eu:e[0], es:e[1], info:info, tags:sd.tags };
+        }
+        // 1: la forma de la frase entre trampas (errores de las fichas, otro caso, otra hora); con la parte del día, una con la que no toca
+        var pre = sd.z ? (up ? cap(o[2]) : o[2]) + ' ' : '', ops = [];
+        if (sd.z){ var zb = orZatiTranpa(h24); if (zb) ops.push({ f:(up ? cap(zb) : zb) + ' ' + e[0].slice(o[0], i1), why:'A las ' + O.irakurri(h24, m) + ' es «' + O.zatiak(h24).onak.join('» o «') + '»; «' + zb + '» es ' + O.ZATI_ES[zb] + '.', mota:'zatia' }); }
+        O.tranpak(h, m, k, { rnd:rnd, n:3, h24:h24 }).forEach(function(t){ ops.push({ f:pre + (sd.z || !up ? t.f : cap(t.f)), why:t.why, mota:t.mota }); });
+        var nr = O.nrm(right2); ops = ops.filter(function(x, ix){ return O.nrm(x.f) !== nr && ops.map(function(y){ return O.nrm(y.f); }).indexOf(O.nrm(x.f)) === ix; });
+        var all3 = shuffle([{ f:right2, ok:1 }].concat(ops.slice(0, 3)));
+        return { mota:'aukera', galdera:{ q:q, ordua:ord }, cue:e[1], ezaugarri: e[8] ? O.GALDERA[k] : '', aukerak:all3.map(function(x){ return x.f; }), ok:all3.map(function(x){ return x.ok; }).indexOf(1), luzea:1,
+          zergatik:all3.filter(function(x){ return !x.ok; }).map(function(x){ return x.mota === 'ordua' ? x.why : '«' + x.f + '»: ' + x.why; }), azalpena:ar3.azalpena, arauak:ar3.arauak, besteak:bes, eredua:ered,
+          eu:e[0], es:e[1], info:info, hint: sd.z ? '¿Cómo se dice la hora del reloj, con la parte del día?' : '¿Cómo se dice en esta frase la hora del reloj?', tags:sd.tags };
+      },
       // una rueda: una pista por letra, del tipo que toque según el nivel; si una letra no tiene pistas con «empieza», va con «contiene»
       hizkiak: function(lv){
         var P = WF || pool('hizkiak', lv), ix = hzIndex(P), used = {}, letrak = [];
@@ -1028,8 +1160,9 @@
       if (o.fokua){ var f = o.fokua; P = P.filter(function(sd){ return seedHas(sd, f); }); }
       if (!P.length) return null;
       // en los juegos de casos se elige primero el caso y luego la pieza: así salen también los casos raros
-      var byK = null;
-      if (P[0].k && !(g === 'sailkatu' && egoeraModua())){ byK = P._byK; if (!byK){ byK = {}; P.forEach(function(sd){ (byK[sd.k] = byK[sd.k] || []).push(sd); }); if (!o.fokua) P._byK = byK; } }
+      // en Ordu Asmatu, primero el tipo de pregunta (grp): si no, casi todo sería la hora digital
+      var byK = null, gk = function(sd){ return sd.k || sd.grp; };
+      if (gk(P[0]) && !(g === 'sailkatu' && egoeraModua())){ byK = P._byK; if (!byK){ byK = {}; P.forEach(function(sd){ (byK[gk(sd)] = byK[gk(sd)] || []).push(sd); }); if (!o.fokua) P._byK = byK; } }
       var tries = 0, sd;
       do { sd = byK ? pick(byK[pick(Object.keys(byK))]) : pick(P); tries++; } while (tries < 12 && P.length > 6 && RECENT.indexOf(seedId(g, lv, sd)) >= 0);
       var id = seedId(g, lv, sd);
@@ -1044,7 +1177,7 @@
     }
     var WF = null, HZ_JOKOAK = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
     function berriro(it){ var n = MAKE[it.g](it.lv, it.seed); n.g = it.g; n.lv = it.lv; n.id = it.id; n.seed = it.seed; n.berriz = 1; return n; }
-    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
+    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.oid != null ? 'o' + sd.oid : sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
     function seedHas(sd, f){
       if (f.indexOf('c:') === 0){            // c:<tipo de palabra> (iz, ad, izl, zenb…) → los juegos de palabras sueltas y las ruedas
         var ct = f.slice(2);
@@ -1065,6 +1198,7 @@
     function zuzendu(it, ans){
       if (it.mota === 'aukera') return { ok: +ans === it.ok };
       if (it.mota === 'egia') return { ok: !!ans === !!it.ok };
+      if (it.mota === 'idatzi' && it.ordua && OR()){ var od = it.ordua; return OR().zuzendu(od.h, od.m, od.kasua, ans, { h24:od.h24, zatia:od.zatia }); }
       if (it.mota === 'idatzi'){ var a = norm(ans); return { ok: it.ok.some(function(x){ return norm(x) === a; }), gertu: it.ok.some(function(x){ return lev(norm(x), a) === 1; }) }; }
       if (it.mota === 'ordenatu'){ var got = (ans || []).map(norm).join(' '), want = it.toks.map(norm).join(' '); return { ok: got === want }; }
       if (it.mota === 'zuhaitza'){ var okk = ans && ans.k === it.ok.k && (!it.aukeraZ || ans.z === it.ok.z); return { ok: !!okk, fam: ans && ans.fam === it.ok.fam }; }
@@ -1130,6 +1264,7 @@
       out.aditza.push({ eu:'Pertsonak · personas', rows: D.EL.pertsonak.map(function(p){ return row('p:' + p[0], p[1], ''); }) });
       out.aditza.push({ eu:'Lokuzioak · aditz-lokuzioak', rows: D.EL.lokuzioak.map(function(l){ return row('l:' + l[0], l[1], l[2]); }) });
       out.esaldia = D.EL.esaldia.map(function(x){ return row('x:' + x[0], x[1], x[2]); });
+      out.orduak = orJ() ? OR_EL.map(function(x){ return row('o:' + x[0], x[1], x[2]); }) : [];
       // campos × nivel
       var cells = {};
       D.V.forEach(function(v, vi){
@@ -1145,7 +1280,7 @@
       var by = {}; D.S.forEach(function(s){ var c = by[s[3]] || (by[s[3]] = { tot:0, ondo:0 }); c.tot++; if (st.s[hash(s[0])]) c.ondo++; });
       D.I.forEach(function(x, i){ var c = by[i] || { tot:0, ondo:0 }; out.iturriak.push({ tag:'i:' + x[0], eu:x[1], tot:c.tot, ondo:c.ondo, el:egoera(st.el['i:' + x[0]]), st: !c.ondo ? '⬜' : (c.ondo / c.tot >= MASTER_R ? '✓' : '◐') }); });
       // resumen
-      var all = [].concat.apply([], out.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], out.aditza.map(function(g){ return g.rows; })), out.esaldia);
+      var all = [].concat.apply([], out.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], out.aditza.map(function(g){ return g.rows; })), out.esaldia, out.orduak);
       var w = 0, wt = 0; out.eremuak.forEach(function(e){ Object.keys(e.mailak).forEach(function(m){ w += e.mailak[m].ikasi; wt += e.mailak[m].tot; }); });
       var sOk = Object.keys(st.s).length;
       out.laburpena = { elementuak:all.length, menderatuak:all.filter(function(r){ return r.st === '✓'; }).length, martxan:all.filter(function(r){ return r.st === '◐'; }).length, hitzak:w, hitzakGuztira:wt, esaldiak:sOk, esaldiakGuztira:D.S.length };
@@ -1153,7 +1288,7 @@
     }
     // elementos para «Prestatu ahulenak»: los empezados y flojos primero, luego los que faltan (en orden de programa)
     function ahulenak(st, n){
-      var z = zerrenda(st), rows = [].concat.apply([], z.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], z.aditza.map(function(g){ return g.rows; })), z.esaldia);
+      var z = zerrenda(st), rows = [].concat.apply([], z.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], z.aditza.map(function(g){ return g.rows; })), z.esaldia, z.orduak);
       rows = rows.filter(function(r){ return r.st !== '✓' && jokoakFor(r.tag).some(function(x){ return zenbat(x[0], x[1]) > 0 && pool(x[0], x[1]).some(function(sd){ return seedHas(sd, r.tag); }); }); });
       var started = rows.filter(function(r){ return r.st === '◐'; }).sort(function(a, b){ return a.r - b.r || b.n - a.n; });
       var fresh = rows.filter(function(r){ return r.st === '⬜'; });
@@ -1173,11 +1308,12 @@
       if (tag === 'x:esanahia') return [['zein', 0], ['zein', 1], ['egia', 1], ['osatu', 0]];
       if (tag === 'x:zuzena') return [['zein', 2], ['egia', 2]];
       if (t === 'e') return [['zein', 0], ['egia', 0]];
+      if (t === 'o') return [['orduak', 0], ['orduak', 1], ['orduak', 2]];
       return [['zein', 1], ['egia', 1], ['ordena', 1]];
     }
     // plan de un saio: lista de [juego, nivel, foco]
     var AZTERKETA = [['zein', 0], ['egia', 0], ['lotu', 0], ['zein', 1], ['egia', 1], ['osatu', 0], ['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0],
-      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2], ['ordena', 1], ['puzzlea', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
+      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2], ['ordena', 1], ['puzzlea', 1], ['orduak', 0], ['orduak', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
     function plana(mota, st, n){
       var out = [];
       if (mota === 'azterketa'){ AZTERKETA.forEach(function(x){ if (zenbat(x[0], x[1]) > 0) out.push([x[0], x[1], null]); }); return out; }
@@ -1234,7 +1370,7 @@
     }
 
     return {
-      D:D, JOKOAK:JOKOAK, BYID:BYID, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
+      D:D, JOKOAK:JOKOAK, BYID:BYID, OR_EL:OR_EL, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
       iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
       egoeraModua:egoeraModua,

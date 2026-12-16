@@ -1,10 +1,11 @@
-// Jokoa · orokorra (jokoa.html): los 15 juegos con sus tres niveles se abren y se
+// Jokoa · orokorra (jokoa.html): los 16 juegos con sus tres niveles se abren y se
 // contestan bien y mal; la siguiente pregunta sale al momento (sin los 5–6 s de
 // espera del Jokoa del A1); lo fallado vuelve; el progreso queda en
 // euskara-jokoa-orokorra y la lista de preparación lo enseña; los saios de
 // «lo más flojo» y de examen terminan con un resumen por elemento; y en el
 // móvil nada se sale de la pantalla. Hizkiak: la letra pasada vuelve al final y
-// el tiempo es opcional. Con JK_SHOTS=<carpeta> guarda capturas.
+// el tiempo es opcional. Ordu Asmatu: el reloj, la hora digital y lo que falta al
+// escribir (la parte del día). Con JK_SHOTS=<carpeta> guarda capturas.
 import path from 'path';
 
 const ANSWER = `function(ok){
@@ -60,14 +61,15 @@ export default async function(t){
 
   // ── la cuadrícula
   const grid = JSON.parse(await p.ev(`JSON.stringify({ n: document.querySelectorAll('.jc').length, nuevos: document.querySelectorAll('.jc.new').length, lv: document.querySelectorAll('.jc [data-cnt]').length, sin: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '…').length, vacios: [...document.querySelectorAll('.jc .n')].filter(x => x.textContent === '—').map(x => x.closest('[data-cnt]').dataset.cnt) })`));
-  t.ok(grid.n === 15 && grid.nuevos === 9 && grid.lv === 45, '15 juegos (6 del Jokoa sin los de oído + 9 nuevos, con Lokuzioak, Hizkiak, Hizki-aukerak y Azalpenak), cada uno con Erraza, Ertaina y Zaila');
+  t.ok(grid.n === 16 && grid.nuevos === 10 && grid.lv === 48, '16 juegos (6 del Jokoa sin los de oído + 10 nuevos, con Lokuzioak, Hizkiak, Hizki-aukerak, Azalpenak y Ordu Asmatu), cada uno con Erraza, Ertaina y Zaila');
   t.ok(grid.sin === 0 && !grid.vacios.length, 'cada nivel dice cuántas preguntas tiene y ninguno está vacío con A1–A2 y todas las fuentes' + (grid.vacios.length ? ' — vacíos: ' + grid.vacios.join(', ') : ''));
   t.ok(await p.ev(`!document.querySelector('.jc').textContent.match(/XP|racha|insignia/i) && !document.body.textContent.match(/\\bXP\\b|🔥|insignias? ganad/i)`), 'sin XP, rachas ni insignias en la página');
   if (shots) await p.shot(path.join(shots, 'jokoak.png'));
 
   // ── todos los juegos y niveles: bien y mal
   const fails = [], slow = [];
-  for (const g of ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak', 'hizkiaukerak', 'azalpenak']) {
+  const JK = ['lotu', 'osatu', 'zein', 'ordena', 'egia', 'sailkatu', 'denbora', 'ispilua', 'zuhaitza', 'adarra', 'puzzlea', 'lokuzioak', 'hizkiak', 'hizkiaukerak', 'azalpenak', 'orduak'];
+  for (const g of JK) {
     for (const lv of [0, 1, 2]) {
       await p.ev(`location.hash = 'j-${g}-${lv}'`); await p.sleep(120);
       for (const ok of [true, false]) {
@@ -80,7 +82,7 @@ export default async function(t){
       if (shots && lv === 2) { await p.ev(`(${ANSWER})(false)`); await p.sleep(100); await p.shot(path.join(shots, g + '-zaila.png')); await p.ev(`document.querySelector('#nx [data-a="next"]').click()`); }
     }
   }
-  t.ok(!fails.length, 'los 39 juegos-nivel se contestan bien y mal y enseñan su corrección' + (fails.length ? ' — ' + fails.slice(0, 3).join(' | ') : ''));
+  t.ok(!fails.length, 'los ' + JK.length * 3 + ' juegos-nivel se contestan bien y mal y enseñan su corrección' + (fails.length ? ' — ' + fails.slice(0, 3).join(' | ') : ''));
   t.ok(!slow.length, '«Hurrengoa →» pone la siguiente pregunta en menos de 150 ms en todos (en el A1 se esperaban 5–6 s)' + (slow.length ? ' — ' + slow.slice(0, 4).join(', ') : ''));
 
   // ── pasar sola al acertar, esperar al fallar
@@ -101,6 +103,37 @@ export default async function(t){
   await p.ev(`document.querySelector('#nx [data-a="next"]').click()`);
   await p.ev(`document.querySelector('[data-a="amaitu"]').click()`); await p.sleep(150);
   t.ok(await p.ev(`/laburpena/.test(document.getElementById('ph').textContent) && document.querySelectorAll('#q .rr').length > 0`), '«Amaitu» enseña el resumen por elemento, sin puntos');
+
+  // ── Ordu Asmatu: el reloj de agujas, la frase con su hueco y la hora digital con la parte del día
+  await p.ev(`location.hash = 'j-orduak-0'`); await p.sleep(150);
+  const or0 = JSON.parse(await p.ev(`(function(){ var it = JOKOA_UI.G().it, hh = document.querySelector('#q .jk-clk .hh'), mh = document.querySelector('#q .jk-clk .mh');
+    var ang = function(el){ return +/rotate\\(([\\d.]+)/.exec(el.getAttribute('transform'))[1]; };
+    return JSON.stringify({ n: document.querySelectorAll('#q .jk-clk').length, digi: !!document.querySelector('#q .jk-digi'), hh: ang(hh), mh: ang(mh), h: it.ordua.h, m: it.ordua.m, q: document.querySelector('#q .jk-prompt').textContent, o: document.querySelectorAll('#q .jk-opt').length }); })()`));
+  t.ok(or0.n === 1 && !or0.digi && Math.abs(or0.mh - or0.m * 6) < 0.01 && Math.abs(or0.hh - ((or0.h % 12) + or0.m / 60) * 30) < 0.1 && or0.q === 'Zer ordu da?' && or0.o === 4,
+    'Ordu Asmatu · el reloj: las agujas marcan la hora de la pregunta (' + or0.h + ':' + String(or0.m).padStart(2, '0') + '), sin la hora digital, con cuatro opciones');
+  await p.ev(`(${ANSWER})(false)`);
+  t.ok(await p.ev(`document.querySelectorAll('#fb .why li').length >= 3 && /Reglas: .*Euskaltzaindia/.test(document.getElementById('fb').textContent)`), 'Ordu Asmatu: al fallar explica cada trampa (error de las fichas u otra hora) y cita las reglas');
+  if (shots) await p.shot(path.join(shots, 'orduak-erlojua.png'));
+  await p.ev(`location.hash = 'j-orduak-1'`); await p.sleep(150);
+  const or1 = JSON.parse(await p.ev(`(function(){ var it = JOKOA_UI.G().it; return JSON.stringify({ blank: !!document.querySelector('#q .jk-q .blank'), clk: !!document.querySelector('#q .jk-clk'), t: it.seed.t }); })()`));
+  await p.ev(`(${ANSWER})(true)`);
+  t.ok(or1.blank && (or1.clk || or1.t === 'zifra') && await p.ev(`(function(){ var it = JOKOA_UI.G().it; return document.querySelector('#q .jk-q').textContent.replace(/\\s+/g, ' ').trim() === it.eu.replace(/\\s+/g, ' ').trim() && /or\\.|·/.test(document.querySelector('#fb .src').textContent); })()`),
+    'Ordu Asmatu · la frase: el hueco con el reloj; al contestar se ve la frase entera y su fuente');
+  await p.ev(`document.querySelector('#nx [data-a="next"]').click()`);
+  await p.ev(`location.hash = 'j-orduak-2'`); await p.sleep(150);
+  let dg = null;
+  for (let i = 0; i < 30 && !dg; i++) {
+    dg = JSON.parse(await p.ev(`(function(){ var it = JOKOA_UI.G().it; return it.seed.t === 'digitala' ? JSON.stringify({ d: (document.querySelector('#q .jk-digi') || {}).textContent, h24: it.ordua.h24, m: it.ordua.m, ok: it.ok[0] }) : 'null'; })()`));
+    if (!dg) { await p.ev(`(${ANSWER})(true)`); await p.ev(`document.querySelector('#nx [data-a="next"]').click()`); }
+  }
+  t.ok(dg && dg.d === String(dg.h24).padStart(2, '0') + ':' + String(dg.m).padStart(2, '0'), 'Ordu Asmatu · escribir: la hora digital de 24 horas (' + (dg && dg.d) + ')');
+  if (dg) {
+    await p.ev(`(function(){ var it = JOKOA_UI.G().it; document.getElementById('wr').value = it.ok[0].split(' ').slice(1).join(' '); document.querySelector('#q form.wr').requestSubmit(); })()`);
+    t.ok(await p.ev(`/near/.test(document.querySelector('#fb .verdict').className) && /Falta la parte del día/.test(document.getElementById('fb').textContent)`), 'Ordu Asmatu · escribir: sin la parte del día dice «casi» y qué falta (' + dg.ok + ')');
+    if (shots) await p.shot(path.join(shots, 'orduak-idatzi.png'));
+  }
+  await p.ev(`location.hash = 'prestaketa'`); await p.sleep(200);
+  t.ok(await p.ev(`(function(){ var s = [].slice.call(document.querySelectorAll('#chk section')).filter(function(x){ return /Orduak · la hora/.test(x.textContent); })[0]; return !!s && s.querySelectorAll('.cr').length === 10 && !!s.querySelector('.ckst-mid, .ckst-ok'); })()`), 'Ordu Asmatu: la lista de preparación tiene su apartado «Orduak · la hora» (10 elementos) y ya marca lo jugado');
 
   // ── Lokuzioak: las frases de Claude llevan su aviso; Gurpila es un anillo
   await p.ev(`location.hash = 'j-lokuzioak-1'`); await p.sleep(150);
@@ -329,7 +362,7 @@ export default async function(t){
   const m = await t.tab({ width:320, height:700, mobile:true });
   await m.go(t.base + '/jokoa.html', 1500);
   const over = [];
-  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'prestaketa', 'txapeldun']) {
+  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'j-orduak-0', 'j-orduak-1', 'j-orduak-2', 'prestaketa', 'txapeldun']) {
     await m.ev(`location.hash = '${h}'`); await m.sleep(250);
     if (h === 'txapeldun') await m.ev(`(function(){ var b = document.querySelector('[data-tx-modua="aukeratu"]'); if (b) b.click(); })()`);
     if (h !== 'prestaketa' && h !== 'txapeldun') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }

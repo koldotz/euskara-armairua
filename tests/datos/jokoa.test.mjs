@@ -7,7 +7,10 @@
 // Lokuzioak: las frases de Claude van fuera del banco de frases y con su marca;
 // cada auxiliar bueno es del marco de su lokuzio y los falsos no lo repiten;
 // las formas del caso salen de las tablas. Hizkiak: cada respuesta de la rueda
-// empieza por su letra (o la contiene) y la buena se acepta.
+// empieza por su letra (o la contiene) y la buena se acepta. Ordu Asmatu: las
+// reglas (armairua-orduak.js) dan las formas de las fuentes y marcan sus errores;
+// cada frase con horas está en su fuente y sus horas cuadran; ninguna trampa
+// es una respuesta buena.
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -15,7 +18,7 @@ import vm from 'vm';
 export default async function(t){
   const R = f => fs.readFileSync(path.join(t.root, f), 'utf8');
   const c = {}; c.window = c; vm.createContext(c);
-  for (const f of ['armairua-jokoa-data.js', 'armairua-jokoa-motorra.js', 'armairua-a1-mintzamena-data.js', 'armairua-a2-ostalaritza-data.js', 'armairua-hitz-esaldiak.js']) vm.runInContext(R(f), c, { filename: f });
+  for (const f of ['armairua-orduak.js', 'armairua-jokoa-data.js', 'armairua-jokoa-motorra.js', 'armairua-a1-mintzamena-data.js', 'armairua-a2-ostalaritza-data.js', 'armairua-hitz-esaldiak.js']) vm.runInContext(R(f), c, { filename: f });
   { const a1 = R('a1.html'), i = a1.indexOf('window.MZ = (function(){'); vm.runInContext(a1.slice(i, a1.indexOf('</script>', i)), c); }
   const D = c.JOKOA_DATA;
   const clean = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -87,7 +90,7 @@ export default async function(t){
   }
   E.iragazi({ maila: 'B1', iturria: 'denak' });
   const empty = E.JOKOAK.flatMap(j => [0, 1, 2].filter(lv => !E.zenbat(j.id, lv)).map(lv => j.id + lv));
-  t.ok(E.JOKOAK.length === 15 && !empty.length, 'con todas las fuentes, los 15 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
+  t.ok(E.JOKOAK.length === 16 && !empty.length, 'con todas las fuentes, los 16 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
   t.ok(!probs.length, `${n} preguntas de todos los juegos, niveles y filtros: opciones sin repetir y la respuesta buena aceptada` + (probs.length ? ' — ' + [...new Set(probs)].slice(0, 4).join(' | ') : ''));
   t.ok(slow === 0, 'cada pregunta se monta en menos de 20 ms (sin análisis en el navegador)');
   const ks = new Set(E._pool('sailkatu', 0).map(s => s.k));
@@ -292,6 +295,86 @@ export default async function(t){
     t.ok(s1 >= 0 && /Presente habitual.*«ematen» \+ «die».*NOR-NORI-NORK.*negativa/.test(L1[0][1]) && /NORK emakumeak \(sujeto que actúa\)/.test(L1[1][1]) && /eskale = mendigo/.test(L1[2][1]), 'las líneas de una frase: tiempo y marco del auxiliar (con la negativa), función de cada caso y léxico (' + (L1[0] || [])[1] + ')');
   }
 
+  // ── Ordu Asmatu: las reglas de la hora (armairua-orduak.js) y las frases con horas (D.J.or)
+  {
+    const O = c.ORDUAK, OR = D.J.or, zz = (h, m, k, x, o) => O.zuzendu(h, m, k, x, Object.assign({ zatia: 'aukeran' }, o || {}));
+    // formas tal cual en las fuentes (tabla, página): todas se aceptan
+    const ONAK = [
+      ['Ostalaritza 10', [[1, 0, 'nor', 'Ordu bata'], [2, 10, 'nor', 'Ordu biak eta hamar'], [3, 15, 'nor', 'Hirurak eta laurden'], [6, 30, 'nor', 'Sei eta erdiak'], [7, 40, 'nor', 'Zortziak hogei gutxi'], [8, 45, 'nor', 'Bederatziak laurden gutxi'],
+        [1, 0, 'non', 'Ordu batean'], [2, 0, 'non', 'Ordu bietan'], [3, 0, 'non', 'Hiruretan'], [4, 20, 'non', 'Laurak eta hogeian'], [5, 25, 'non', 'Bostak eta hogeita bostean'], [6, 35, 'non', 'Zazpiak hogeita bost gutxitan'],
+        [8, 0, 'nondik', 'Zortzietatik'], [14, 0, 'nora', 'ordu bietara'], [13, 0, 'nondik', 'Ordu batetik'], [12, 15, 'nondik', 'Hamabiak eta laurdenetatik']]],
+      ['Mintzamena pp. 24–25', [[11, 15, 'nor', 'Hamaika eta laurdenak'], [11, 40, 'nor', 'Hamabiak hogei gutxi(ago)'], [17, 45, 'non', 'seiak laurden gutxi(ago)tan'], [13, 30, 'nora', 'ordu bat eta erdietara'],
+        [17, 45, 'non', 'Hamazazpiak eta berrogeita bostean', { h24: 17 }], [22, 10, 'non', 'Hogeita bi eta hamarrean', { h24: 22 }]]],
+      ['Euskaltzaindia', [[1, 30, 'nor', 'ordu bat eta erdiak'], [3, 30, 'nor', 'hiru eta erdiak'], [1, 15, 'nor', 'ordu bat eta laurdenak'], [1, 15, 'nor', 'ordu bata eta laurden'], [9, 50, 'non', 'hamarrak hamar gutxiagotan'], [6, 5, 'non', 'seiak eta bostean'], [3, 18, 'non', 'hirurak eta hemezortzian']]],
+      ['IVAP «Ordua»', [[5, 5, 'non', 'bostak eta bostean'], [5, 15, 'non', 'bostak eta hamabostean'], [5, 30, 'non', 'bostak eta hogeita hamarrean'], [4, 30, 'nor', 'lau eta erdiak']]],
+      ['fichas ORDUAK y test', [[13, 5, 'non', 'Ordu bata eta bostean'], [19, 35, 'non', 'Zortziak hogeita bost gutxiagotan'], [7, 0, 'arte', 'zazpiak arte'], [10, 10, 'non', 'Hamarrak eta hamarrean'], [1, 15, 'non', 'Ordu bat eta laurdenetan']]],
+      ['Abarrak y HABE A1.2', [[0, 5, 'nor', 'Gaueko hamabiak eta bost', { h24: 0 }], [1, 15, 'nor', 'Goizaldeko ordu bata eta laurden', { h24: 1 }], [14, 45, 'nor', 'Arratsaldeko hirurak laurden gutxi', { h24: 14 }],
+        [20, 35, 'nor', 'arratseko bederatziak hogeita bost gutxi', { h24: 20 }], [14, 25, 'nor', 'eguerdiko ordu biak eta hogeita bost', { h24: 14 }], [12, 35, 'nor', 'eguerdiko ordu bata hogeita bost gutxi', { h24: 12 }]]]
+    ];
+    const onakBad = ONAK.flatMap(([src, L]) => L.filter(([h, m, k, x, o]) => !zz(h, m, k, x, o).ok).map(x => src + ': ' + x[3]));
+    t.ok(!onakBad.length, `Ordu Asmatu: las ${ONAK.reduce((a, x) => a + x[1].length, 0)} formas de Ostalaritza, Mintzamena, Euskaltzaindia, el IVAP, las fichas, Abarrak y HABE se aceptan` + (onakBad.length ? ' — ' + onakBad.slice(0, 4).join(' | ') : ''));
+    // los errores que marcan el test ORDUAK DATAK, Euskaltzaindia y el IVAP: se rechazan, y con su explicación
+    const TXARRAK = [[2, 0, 'nor', 'Ordubiak', /separados/], [3, 0, 'non', 'Hiruetan', /-r-/], [6, 0, 'non', 'seiretan', /-r-/], [7, 0, 'arte', 'zazpirak arte', /-r-/], [6, 30, 'non', "Sei t'erdietan", /coloquial/],
+      [10, 45, 'non', 'Hamaikak laurden gutxigotan', /gutxiagotan/], [6, 10, 'non', 'seiak eta hamarretan', /singular/], [4, 0, 'non', 'Lauetan', /-r-/], [8, 0, 'nor', 'zortzirak', /-r-/],
+      [4, 30, 'nor', 'lauak eta erdiak', /número va solo|-r-/], [3, 30, 'nor', 'hirurak eta erdiak', /número va solo/], [5, 15, 'non', 'Bostak eta hamabostetan', /singular/], [15, 0, 'nor', 'goizeko hirurak', /arratsaldeko/, { h24: 15 }], [6, 0, 'nor', 'seietan', /tal cual/]];
+    const txBad = TXARRAK.filter(([h, m, k, x, re, o]) => { const r = zz(h, m, k, x, o); return r.ok || !re.test(r.oharra || ''); }).map(x => x[3]);
+    t.ok(!txBad.length, `Ordu Asmatu: los ${TXARRAK.length} errores de las fichas (*ordubiak, *hiruetan, *seiretan, *t'erdietan, *gutxigotan, minutos en plural, parte del día equivocada…) se rechazan con su explicación` + (txBad.length ? ' — ' + txBad.join(' | ') : ''));
+    t.ok(!zz(5, 45, 'nor', 'seiak laurden gutxi', { h24: 17, zatia: 'behar' }).ok && zz(5, 45, 'nor', 'arratsaldeko seiak laurden gutxi', { h24: 17, zatia: 'behar' }).ok && zz(5, 45, 'nor', 'hamazazpiak eta berrogeita bost', { h24: 17, zatia: 'behar' }).ok,
+      'Ordu Asmatu: con la hora digital hace falta la parte del día, menos en la lectura de 24 horas (hamazazpiak eta berrogeita bost)');
+    // las partes del día de las fuentes y las cifras del IVAP
+    const zat = [[1, 'goizaldeko'], [4, 'goizaldeko'], [6, 'goizeko'], [10, 'goizeko'], [12, 'eguerdiko'], [13, 'eguerdiko'], [14, 'eguerdiko'], [16, 'arratsaldeko'], [20, 'arratseko'], [22, 'gaueko'], [0, 'gaueko']].filter(([h, z]) => !O.zatiak(h).onak.includes(z));
+    const zif = [[1, 0, 'non', 'ean'], [9, 0, 'non', 'etan'], [22, 0, 'nondik', 'etatik'], [23, 0, 'nora', 'etara'], [5, 20, 'non', 'an'], [5, 15, 'non', 'ean'], [5, 30, 'non', 'ean'], [15, 3, 'non', 'an'], [9, 30, 'nondik', 'etik']].filter(([h, m, k, x]) => O.zifra(h, m, k).ok !== x);
+    t.ok(!zat.length && !zif.length, 'Ordu Asmatu: las partes del día (Abarrak, HABE, Ostalaritza) y las terminaciones en cifras (01:00ean, 09:00etan, 22:00etatik, 05:20an, 05:30ean) son las de las fuentes' + (zat.length || zif.length ? ' — ' + JSON.stringify(zat.concat(zif)) : ''));
+    // las frases: de sus fuentes, sin libros comerciales; cada hora cuadra con las reglas
+    const grp = OR.I.map(x => x[2]);
+    t.ok(OR.E.length >= 150 && grp.includes('mz') && grp.includes('os') && grp.includes('dok') && OR.I.every(x => ['mz', 'os', 'dok'].includes(x[2])) && !OR.I.some(x => /bakarka|arian|aisa\b.*ikaslearen|ikasten/i.test(x[1]) && !/fitx|azterket/i.test(x[1])),
+      `Ordu Asmatu: ${OR.E.length} frases con horas de ${OR.I.length} fuentes (Mintzamena, Ostalaritza y documentos de clase, sin libros comerciales)`);
+    const mzE = OR.E.filter(e => OR.I[e[3]][2] === 'mz'), mzLost = mzE.filter(e => ![...c.MZ.pairs].some(p => clean(p.eu) === e[0] || (p.alt || []).some(a => clean(a) === e[0])));
+    t.ok(!mzLost.length, `Ordu Asmatu: las ${mzE.length} frases de Mintzamena están tal cual en el libro` + (mzLost.length ? ' — ' + mzLost.slice(0, 2).map(e => e[0]).join(' | ') : ''));
+    const orBad = [];
+    OR.E.forEach(e => {
+      e[5].forEach(o => {
+        if (e[0].slice(o[0], o[0] + o[1].length) !== o[1]) orBad.push('posición: ' + e[0]);
+        if (!zz(o[3], o[4], o[5], o[1]).ok) orBad.push('forma: ' + o[1]);
+        if (o[2] && o[6] != null && !O.zatiak(o[6]).onak.includes(o[2])) orBad.push('parte del día: ' + o[2] + ' ' + o[1]);
+      });
+      e[6].forEach(z => { const Z = O.zifra(z[2], z[3], z[4]); if (e[0].slice(z[0], z[0] + z[1].length) !== z[1] || !Z || z[1] !== O.irakurri(z[2], z[3]) + Z.ok) orBad.push('cifra: ' + z[1]); });
+      if (!e[5].length && !e[6].length) orBad.push('sin hora: ' + e[0]);
+      if (/\*|\.\.|_{2,}/.test(e[0])) orBad.push('ejercicio: ' + e[0]);
+    });
+    t.ok(!orBad.length, 'Ordu Asmatu: cada hora está en su sitio, cumple las reglas (también la parte del día y la terminación de las cifras) y ninguna frase es un hueco de ejercicio' + (orBad.length ? ' — ' + orBad.slice(0, 4).join(' | ') : ''));
+    // las preguntas: ninguna trampa es buena; el hueco repone la frase; lo escrito bueno se acepta
+    const qBad = []; let qn = 0;
+    for (const maila of ['A1', 'A2', 'B1']) {
+      E.iragazi({ maila, iturria: 'denak' });
+      for (const lv of [0, 1, 2]) for (let k = 0; k < 80; k++) {
+        const q = E.galdera('orduak', lv); qn++;
+        if (!q) { qBad.push(maila + lv + ' sin pregunta'); break; }
+        if (!q.tags.length || !q.tags.every(g => /^o:(puntu|laurden|erdi|eta|gutxi|non|nondik|arte|zatiak|zifra)$/.test(g))) qBad.push('etiquetas ' + q.tags);
+        if (q.mota === 'aukera') {
+          if (q.aukerak.length < 3) qBad.push('pocas opciones: ' + q.aukerak);
+          const sd = q.seed;
+          if (sd.t === 'erlojua') q.aukerak.forEach((a, i) => { if (i !== q.ok && zz(sd.h, sd.m, 'nor', a).ok) qBad.push('trampa buena: ' + a); });
+          if (sd.t === 'esaldia' || sd.t === 'zifra') { const e = OR.E[sd.ei]; if (q.galdera.q.split('___').join(q.aukerak[q.ok]) !== e[0]) qBad.push('el hueco no repone: ' + e[0]); }
+          if (sd.t === 'esaldia') { const o = OR.E[sd.ei][5][sd.oi];
+            q.aukerak.forEach((a, i) => { if (i === q.ok) return; let x = O.nrm(a), z = null; const w = x.split(' ')[0]; if (O.ZATIAK.includes(w)) { z = w; x = x.slice(w.length).trim(); }
+              if (zz(o[3], o[4], o[5], x, { h24: o[6] }).ok && (!z || (o[6] != null && O.zatiak(o[6]).onak.includes(z)))) qBad.push('trampa buena: ' + a + ' en ' + OR.E[sd.ei][0]); }); }
+          if (maila === 'A1' && sd.t === 'erlojua' && sd.m % 5) qBad.push('A1 con minutos sueltos: ' + sd.m);
+        } else if (q.mota === 'idatzi') {
+          q.ok.forEach(a => { if (!E.zuzendu(q, a).ok) qBad.push('no se acepta lo bueno: ' + a); });
+          if (E.zuzendu(q, 'bost').ok) qBad.push('se acepta cualquier cosa');
+        } else qBad.push('tipo ' + q.mota);
+      }
+    }
+    t.ok(!qBad.length, `Ordu Asmatu: ${qn} preguntas (el reloj, la frase, las cifras y la hora digital, en A1, A2 y B1): ninguna trampa es una respuesta buena, el hueco repone la frase y lo escrito bueno se acepta` + (qBad.length ? ' — ' + [...new Set(qBad)].slice(0, 4).join(' | ') : ''));
+    E.iragazi({ maila: 'A2', iturria: 'denak' });
+    const plan = E.plana('azterketa', E.fix(null)).filter(x => x[0] === 'orduak').length, fk = E.galdera('orduak', 1, { fokua: 'o:zifra' });
+    t.ok(plan === 2 && fk && fk.tags.includes('o:zifra') && E.jokoakFor('o:non').every(x => x[0] === 'orduak'), 'Ordu Asmatu: entra en el examen de prueba y en «Praktikatu» de cada elemento de la hora');
+    E.iragazi({ maila: 'A2', iturria: 'bk' });
+    t.ok([0, 1, 2].every(lv => !E.zenbat('orduak', lv)), 'Ordu Asmatu: con la fuente Bakarka no hay preguntas (no se usan libros comerciales)');
+    E.iragazi({ maila: 'A2', iturria: 'denak' });
+  }
+
   // ── la lista de preparación
   E.iragazi({ maila: 'A2', iturria: 'denak' });
   let st = E.fix(null);
@@ -305,7 +388,7 @@ export default async function(t){
   st = E.erregistratu(st, q, { ok: false }); st = E.erregistratu(st, q, { ok: false });
   t.ok(row().st === '◐' && row().bai === 5 && row().azk === 7, 'dos fallos lo bajan a ◐ (5 de los 7 últimos < 80 %)');
   const z = E.zerrenda(st);
-  t.ok(z.kasuak.length === 5 && z.aditza.length === 4 && z.esaldia.length === 6 && z.eremuak.length > 10 && z.iturriak.length === D.I.length, 'la lista tiene casos (5 familias), verbo (con las lokuzioak), frase (con el caso que pide el verbo), campos por nivel y fuentes');
+  t.ok(z.kasuak.length === 5 && z.aditza.length === 4 && z.esaldia.length === 6 && z.orduak.length === 10 && z.eremuak.length > 10 && z.iturriak.length === D.I.length, 'la lista tiene casos (5 familias), verbo (con las lokuzioak), frase (con el caso que pide el verbo), la hora (10 elementos), campos por nivel y fuentes');
   t.ok(z.iturriak.find(r => r.tag === 'i:' + D.I[D.S[q.info.si][3]][0]).ondo === 1, 'la frase acertada cuenta en su fuente');
   t.ok(!JSON.stringify(st).match(/xp|izarra|domina|badge|streak/i), 'el progreso no guarda puntos, rachas ni insignias');
   const plan = E.plana('azterketa', st);
