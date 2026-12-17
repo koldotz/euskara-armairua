@@ -37,6 +37,17 @@
      en una frase real (con la parte del día o en cifras: 07:30ean) y 2 = escribir
      la hora digital con la parte del día, o la que falta en la frase. Etiquetas
      o:puntu|laurden|erdi|eta|gutxi|non|nondik|arte|zatiak|zifra (E.OR_EL).
+   · Hitz bikiak (sinónimos), Alderantziz (antónimos) y Bikoteak (los dos, para
+     emparejar): las parejas de D.J.hb (tools/jokoa/sinonimoak.mjs). Las del EEH
+     (ant, «X ez dena», definición, ik) se revisaron a mano; las de Claude (cl,
+     ⚠) son opuestos básicos que el EEH no marca, y solo salen con la fuente
+     «Denak» o «Hiztegia». Ninguna trampa es pariente de la pregunta ni de la
+     respuesta (hbIx: la familia de sinónimos, sus contrarios y lo que el EEH
+     relaciona o comparte traducción). En los dos primeros: 0 = con el
+     castellano, 1 = solo en euskera y con la trampa «de verdad» (el contrario o
+     un sinónimo de la palabra), 2 = escribirla con la primera letra. Bikoteak:
+     0 = de una clase, 1 = mezcladas con = y ↔, 2 = sin pista y con dos de más.
+     Etiquetas h:s|a:izl|iz|ad|adb (E.HB_EL).
    En las ruedas, E.hzAzalpena(L) explica cada letra: la pregunta, el caso y
    el número, la forma con su raíz y, si la palabra sale en el banco, una frase
    con sus piezas y las líneas Tiempo, Sintaxis y Léxico de Hitz-motorra.
@@ -71,7 +82,10 @@
     { id:'hizkiak', eu:'Hizkiak', es:'la rueda de letras', ic:'🔤', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
     { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎯', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
     { id:'azalpenak', eu:'Azalpenak', es:'la rueda de definiciones (EEH)', ic:'📖', berria:1, mailak:['Empieza por la letra', 'A veces «contiene»', 'Más «contiene»'] },
-    { id:'orduak', eu:'Ordu Asmatu', es:'adivina la hora', ic:'🕐', berria:1, mailak:['Zer ordu da? · el reloj', 'Zer ordutan? · en la frase', 'Idatzi · escribe la hora'] }
+    { id:'orduak', eu:'Ordu Asmatu', es:'adivina la hora', ic:'🕐', berria:1, mailak:['Zer ordu da? · el reloj', 'Zer ordutan? · en la frase', 'Idatzi · escribe la hora'] },
+    { id:'sinonimoak', eu:'Hitz bikiak', es:'sinónimos: elige la buena', ic:'🤝', berria:1, mailak:['Con el castellano', 'Solo en euskera, con trampa', 'Escribe el sinónimo'] },
+    { id:'antonimoak', eu:'Alderantziz', es:'antónimos: elige la buena', ic:'☯️', berria:1, mailak:['Con el castellano', 'Solo en euskera, con trampa', 'Escribe el contrario'] },
+    { id:'bikoteak', eu:'Bikoteak', es:'sinónimos y antónimos: empareja', ic:'👫', berria:1, mailak:['Solo sinónimos o solo antónimos', 'Mezclados, con = y ↔', 'Sin pista y con dos de más'] }
   ];
   var BYID = {}; JOKOAK.forEach(function(j){ BYID[j.id] = j; });
   var MAILA_N = { A1:1, A2:2, B1:3 };
@@ -96,6 +110,13 @@
   var HZ_K1 = { nork:1, nori:1, noren:1, norekin:1, norentzat:1, non:1, nondik:1, nora:1 };
   var HZ_W = [{ iz:5, ad:3, zenb:2 }, { iz:4, ad:3, zenb:1.5, kasu:3 }, { iz:3, ad:3, zenb:1.5, kasu:4 }];
   var HZ_BADU = [0, 0.25, 0.45];
+  // Hitz bikiak, Alderantziz y Bikoteak: la clase de pareja (nombre, castellano, signo), el tipo de palabra y los elementos de la lista
+  var HB_ZER = { s:['sinonimoa', 'sinónimo', '='], a:['aurkakoa', 'antónimo', '↔'] };
+  var HB_KAT = { iz:'izena', izl:'izenondoa', ad:'aditza', adb:'adberbioa' };
+  var HB_EL = [['s:izl', 'Sinonimoak · izenondoak', 'adjetivos: polit = eder, labur = motz'], ['s:iz', 'Sinonimoak · izenak', 'sustantivos: haur = ume, duda = zalantza'],
+    ['s:ad', 'Sinonimoak · aditzak', 'verbos: bukatu = amaitu, aurkitu = topatu'], ['s:adb', 'Sinonimoak · adberbioak', 'adverbios: ondo = ongi, maiz = sarri'],
+    ['a:izl', 'Aurkakoak · izenondoak', 'adjetivos: handi ↔ txiki, merke ↔ garesti'], ['a:iz', 'Aurkakoak · izenak', 'sustantivos: egun ↔ gau, ezker ↔ eskuin'],
+    ['a:ad', 'Aurkakoak · aditzak', 'verbos: igo ↔ jaitsi, ireki ↔ itxi'], ['a:adb', 'Aurkakoak · adberbioak', 'adverbios: goiz ↔ berandu, gora ↔ behera']];
   // Lokuzioak · Gurpila: palabras del castellano que no cuentan para decidir si dos lokuzioak significan lo mismo
   var ES_STOP = { estar:1, ser:1, tener:1, hacer:1, con:1, algo:1, alguien:1, por:1, para:1, del:1, los:1, las:1, una:1, uno:1 };
 
@@ -1131,6 +1152,139 @@
         return letrak.length >= (WF ? 8 : 1) ? { mota:'hizkiak', az:1, letrak:letrak, lv:lv, eu:'', es:'', tags:[] } : null;
       }
     };
+
+    // ── Hitz bikiak, Alderantziz y Bikoteak: sinónimos y antónimos (D.J.hb, de tools/jokoa/sinonimoak.mjs)
+    // W = [palabra, tipo, [V], frase, forma] · P = [a, b, s|a, eeh|cl, [E], camino] · E = [palabra, homógrafo, acepción, etiqueta, definición, cómo] · H = cercanas
+    // Las parejas de Claude (cl, ⚠) solo salen con la fuente «Denak» o «Hiztegia», como las frases de Claude de Lokuzioak.
+    function hbJ(){ return D.J && D.J.hb && D.J.hb.P ? D.J.hb : null; }
+    var HBX = null;
+    // el índice: sinónimos (s) y antónimos (a) de cada palabra, sus parejas (p) y las cercanas (n), que nunca salen de trampa:
+    // lo que el EEH relaciona, lo que comparte traducción, la familia de sinónimos (también en cadena: ahul = flako = argal),
+    // sus contrarios y los sinónimos de esos contrarios
+    function hbIx(){
+      if (HBX) return HBX;
+      var J = hbJ(), n = J.W.length, X = { s:[], a:[], n:[], p:[], t:{} }, fam = [], f = [], i;
+      J.W.forEach(function(w, wi){ var k = lc(w[0]); (X.t[k] = X.t[k] || []).push(wi); });
+      for (i = 0; i < n; i++){ X.s.push([]); X.a.push([]); X.n.push({}); X.p.push([]); }
+      J.P.forEach(function(p, pi){ X[p[2]][p[0]].push(p[1]); X[p[2]][p[1]].push(p[0]); X.p[p[0]].push(pi); X.p[p[1]].push(pi); });
+      J.H.forEach(function(h){ X.n[h[0]][h[1]] = X.n[h[1]][h[0]] = 1; });
+      for (i = 0; i < n; i++){
+        if (f[i] != null) continue;
+        var q = [i], g = []; f[i] = fam.length;
+        while (q.length){ var x = q.pop(); g.push(x); X.s[x].forEach(function(y){ if (f[y] == null){ f[y] = fam.length; q.push(y); } }); }
+        fam.push(g);
+      }
+      for (i = 0; i < n; i++){
+        var nn = X.n[i];
+        fam[f[i]].forEach(function(y){ nn[y] = 1; X.a[y].forEach(function(z){ fam[f[z]].forEach(function(u){ nn[u] = 1; }); }); });
+        delete nn[i];
+      }
+      return (HBX = X);
+    }
+    // ¿se pueden confundir dos palabras? Si se escriben igual, o si alguna lectura de una (berri «noticia» / berri
+    // «nuevo», hil «mes» / hil «morir») es pariente de alguna de la otra: en pantalla solo se ve la palabra escrita.
+    function hbHur(i, j){
+      var X = hbIx(), W = hbJ().W, A = X.t[lc(W[i][0])], B = X.t[lc(W[j][0])];
+      if (A === B) return true;
+      return A.some(function(a){ return B.some(function(b){ return X.n[a][b]; }); });
+    }
+    function hbOkW(wi){ return hbJ().W[wi][2].some(okV); }
+    function hbOkP(pi){ var p = hbJ().P[pi]; if (p[3] === 'cl' && F.iturria !== 'denak' && F.iturria !== 'bk') return false; return hbOkW(p[0]) && hbOkW(p[1]); }
+    function hbVi(wi){ var vs = hbJ().W[wi][2], ok = vs.filter(okV); return (ok.length ? ok : vs)[0]; }
+    // el castellano del banco, sin repetir y con minúscula («Limpiar» → limpiar; «ONG» se queda)
+    function hbEs(wi){ var seen = {}, out = []; hbJ().W[wi][2].forEach(function(vi){ var e = String(D.V[vi][1] || '').trim().replace(/\s+,/g, ',');
+      if (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]/.test(e)) e = e.charAt(0).toLowerCase() + e.slice(1);
+      if (e && !seen[lc(e)]){ seen[lc(e)] = 1; out.push(e); } }); return out.join(' · '); }
+    // las dos palabras cuentan como trabajadas; el elemento de la lista es la clase y el tipo de la pregunta (h:s:izl, h:a:ad…)
+    function hbTags(pi, wi){ var p = hbJ().P[pi], o = p[0] === wi ? p[1] : p[0]; return ['w:' + hbVi(wi), 'w:' + hbVi(o), 'h:' + p[2] + ':' + hbJ().W[wi][1]]; }
+    function hbSeeds(m){
+      var J = hbJ(), out = []; if (!J) return out;
+      J.P.forEach(function(p, pi){
+        if (p[2] !== m || !hbOkP(pi)) return;
+        [0, 1].forEach(function(r){ var x = p[r]; out.push({ hb:pi, rev:r, vi:hbVi(x), grp:J.W[x][1], tags:hbTags(pi, x) }); });
+      });
+      return out;
+    }
+    POOLS.sinonimoak = function(){ return hbSeeds('s'); };
+    POOLS.antonimoak = function(){ return hbSeeds('a'); };
+    // Bikoteak: una semilla por pareja; un tablero de una sola clase (nivel 0) necesita cinco parejas de esa clase
+    POOLS.bikoteak = function(lv){
+      var J = hbJ(), out = []; if (!J) return out;
+      var ok = J.P.map(function(p, pi){ return pi; }).filter(hbOkP), nm = { s:0, a:0 };
+      ok.forEach(function(pi){ nm[J.P[pi][2]]++; });
+      if (ok.length < (lv === 2 ? 8 : 5)) return out;
+      ok.forEach(function(pi){ var p = J.P[pi]; if (lv === 0 && nm[p[2]] < 5) return; out.push({ hb:pi, vi:hbVi(p[0]), grp:p[2], tags:hbTags(pi, p[0]) }); });
+      return out;
+    };
+    // las trampas: palabras del mismo tipo, con traducción y sin relación con la pregunta ni con la respuesta. Desde el nivel 1, primero
+    // una de las de verdad (el contrario de la palabra en Hitz bikiak, un sinónimo suyo en Alderantziz) y luego las del mismo campo
+    function hbTranpak(m, lv, x, y, n){
+      var J = hbJ(), X = hbIx(), W = J.W, c = W[x][1], out = [], used = {}, onak = {};
+      used[x] = used[y] = 1; X[m][x].forEach(function(i){ onak[i] = 1; });
+      if (lv >= 1){
+        var tr = (m === 's' ? X.a[x] : X.s[x]).filter(function(i){ return !used[i] && !onak[i] && hbOkW(i) && hbOkP(X.p[x].filter(function(pi){ var p = J.P[pi]; return p[0] === i || p[1] === i; })[0]); });
+        if (tr.length){ var t = pick(tr); out.push({ i:t, tr:1 }); used[t] = 1; }
+      }
+      var cand = [];
+      W.forEach(function(w, i){ if (!used[i] && !onak[i] && w[1] === c && !hbHur(x, i) && !hbHur(y, i) && hbOkW(i)) cand.push(i); });
+      var fy = D.V[hbVi(y)][4], same = lv >= 1 ? cand.filter(function(i){ return D.V[hbVi(i)][4] === fy; }) : [];
+      shuffle(same).concat(shuffle(cand)).forEach(function(i){ if (out.length < n && !used[i]){ used[i] = 1; out.push({ i:i }); } });
+      return out;
+    }
+    // la letra que se da al escribir: la primera, y un guion por cada una de las demás (los espacios se ven)
+    function hbPatroia(t){ return String(t).split('').map(function(ch, k){ return k === 0 ? ch : ch === ' ' ? ' ' : '_'; }).join(' '); }
+    function hbGaldera(m, lv, sd){
+      var J = hbJ(), X = hbIx(), W = J.W, p = J.P[sd.hb], x = p[sd.rev], y = p[1 - sd.rev], c = W[x][1], Z = HB_ZER[m];
+      var besteak = X[m][x].filter(function(i){ return i !== y && hbOkW(i) && hbOkP(X.p[x].filter(function(pi){ var q = J.P[pi]; return q[2] === m && (q[0] === i || q[1] === i); })[0]); });
+      var it = { hb:{ x:x, y:y, m:m, pi:sd.hb, besteak:besteak }, eu:W[x][0] + ' ' + Z[2] + ' ' + W[y][0], es:hbEs(x) + ' ' + Z[2] + ' ' + hbEs(y), tags:sd.tags };
+      if (lv === 2){
+        it.mota = 'idatzi';
+        it.galdera = { forma:W[x][0], sub:HB_KAT[c] + ' · «' + hbEs(x) + '» · Idatzi bere ' + Z[0] + ': ' + hbPatroia(W[y][0]) + ' (' + W[y][0].replace(/\s/g, '').length + ' letra)' };
+        it.ok = [W[y][0]].concat(besteak.map(function(i){ return W[i][0]; }));
+        it.besteak = besteak.map(function(i){ return W[i][0]; });
+        return it;
+      }
+      var tr = hbTranpak(m, lv, x, y, 3), o = shuffle([{ i:y }].concat(tr));
+      it.mota = 'aukera';
+      it.galdera = { forma:W[x][0], sub:HB_KAT[c] + (lv === 0 ? ' · «' + hbEs(x) + '»' : '') + ' · Zein da bere ' + Z[0] + '?' };
+      it.aukerak = o.map(function(q){ return W[q.i][0]; });
+      it.ok = o.map(function(q){ return q.i; }).indexOf(y);
+      it.hb.aukerak = o.map(function(q){ return q.i; });
+      it.hb.tranpa = tr.filter(function(q){ return q.tr; }).map(function(q){ return q.i; })[0];
+      return it;
+    }
+    MAKE.sinonimoak = function(lv, sd){ return hbGaldera('s', lv, sd); };
+    MAKE.antonimoak = function(lv, sd){ return hbGaldera('a', lv, sd); };
+    // Bikoteak: 5 parejas (6 en el nivel 2) sin ninguna relación cruzada entre palabras de parejas distintas. 0 = de una sola clase;
+    // 1 = las dos clases, con = o ↔ en cada palabra de la izquierda; 2 = sin pista y con dos palabras de más a la derecha
+    MAKE.bikoteak = function(lv, sd){
+      var J = hbJ(), X = hbIx(), W = J.W, n = lv === 2 ? 6 : 5, m0 = J.P[sd.hb][2];
+      var cand = pool('bikoteak', lv).map(function(s){ return s.hb; }).filter(function(pi){ return pi !== sd.hb && (lv > 0 || J.P[pi][2] === m0); });
+      var chosen = [sd.hb], ws = [J.P[sd.hb][0], J.P[sd.hb][1]];
+      function libre(w){ return ws.every(function(u){ return !hbHur(u, w); }); }
+      var byM = { s:shuffle(cand.filter(function(pi){ return J.P[pi][2] === 's'; })), a:shuffle(cand.filter(function(pi){ return J.P[pi][2] === 'a'; })) };
+      var turn = m0 === 's' ? 'a' : 's';
+      while (chosen.length < n){
+        var list = lv === 0 ? byM[m0] : (byM[turn].length ? byM[turn] : byM[turn === 's' ? 'a' : 's']);
+        if (!list.length) break;
+        var pi = list.shift(), q = J.P[pi];
+        if (libre(q[0]) && libre(q[1])){ chosen.push(pi); ws.push(q[0], q[1]); if (lv > 0) turn = turn === 's' ? 'a' : 's'; }
+      }
+      if (chosen.length < 3) return null;
+      var pairs = shuffle(chosen).map(function(pi){
+        var p = J.P[pi], r = rnd() < 0.5, a = r ? p[1] : p[0], b = r ? p[0] : p[1];
+        return { l:W[a][0], r:W[b][0], sub:HB_ZER[p[2]][2] + ' ' + HB_ZER[p[2]][0], rel:p[2], pi:pi, a:a, b:b, tags:hbTags(pi, a) };
+      });
+      var dek = [];
+      if (lv === 2){
+        var mo = {}; ws.forEach(function(u){ mo[W[u][1]] = 1; });
+        var dc = shuffle(W.map(function(w, i){ return i; }).filter(function(i){ return hbOkW(i) && libre(i); }));
+        dek = dc.filter(function(i){ return mo[W[i][1]]; }).concat(dc.filter(function(i){ return !mo[W[i][1]]; })).slice(0, 2).map(function(i){ return W[i][0]; });
+      }
+      var tit = lv === 0 ? (m0 === 's' ? 'Sinonimoak (=): cada palabra con la que dice lo mismo' : 'Aurkakoak (↔): cada palabra con su contraria')
+        : lv === 1 ? 'Sinonimoak (=) eta aurkakoak (↔): cada palabra con su pareja' : 'Sinonimoak eta aurkakoak, sin pista: a la derecha sobran dos';
+      return { mota:'lotu', titulua:tit, pairs:pairs, dekoiak:dek, subak: lv === 1 ? 1 : 0, euEu:1, hb:{ pis:chosen }, eu:'', es:'', tags:[] };
+    };
     function properFirst(si, t){
       var a = D.A[si]; if (a && a[0] && a[0][2]) return /^[A-ZÁÉÍÓÚÑ]/.test(a[0][2]);
       if (a && a[0] && a[0][1] === 'beste' && /propio|berezi/i.test(a[0][3])) return true;
@@ -1177,7 +1331,7 @@
     }
     var WF = null, HZ_JOKOAK = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
     function berriro(it){ var n = MAKE[it.g](it.lv, it.seed); n.g = it.g; n.lv = it.lv; n.id = it.id; n.seed = it.seed; n.berriz = 1; return n; }
-    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.oid != null ? 'o' + sd.oid : sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
+    function seedId(g, lv, sd){ return g + ':' + lv + ':' + (sd.hb != null ? 'h' + sd.hb + (sd.rev ? 'r' : '') : sd.oid != null ? 'o' + sd.oid : sd.si != null ? sd.si + '.' + (sd.j != null ? sd.j : sd.vj != null ? sd.vj : '') : sd.vi != null ? 'v' + sd.vi : sd.ti != null ? 't' + sd.ti + sd.g + sd.f : sd.mz != null ? 'm' + sd.mz : sd.ax != null ? 'a' + sd.ax : sd.g != null ? 'g' + sd.g + (sd.label || '') : sd.lk != null ? 'l' + sd.lk + (sd.rev ? 'r' : '') : sd.lg != null ? 'lg' + sd.lg : sd.ks != null ? 'ks' + sd.ks : sd.zi != null ? 'z' + sd.zi : '?'); }
     function seedHas(sd, f){
       if (f.indexOf('c:') === 0){            // c:<tipo de palabra> (iz, ad, izl, zenb…) → los juegos de palabras sueltas y las ruedas
         var ct = f.slice(2);
@@ -1255,7 +1409,7 @@
     function zerrenda(st){
       st = fix(st);
       function row(tag, eu, es){ var e = egoera(st.el[tag]); return { tag:tag, eu:eu, es:es, n:e.n, bai:e.bai, azk:e.azk, r:e.r, st:e.st }; }
-      var out = { kasuak:[], aditza:[], esaldia:[], eremuak:[], iturriak:[] };
+      var out = { kasuak:[], aditza:[], esaldia:[], orduak:[], harremanak:[], eremuak:[], iturriak:[] };
       D.EL.familiak.forEach(function(f){
         out.kasuak.push({ fam:f[0], eu:f[1], desc:f[3], rows: f[2].map(function(k){ var c = KAS[k]; return row('k:' + k, c.eu, c.qw + (c.short ? ' · ' + c.short : '')); }) });
       });
@@ -1265,6 +1419,7 @@
       out.aditza.push({ eu:'Lokuzioak · aditz-lokuzioak', rows: D.EL.lokuzioak.map(function(l){ return row('l:' + l[0], l[1], l[2]); }) });
       out.esaldia = D.EL.esaldia.map(function(x){ return row('x:' + x[0], x[1], x[2]); });
       out.orduak = orJ() ? OR_EL.map(function(x){ return row('o:' + x[0], x[1], x[2]); }) : [];
+      out.harremanak = hbJ() ? HB_EL.map(function(x){ return row('h:' + x[0], x[1], x[2]); }) : [];
       // campos × nivel
       var cells = {};
       D.V.forEach(function(v, vi){
@@ -1280,7 +1435,7 @@
       var by = {}; D.S.forEach(function(s){ var c = by[s[3]] || (by[s[3]] = { tot:0, ondo:0 }); c.tot++; if (st.s[hash(s[0])]) c.ondo++; });
       D.I.forEach(function(x, i){ var c = by[i] || { tot:0, ondo:0 }; out.iturriak.push({ tag:'i:' + x[0], eu:x[1], tot:c.tot, ondo:c.ondo, el:egoera(st.el['i:' + x[0]]), st: !c.ondo ? '⬜' : (c.ondo / c.tot >= MASTER_R ? '✓' : '◐') }); });
       // resumen
-      var all = [].concat.apply([], out.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], out.aditza.map(function(g){ return g.rows; })), out.esaldia, out.orduak);
+      var all = [].concat.apply([], out.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], out.aditza.map(function(g){ return g.rows; })), out.esaldia, out.orduak, out.harremanak);
       var w = 0, wt = 0; out.eremuak.forEach(function(e){ Object.keys(e.mailak).forEach(function(m){ w += e.mailak[m].ikasi; wt += e.mailak[m].tot; }); });
       var sOk = Object.keys(st.s).length;
       out.laburpena = { elementuak:all.length, menderatuak:all.filter(function(r){ return r.st === '✓'; }).length, martxan:all.filter(function(r){ return r.st === '◐'; }).length, hitzak:w, hitzakGuztira:wt, esaldiak:sOk, esaldiakGuztira:D.S.length };
@@ -1288,7 +1443,7 @@
     }
     // elementos para «Prestatu ahulenak»: los empezados y flojos primero, luego los que faltan (en orden de programa)
     function ahulenak(st, n){
-      var z = zerrenda(st), rows = [].concat.apply([], z.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], z.aditza.map(function(g){ return g.rows; })), z.esaldia, z.orduak);
+      var z = zerrenda(st), rows = [].concat.apply([], z.kasuak.map(function(f){ return f.rows; })).concat([].concat.apply([], z.aditza.map(function(g){ return g.rows; })), z.esaldia, z.orduak, z.harremanak);
       rows = rows.filter(function(r){ return r.st !== '✓' && jokoakFor(r.tag).some(function(x){ return zenbat(x[0], x[1]) > 0 && pool(x[0], x[1]).some(function(sd){ return seedHas(sd, r.tag); }); }); });
       var started = rows.filter(function(r){ return r.st === '◐'; }).sort(function(a, b){ return a.r - b.r || b.n - a.n; });
       var fresh = rows.filter(function(r){ return r.st === '⬜'; });
@@ -1309,11 +1464,12 @@
       if (tag === 'x:zuzena') return [['zein', 2], ['egia', 2]];
       if (t === 'e') return [['zein', 0], ['egia', 0]];
       if (t === 'o') return [['orduak', 0], ['orduak', 1], ['orduak', 2]];
+      if (t === 'h'){ var hg = id.charAt(0) === 's' ? 'sinonimoak' : 'antonimoak'; return [[hg, 0], [hg, 1], [hg, 2], ['bikoteak', 1], ['bikoteak', 2]]; }
       return [['zein', 1], ['egia', 1], ['ordena', 1]];
     }
     // plan de un saio: lista de [juego, nivel, foco]
-    var AZTERKETA = [['zein', 0], ['egia', 0], ['lotu', 0], ['zein', 1], ['egia', 1], ['osatu', 0], ['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0],
-      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2], ['ordena', 1], ['puzzlea', 1], ['orduak', 0], ['orduak', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
+    var AZTERKETA = [['zein', 0], ['egia', 0], ['lotu', 0], ['sinonimoak', 0], ['antonimoak', 0], ['zein', 1], ['egia', 1], ['osatu', 0], ['sailkatu', 1], ['osatu', 1], ['zuhaitza', 1], ['adarra', 1], ['sailkatu', 0],
+      ['denbora', 0], ['denbora', 1], ['ispilua', 0], ['ispilua', 1], ['lokuzioak', 0], ['lokuzioak', 1], ['lokuzioak', 2], ['ordena', 1], ['puzzlea', 1], ['orduak', 0], ['orduak', 1], ['bikoteak', 1], ['sailkatu', 2], ['zein', 2], ['egia', 2]];
     function plana(mota, st, n){
       var out = [];
       if (mota === 'azterketa'){ AZTERKETA.forEach(function(x){ if (zenbat(x[0], x[1]) > 0) out.push([x[0], x[1], null]); }); return out; }
@@ -1370,7 +1526,7 @@
     }
 
     return {
-      D:D, JOKOAK:JOKOAK, BYID:BYID, OR_EL:OR_EL, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
+      D:D, JOKOAK:JOKOAK, BYID:BYID, OR_EL:OR_EL, HB_EL:HB_EL, HB_KAT:HB_KAT, HB_ZER:HB_ZER, hbEs:hbEs, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
       iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
       egoeraModua:egoeraModua,

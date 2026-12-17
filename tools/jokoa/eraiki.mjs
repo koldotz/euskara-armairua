@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════
-// Jokoa · orokorra: el banco de preguntas de los 16 juegos de jokoa.html
+// Jokoa · orokorra: el banco de preguntas de los 19 juegos de jokoa.html
 // ----------------------------------------------------------------------
 // Prepara de antemano todo lo que la página necesita. Así cada pregunta sale
 // al momento y el navegador no tiene que cargar el Hiztegia (1 MB) ni pasar
@@ -27,6 +27,9 @@
 //     Ostalaritza y la carpeta EUS sin libros comerciales; tools/jokoa/orduak.mjs),
 //     con la hora y el caso de cada expresión. Las reglas, las formas y las trampas
 //     las pone armairua-orduak.js en la página. Van en J.or, con sus propias fuentes.
+//   · Hitz bikiak, Alderantziz y Bikoteak: los sinónimos y antónimos de tools/jokoa/sinonimoak.json
+//     (tools/jokoa/sinonimoak.mjs): parejas que el EEH une (ant, «X ez dena», definición, ik),
+//     revisadas a mano, y opuestos básicos que el EEH no marca (⚠ Claude). Van en J.hb.
 // El análisis por piezas de cada frase es el del motor de armairua: TESTU_LIBREA
 // con la búsqueda de arreglos apagada, como en tools/hitz-esaldiak.
 //
@@ -751,6 +754,46 @@ J.hiz = { zenb: hz.numbers.map(x => [x.n, x.eu]) };
   J.or = { I: OR.I, E: OR.E, iturria: OR.iturria };
   lap('orduak: ' + OR.E.length + ' frases con horas de ' + OR.I.length + ' fuentes');
 }
+// Hitz bikiak, Alderantziz y Bikoteak: los sinónimos y antónimos (tools/jokoa/sinonimoak.mjs → sinonimoak.json).
+//   W = [palabra, tipo (iz|izl|ad|adb), [índices de V], frase del banco (-1 si no hay), forma en la frase]
+//   P = [W a, W b, s|a, eeh|cl, [pruebas: índices de E], camino ⚠ Claude]   E = [palabra, homógrafo, acepción, etiqueta, definición del EEH, cómo lo dice]
+//   H = [W a, W b]: palabras que no se ponen de trampa la una para la otra (el EEH las relaciona, o comparten traducción)
+{
+  const SB = JSON.parse(R('tools/jokoa/sinonimoak.json'));
+  const KAT = { iz: ['iz', 'lek'], izl: ['izl'], adb: ['adb'], ad: ['ad'] };
+  const DA = { S: S.map(s => [s.eu, s.es]), A: S.map(s => s.A) }, formakSb = formakSortu({ FT, VT, hz }), ixSb = indizea(DA.S);
+  const W = [], Wix = {}, E = [], Eix = {}, falta = [];
+  // la frase de debajo tiene que ser del sentido de la pareja: baja la que no lleva en su traducción ninguna
+  // palabra del castellano del banco («bota» tirar ≠ «botas»), y FRASEAK de sinonimoak.json manda (texto que
+  // tiene que llevar, o "" = sin frase)
+  const ezAz = s => lc(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const ES_TXIKI = { para: 1, con: 1, por: 1, que: 1, los: 1, las: 1, del: 1, una: 1, uno: 1, muy: 1, mas: 1 };
+  const word = (w, c) => {
+    const k = c + '|' + w; if (k in Wix) return Wix[k];
+    const vis = []; V.forEach((v, vi) => { if (lc(v[0]) === w && KAT[c].includes(v[3]) && v[1]) vis.push(vi); });
+    if (!vis.length){ falta.push(k); return -1; }
+    const erroak = ezAz(vis.map(vi => V[vi][1]).join(' ')).split(/[^a-zñ]+/).filter(t => t.length > 2 && !ES_TXIKI[t]).map(t => t.slice(0, Math.max(4, t.length - 2)));
+    const gehi = si => { const es = ezAz(DA.S[si][1] || ''); return erroak.length && !erroak.some(r => es.includes(r)) ? 25 : 0; };
+    const fk = c + ':' + w, need = (SB.F || {})[fk];
+    const b = /\s/.test(w) || need === '' ? null : esaldia(DA, ixSb, formakSb(w, c), w, c, need, gehi);
+    if (need && !b) throw new Error('sinonimoak.json · FRASEAK: ninguna frase de «' + w + '» lleva «' + need + '»');
+    Wix[k] = W.length; W.push([w, c, vis, b ? b.si : -1, b ? b.f : '']);
+    return Wix[k];
+  };
+  const ev = o => { const k = JSON.stringify(o); if (!(k in Eix)){ Eix[k] = E.length; E.push(o); } return Eix[k]; };
+  const P = SB.P.map(([a, b, c, m, src, evs, bidea]) => [word(a, c), word(b, c), m, src, evs.map(ev)].concat(bidea ? [bidea] : []));
+  if (falta.length) throw new Error('sinonimoak.json: palabras que ya no están en el banco (regenerar con tools/jokoa/sinonimoak.mjs): ' + falta.join(', '));
+  // cercanas: lo que el EEH relaciona (H de sinonimoak.json) y las que comparten una palabra de la traducción («bonito» · «hermoso, bonito»)
+  const H = new Set();
+  const hk = (i, j) => (i < j ? i + ',' + j : j + ',' + i);
+  SB.H.forEach(x => { const [c, ab] = x.split(':'), [a, b] = ab.split('~'); const i = Wix[c + '|' + a], j = Wix[c + '|' + b]; if (i != null && j != null) H.add(hk(i, j)); });
+  const ES_HUTS = { de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, un: 1, una: 1, que: 1, por: 1, para: 1, con: 1, muy: 1, algo: 1, alguien: 1, hacer: 1, estar: 1, ser: 1 };
+  const esW = W.map(x => new Set(x[2].map(vi => lc(V[vi][1])).join(' ').split(/[^a-záéíóúñü]+/).filter(t => t.length > 2 && !ES_HUTS[t])));
+  W.forEach((x, i) => W.forEach((y, j) => { if (j > i && x[1] === y[1] && [...esW[i]].some(t => esW[j].has(t))) H.add(hk(i, j)); }));
+  J.hb = { W, P, E, H: [...H].map(s => s.split(',').map(Number)), iturria: SB.iturria };
+  const n = (m, s) => P.filter(p => p[2] === m && (!s || p[3] === s)).length;
+  lap('sinonimoak: ' + P.length + ' parejas de ' + W.length + ' palabras · sinónimos ' + n('s') + ' · antónimos ' + n('a') + ' (⚠ Claude ' + n('a', 'cl') + ') · con frase ' + W.filter(x => x[3] >= 0).length + ' · cercanas ' + H.size);
+}
 lap('lokuzioak: ' + LOK.length + ' en el catálogo · Laguntzailea ' + LAGS.length + ' (reales ' + lagReal + ', de Claude ' + (LAGS.length - lagReal) + ') · Kasua ' + KASS.length + ' · números ' + J.hiz.zenb.length);
 
 // ── 6 · catálogo de la lista de preparación
@@ -786,7 +829,8 @@ const out = '/* ══ Armairua · Jokoa · orokorra: banco de preguntas (genera
   '   fuentes y del Hiztegia · Bakarka. Traducciones de Claude marcadas (cl = 1). Análisis por piezas, tablas de formas,\n' +
   '   variantes, campos y escenas: motor de armairua (⚠ Claude). Azalpenak: definiciones de Egungo Euskararen Hiztegia\n' +
   '   (EEH · Ibon Sarasola, UPV/EHU · CC BY 4.0, https://www.ehu.eus/eeh/) con pistas fáciles de Claude. Ordu Asmatu: frases con\n' +
-  '   horas de esas fuentes y de la carpeta EUS (sin libros comerciales); reglas en armairua-orduak.js. */\n' +
+  '   horas de esas fuentes y de la carpeta EUS (sin libros comerciales); reglas en armairua-orduak.js. Hitz bikiak, Alderantziz\n' +
+  '   y Bikoteak: sinónimos y antónimos del EEH entre palabras del banco, y opuestos básicos de Claude (⚠, cl). */\n' +
   'var JOKOA_DATA = ' + JSON.stringify(D) + ';\n';
 console.log('Tamaño: ' + Math.round(out.length / 1024) + ' KB · KB por parte: ' + sizes);
 console.log('frases ' + D.S.length + ' (troceadas ' + D.A.filter(Boolean).length + ') · palabras ' + D.V.length + ' · grupos ' + D.G.length + ' · nombres ' + FT.length + ' · verbos ' + VT.length + ' · auxiliares ' + AX.length);

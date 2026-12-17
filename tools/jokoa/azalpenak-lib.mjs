@@ -68,8 +68,9 @@ export function indizea(S){
 }
 // la mejor frase: con análisis por piezas, con castellano, con la palabra tal cual y de 4 a 12 palabras.
 // c = tipo de la palabra: si la frase está troceada y la pieza de la forma dice otra cosa (bota verbo / bota sustantivo),
-// la frase baja; need = texto que la frase tiene que llevar (palabras con dos sentidos: «Gozoa ala mina»).
-export function esaldia(D, ix, forms, w, c, need){
+// la frase baja; need = texto que la frase tiene que llevar (palabras con dos sentidos: «Gozoa ala mina»);
+// gehi(si) = puntos de más para una frase (Hitz bikiak: la que no lleva la traducción de la palabra baja).
+export function esaldia(D, ix, forms, w, c, need, gehi){
   let best = null, bs = 1e9;
   const nd = need ? lc(need) : '';
   forms.forEach(f => (ix.get(f) || []).forEach(si => {
@@ -84,7 +85,7 @@ export function esaldia(D, ix, forms, w, c, need){
         else if (p[2] && lc(p[2]) === lc(w)) mota = -3;
       }
     }
-    const sc = (a ? 0 : 40) + (s[1] ? 0 : 60) + (f === lc(w) ? 0 : 5) + mota + (n < 4 ? (4 - n) * 3 : n > 12 ? (n - 12) * 2 : 0) + si / 1e5;
+    const sc = (a ? 0 : 40) + (s[1] ? 0 : 60) + (f === lc(w) ? 0 : 5) + mota + (n < 4 ? (4 - n) * 3 : n > 12 ? (n - 12) * 2 : 0) + (gehi ? gehi(si) : 0) + si / 1e5;
     if (sc < bs){ bs = sc; best = { si, f }; }
   }));
   return best;

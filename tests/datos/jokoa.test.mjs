@@ -10,7 +10,10 @@
 // empieza por su letra (o la contiene) y la buena se acepta. Ordu Asmatu: las
 // reglas (armairua-orduak.js) dan las formas de las fuentes y marcan sus errores;
 // cada frase con horas está en su fuente y sus horas cuadran; ninguna trampa
-// es una respuesta buena.
+// es una respuesta buena. Hitz bikiak, Alderantziz y Bikoteak: cada pareja del
+// EEH lleva la definición que la une; las de Claude son opuestos marcados; las
+// trampas no son parientes de la pregunta ni de la respuesta, y en Bikoteak no
+// hay dos parejas cruzadas.
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -79,7 +82,7 @@ export default async function(t){
         else if (q.mota === 'egia') right = q.ok;
         else if (q.mota === 'idatzi') right = q.ok[0];
         else if (q.mota === 'ordenatu') right = q.toks;
-        else if (q.mota === 'lotu') { right = q.pairs.map(() => true); if (new Set(q.pairs.map(p => lc(p.l))).size !== q.pairs.length || new Set(q.pairs.map(p => lc(p.r))).size !== q.pairs.length) probs.push(w + ' parejas repetidas'); }
+        else if (q.mota === 'lotu') { right = q.pairs.map(() => true); const rr = q.pairs.map(p => lc(p.r)).concat((q.dekoiak || []).map(lc)); if (new Set(q.pairs.map(p => lc(p.l))).size !== q.pairs.length || new Set(rr).size !== rr.length) probs.push(w + ' parejas repetidas'); }
         else if (q.mota === 'zuhaitza') right = { fam: q.ok.fam, k: q.ok.k, z: q.ok.z };
         else if (q.mota === 'adarra') right = { g: Object.keys(q.taula).find(g => lc(q.taula[g]) === lc(q.ok.f)) };
         else if (q.mota === 'puzzlea') right = q.chips.map(ch => ({ f: ch.ok, ok: ch.ok }));
@@ -90,7 +93,7 @@ export default async function(t){
   }
   E.iragazi({ maila: 'B1', iturria: 'denak' });
   const empty = E.JOKOAK.flatMap(j => [0, 1, 2].filter(lv => !E.zenbat(j.id, lv)).map(lv => j.id + lv));
-  t.ok(E.JOKOAK.length === 16 && !empty.length, 'con todas las fuentes, los 16 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
+  t.ok(E.JOKOAK.length === 19 && !empty.length, 'con todas las fuentes, los 19 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
   t.ok(!probs.length, `${n} preguntas de todos los juegos, niveles y filtros: opciones sin repetir y la respuesta buena aceptada` + (probs.length ? ' — ' + [...new Set(probs)].slice(0, 4).join(' | ') : ''));
   t.ok(slow === 0, 'cada pregunta se monta en menos de 20 ms (sin análisis en el navegador)');
   const ks = new Set(E._pool('sailkatu', 0).map(s => s.k));
@@ -373,6 +376,80 @@ export default async function(t){
     E.iragazi({ maila: 'A2', iturria: 'bk' });
     t.ok([0, 1, 2].every(lv => !E.zenbat('orduak', lv)), 'Ordu Asmatu: con la fuente Bakarka no hay preguntas (no se usan libros comerciales)');
     E.iragazi({ maila: 'A2', iturria: 'denak' });
+  }
+
+  // ── Hitz bikiak, Alderantziz y Bikoteak: los sinónimos y antónimos (D.J.hb, tools/jokoa/sinonimoak.mjs)
+  {
+    const HB = D.J.hb, W = HB.W, P = HB.P, lw = i => lc(W[i][0]);
+    const KAT = { iz: ['iz', 'lek'], izl: ['izl'], ad: ['ad'], adb: ['adb'] };
+    const wBad = W.filter(w => !w[2].length || w[2].some(vi => lc(D.V[vi][0]) !== lc(w[0]) || !KAT[w[1]].includes(D.V[vi][3]) || !D.V[vi][1]));
+    t.ok(P.length >= 250 && !wBad.length, `Hitz bikiak: ${P.length} parejas entre ${W.length} palabras del banco, cada una con su tipo y su castellano` + (wBad.length ? ' — ' + wBad.slice(0, 3).map(w => w[0]).join(', ') : ''));
+    // cada pareja del EEH lleva una definición de una de las dos palabras que nombra a la otra (ant handi, erraza ez dena, amaitu., ik eder)
+    const evBad = P.filter(p => p[3] === 'eeh').filter(p => !p[4].some(ei => { const e = HB.E[ei], o = lc(e[0]) === lw(p[0]) ? lw(p[1]) : lc(e[0]) === lw(p[1]) ? lw(p[0]) : null;
+      return o && new RegExp('(^|[^a-zñ])' + o + '(a|ak|ra|rak|rra)?([^a-zñ]|$)', 'i').test(e[4]); }));
+    t.ok(!evBad.length, 'Hitz bikiak: cada pareja del EEH lleva la definición literal que la une' + (evBad.length ? ' — ' + evBad.slice(0, 3).map(p => W[p[0]][0] + '/' + W[p[1]][0]).join(', ') : ''));
+    const cl = P.filter(p => p[3] === 'cl');
+    t.ok(cl.length > 0 && cl.every(p => p[2] === 'a') && P.every(p => p[3] === 'eeh' || p[3] === 'cl'), `Hitz bikiak: las ${cl.length} parejas de Claude son todas opuestos (⚠), y el resto es del EEH`);
+    // índice propio: sinónimos, antónimos, familias de sinónimos
+    const S = W.map(() => new Set()), A = W.map(() => new Set()), fam = [];
+    P.forEach(p => (p[2] === 's' ? S : A)[p[0]].add(p[1]) && (p[2] === 's' ? S : A)[p[1]].add(p[0]));
+    W.forEach((w, i) => { if (fam[i] != null) return; const q = [i]; fam[i] = i; while (q.length) { const x = q.pop(); S[x].forEach(y => { if (fam[y] == null) { fam[y] = i; q.push(y); } }); } });
+    const both = P.filter(p => p[2] === 'a' && fam[p[0]] === fam[p[1]]).concat(P.filter(p => p[2] === 's' && A[p[0]].has(p[1])));
+    t.ok(!both.length, 'Hitz bikiak: ninguna pareja es a la vez sinónima y contraria, ni hay contrarios dentro de una familia de sinónimos' + (both.length ? ' — ' + both.slice(0, 3).map(p => W[p[0]][0] + '/' + W[p[1]][0]).join(', ') : ''));
+    const frBad = W.filter(w => w[3] >= 0 && !lc(D.S[w[3]][0]).split(/[^a-zñü]+/).includes(lc(w[4])));
+    const SF = JSON.parse(R('tools/jokoa/sinonimoak.json')).F || {}, fBad = Object.entries(SF).filter(([k, need]) => { const [c, w] = k.split(':'), x = W.find(y => y[0] === w && y[1] === c);
+      return !x || (need === '' ? x[3] !== -1 : x[3] < 0 || lc(D.S[x[3]][0]).indexOf(lc(need)) < 0); });
+    t.ok(Object.keys(SF).length > 5 && !fBad.length, `Hitz bikiak: las ${Object.keys(SF).length} frases decididas a mano (sin frase, o la que lleva un texto) se respetan` + (fBad.length ? ' — ' + fBad.map(x => x[0]).join(', ') : ''));
+    t.ok(!frBad.length && W.filter(w => w[3] >= 0).length > W.length / 2, `Hitz bikiak: ${W.filter(w => w[3] >= 0).length} palabras con una frase del banco donde sale la forma marcada` + (frBad.length ? ' — ' + frBad[0][0] : ''));
+    // pariente: la misma familia, o contrario de alguien de la familia (y la familia de ese contrario), o lo que el EEH relaciona;
+    // en pantalla solo se ve la palabra escrita: cuenta cualquier lectura (berri «noticia» es pariente de zahar por berri «nuevo»)
+    const H = new Set(HB.H.map(h => h[0] + ',' + h[1])), near1 = (i, j) => fam[i] === fam[j] || [...W.keys()].some(k => fam[k] === fam[i] && [...A[k]].some(z => fam[z] === fam[j])) || H.has(i + ',' + j) || H.has(j + ',' + i);
+    const hom = i => W.map((w, k) => k).filter(k => lw(k) === lw(i)), near = (i, j) => lw(i) === lw(j) || hom(i).some(a => hom(j).some(b => near1(a, b)));
+    const ix = new Map(); W.forEach((w, i) => ix.set(w[1] + '|' + lw(i), i));
+    const wi = (txt, c) => ix.get(c + '|' + lc(txt));
+    const qBad = [];
+    let nq = 0, trS = 0, trA = 0;
+    for (const maila of ['A1', 'A2', 'B1']) for (const it of ['denak', 'os', 'bk']) {
+      E.iragazi({ maila, iturria: it });
+      for (const g of ['sinonimoak', 'antonimoak']) for (const lv of [0, 1, 2]) for (let k = 0; k < Math.min(60, E.zenbat(g, lv)); k++) {
+        const q = E.galdera(g, lv), m = g === 'sinonimoak' ? 's' : 'a', x = q.hb.x, y = q.hb.y, c = W[x][1], R = m === 's' ? S : A; nq++;
+        if (P[q.hb.pi][3] === 'cl' && it === 'os') qBad.push('pareja de Claude con la fuente Ostalaritza');
+        if (!R[x].has(y)) qBad.push(g + ' ' + W[x][0] + ' → ' + W[y][0] + ' no es su pareja');
+        if (lv === 2) { if (q.ok.some(o => !R[x].has(wi(o, c)))) qBad.push(g + ' escribir: ' + q.ok.join('/')); continue; }
+        q.aukerak.forEach((o, i) => {
+          if (i === q.ok) return;
+          const d = wi(o, c);
+          if (d == null) { qBad.push(g + ' trampa fuera del índice: ' + o); return; }
+          if (d === q.hb.tranpa) { if (lv < 1 || !(m === 's' ? A : S)[x].has(d)) qBad.push(g + ' trampa «de verdad» mal: ' + W[x][0] + ' / ' + o); if (m === 's') trS++; else trA++; return; }
+          if (R[x].has(d) || near(x, d) || near(y, d)) qBad.push(g + lv + ' ' + W[x][0] + ' → ' + W[y][0] + ': la trampa «' + o + '» es pariente');
+        });
+      }
+    }
+    t.ok(!qBad.length && trS > 20 && trA > 20, `Hitz bikiak y Alderantziz: ${nq} preguntas (A1–B1, tres fuentes): la buena es su pareja, ninguna trampa es pariente de la pregunta ni de la respuesta, menos la trampa «de verdad» del nivel 1 (el contrario en Hitz bikiak, ${trS}; un sinónimo en Alderantziz, ${trA}); sin parejas de Claude con Ostalaritza` + (qBad.length ? ' — ' + [...new Set(qBad)].slice(0, 4).join(' | ') : ''));
+    const bBad = []; let nb = 0, mix = 0;
+    for (const maila of ['A1', 'A2', 'B1']) for (const it of ['denak', 'dok', 'bk']) {
+      E.iragazi({ maila, iturria: it });
+      for (const lv of [0, 1, 2]) for (let k = 0; k < Math.min(30, E.zenbat('bikoteak', lv)); k++) {
+        const q = E.galdera('bikoteak', lv); nb++;
+        const ws = q.pairs.map(p => [p.a, p.b]), rels = new Set(q.pairs.map(p => p.rel));
+        if (q.pairs.some(p => P[p.pi][2] !== p.rel || !(p.rel === 's' ? S : A)[p.a].has(p.b) || lc(W[p.a][0]) !== lc(p.l) || lc(W[p.b][0]) !== lc(p.r))) bBad.push('pareja mal montada');
+        for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) for (const u of ws[i]) for (const v of ws[j]) if (near(u, v)) bBad.push('cruzadas: ' + W[u][0] + ' / ' + W[v][0]);
+        if (lv === 0 && rels.size !== 1) bBad.push('nivel 0 con las dos clases');
+        if (lv === 1 && (!q.subak || q.pairs.some(p => !/^[=↔] /.test(p.sub)))) bBad.push('nivel 1 sin la pista = / ↔');
+        if (lv === 2 && (q.dekoiak.length !== 2 || q.dekoiak.some(d => { const i = W.findIndex(w => lc(w[0]) === lc(d)); return ws.flat().some(u => near(u, i)); }))) bBad.push('nivel 2: sobran ' + q.dekoiak.join(', '));
+        if (lv > 0 && rels.size === 2) mix++;
+        if (q.pairs.length < (lv === 2 ? 6 : 5) && it === 'denak') bBad.push(maila + ' ' + lv + ': solo ' + q.pairs.length + ' parejas');
+      }
+    }
+    t.ok(!bBad.length && mix > nb / 3, `Bikoteak: ${nb} tableros sin parejas cruzadas (ninguna palabra es pariente de otra pareja), de una clase en el nivel 0, con = / ↔ en el 1 y dos palabras de más en el 2; ${mix} mezclan sinónimos y contrarios` + (bBad.length ? ' — ' + [...new Set(bBad)].slice(0, 4).join(' | ') : ''));
+    E.iragazi({ maila: 'A2', iturria: 'denak' });
+    const fq = E.galdera('antonimoak', 1, { fokua: 'h:a:ad' });
+    const pl = E.plana('azterketa', E.fix(null)).map(x => x[0]);
+    t.ok(fq && fq.tags.includes('h:a:ad') && W[fq.hb.x][1] === 'ad' && E.jokoakFor('h:s:izl').some(x => x[0] === 'sinonimoak') && E.jokoakFor('h:a:iz').some(x => x[0] === 'bikoteak') &&
+      ['sinonimoak', 'antonimoak', 'bikoteak'].every(g => pl.includes(g)), 'Hitz bikiak: se puede practicar un elemento (verbos contrarios), «Praktikatu» lleva a sus juegos y los tres entran en el examen de prueba');
+    let s2 = E.fix(null); s2 = E.erregistratu(s2, fq, { ok: true });
+    const hr = E.zerrenda(s2).harremanak;
+    t.ok(hr.length === 8 && hr.find(r => r.tag === 'h:a:ad').n === 1 && Object.keys(s2.w).length === 2, 'Hitz bikiak: la lista tiene sus 8 elementos (sinónimos y contrarios × 4 tipos de palabra) y cuenta las dos palabras de la pregunta');
   }
 
   // ── la lista de preparación

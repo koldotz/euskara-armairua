@@ -134,7 +134,7 @@ Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la 
 
 ## `jokoa/eraiki.mjs` · el banco de *Jokoa · orokorra*
 
-`node tools/jokoa/eraiki.mjs` escribe `armairua-jokoa-data.js` (≈1 MB) con todo lo que necesitan los 16 juegos de `jokoa.html` (Ordu Asmatu lee además `tools/jokoa/orduak.json`: ver más abajo). Así la página no carga el Hiztegia entero ni pasa el analizador al jugar, y cada pregunta sale al momento. Con `--check` solo cuenta.
+`node tools/jokoa/eraiki.mjs` escribe `armairua-jokoa-data.js` (≈1 MB) con todo lo que necesitan los 19 juegos de `jokoa.html` (Ordu Asmatu lee además `tools/jokoa/orduak.json`, y los de sinónimos y antónimos `tools/jokoa/sinonimoak.json`: ver más abajo). Así la página no carga el Hiztegia entero ni pasa el analizador al jugar, y cada pregunta sale al momento. Con `--check` solo cuenta.
 
 - **Frases**: Mintzamena (con el castellano del libro), los diálogos de Ostalaritza y las frases sueltas de los documentos de Hitz-motorra (traducción ⚠ Claude, marcada). Cada frase va analizada por piezas con el motor de armairua (`TESTU_LIBREA`, sin búsqueda de arreglos). Las frases con paréntesis o comillas quedan sin analizar.
 - **Palabras**: Hiztegia · Bakarka, Mintzamena y el glosario de Ostalaritza. Las formas declinadas de cada nombre y las de cada verbo y auxiliar vienen de Hitz-motorra y Buruko neurona, comprimidas como sufijos.
@@ -153,6 +153,11 @@ Falla si no encuentra un texto que tiene que sustituir o si quedan restos de la 
   1. `node tools/jokoa/orduak.mjs` lee Mintzamena y Ostalaritza (sus ficheros de datos, con el castellano del libro) y el texto ya extraído de la carpeta EUS (`~/.armairua-corpus`, o `ARMAIRUA_CORPUS`), sin los documentos `kanpo` (libros comerciales). Escribe `orduak.json` y cuenta lo que deja fuera y por qué.
   2. Fuera quedan las frases con una forma mal escrita (la versión con error de los ejercicios), con una pieza de hora que no se reconoce, los ejercicios, listas, títulos y metalenguaje, y las que no son una hora (*ordu batean* = en una hora; *hiruretan* = en tres). Lo que el filtro no ve va a mano en `KANPOAN`, con el motivo.
   3. `node tools/jokoa/orduak.mjs --zerrenda` enseña todas las frases que entran, para leerlas una a una antes de regenerar el banco con `eraiki.mjs`.
+- **Hitz bikiak, Alderantziz y Bikoteak** (`jokoa/sinonimoak.mjs` → `jokoa/sinonimoak.json`, en el banco como `J.hb`): los sinónimos y antónimos, solo entre palabras del banco. Lee el volcado del EEH con `jokoa/eeh-lib.mjs` (el mismo analizador que usa `eeh.mjs` para Azalpenak). Pasos:
+  1. Candidatas: el EEH une dos palabras del mismo tipo cuando marca el contrario (*txiki 1: … ant handi*), define una por lo contrario (*zail 1: erraza ez dena*), da la otra como definición o en su lista (*bukatu 1: amaitu*; *sarri 1: maiz, asko aldiz, askotan*) o remite a ella (*polit 1: … ik eder*).
+  2. Entran solo las de `ONAK`, leídas a mano: el sentido de la acepción tiene que ser el de la traducción del banco (fuera *baso* = «bosque», *molde* = «molde», *gizen* = «grasa»…). Las candidatas fuertes que no entran están en `KANPOAN` con el motivo.
+  3. `KLAUDE` (⚠ Claude): opuestos básicos que el EEH no marca (*ireki ↔ itxi*, *erosi ↔ saldu*), con el camino si se deduce del EEH (*pobre = behartsua*; *behartsu ↔ aberats*). La página los marca con ⚠ y solo los saca con la fuente «Denak» o «Hiztegia».
+  4. `node tools/jokoa/sinonimoak.mjs --zerrenda` enseña las parejas que entran, con el castellano del banco, y las candidatas que se quedaron fuera. Luego, `eraiki.mjs`: elige la frase del banco de cada palabra y añade las cercanas (las que el EEH relaciona o comparten traducción), que la página nunca pone como trampa.
 
 No se incluyen los bancos escritos a mano del A1 (declinación, completar, ordenar, clasificar, frases del A1). Esos juegos siguen en `a1.html`. Después de regenerar: subir la versión de `sw.js` y pasar `node tests/run.mjs jokoa`.
 

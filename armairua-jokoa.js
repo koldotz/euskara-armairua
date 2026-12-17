@@ -1,5 +1,5 @@
 /* ══ Armairua · Jokoa · orokorra: la página (jokoa.html) ═════════════════════════════
-   Pinta los 16 juegos con el motor JOKOA_MOTORRA y los datos JOKOA_DATA.
+   Pinta los 19 juegos con el motor JOKOA_MOTORRA y los datos JOKOA_DATA.
    · Lokuzioak · Gurpila: las opciones alrededor de la pieza fija (un anillo).
    · Hizkiak y Hizki-aukerak (cuatro opciones por letra, it.aukerak): la rueda
      entera es una pregunta; cada letra se corrige al momento (E.hizkia), las
@@ -18,6 +18,12 @@
      y la frase en piezas, con la palabra tapada. Al contestar, debajo de la
      frase de siempre, el mismo análisis con la palabra a la vista. Fuente:
      Egungo Euskararen Hiztegia (Ibon Sarasola, UPV/EHU · CC BY 4.0).
+   · Hitz bikiak, Alderantziz y Bikoteak (it.hb): al contestar, hbHtml enseña la
+     pareja con su castellano, la definición literal del EEH que la une (o el
+     aviso ⚠ si es de Claude, con lo que dice el EEH de cada palabra) y la frase
+     del banco. Bikoteak usa el tablero de Lotu con las dos columnas en euskera,
+     la pista = / ↔ en el nivel 1 y dos palabras de más en el 2; al acertar una
+     pareja, sus casillas enseñan el signo (data-rel).
    · Txapeldun (#txapeldun, renderTxap): el creador de macro partidas. Juegos al
      azar entre todos o elegidos, dificultad (fija, mezclada o de menos a más),
      número de pruebas, tiempo total y temas (casos, tipos de palabra, tiempos
@@ -270,12 +276,14 @@
                           : '<div class="jk-prompt' + (g.eu.length + g.es.length > 70 ? ' long' : '') + '"><b>' + esc(g.eu) + '</b> = ' + esc(g.es) + '</div><p class="jk-hint">¿La traducción es correcta?</p>') +
         '<div class="jk-opts jk-tf"><button type="button" class="jk-opt" data-v="1"><span class="kb">1</span>✓ Egia</button><button type="button" class="jk-opt" data-v="0"><span class="kb">2</span>✗ Gezurra</button></div>';
     } else if (it.mota === 'lotu'){
-      var L = shuffle(it.pairs.map(function(p, i){ return i; })), R = shuffle(it.pairs.map(function(p, i){ return i; }));
+      // Bikoteak: las dos columnas en euskera (euEu), la pista = / ↔ en el nivel 1 (subak) y, en el 2, palabras de más a la derecha (dekoiak, data-i = -1)
+      var L = shuffle(it.pairs.map(function(p, i){ return i; })), R = shuffle(it.pairs.map(function(p, i){ return { i:i, t:p.r }; }).concat((it.dekoiak || []).map(function(t){ return { i:-1, t:t }; })));
+      var subak = it.subak || (it.g === 'lotu' && it.lv === 1);
       it._miss = it.pairs.map(function(){ return false; }); it._left = it.pairs.length; it._sel = null;
       h = '<div class="jk-lv-t">' + esc(it.titulua) + '</div><div class="jk-lotu"><div class="jk-lcol">' +
-        L.map(function(i){ var p = it.pairs[i]; return '<button type="button" class="jk-tile eu" data-i="' + i + '" data-l="l">' + esc(p.l) + (p.sub && it.lv === 1 ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>'; }).join('') + '</div><div class="jk-lcol">' +
-        R.map(function(i){ var p = it.pairs[i]; return '<button type="button" class="jk-tile es" data-i="' + i + '" data-l="r">' + esc(p.r) + '</button>'; }).join('') + '</div></div>' +
-        '<p class="jk-hint">Toca una casilla de cada columna para unirlas.</p>';
+        L.map(function(i){ var p = it.pairs[i]; return '<button type="button" class="jk-tile eu" data-i="' + i + '" data-l="l">' + esc(p.l) + (p.sub && subak ? '<small>' + esc(p.sub) + '</small>' : '') + '</button>'; }).join('') + '</div><div class="jk-lcol">' +
+        R.map(function(x){ return '<button type="button" class="jk-tile ' + (it.euEu ? 'eu' : 'es') + '" data-i="' + x.i + '" data-l="r">' + esc(x.t) + '</button>'; }).join('') + '</div></div>' +
+        '<p class="jk-hint">Toca una casilla de cada columna para unirlas.' + (it.dekoiak && it.dekoiak.length ? ' A la derecha sobran ' + it.dekoiak.length + '.' : '') + '</p>';
     } else if (it.mota === 'ordenatu'){
       it._built = [];
       h = esHtml(it.cue, it.info && it.info.cl) + '<div class="jk-answer" id="ans" aria-label="Tu frase"></div>' +
@@ -708,9 +716,10 @@
     var a = it._sel, i1 = +a.dataset.i, i2 = +t.dataset.i; it._sel = null;
     if (i1 === i2){
       a.classList.remove('sel'); a.classList.add('done'); t.classList.add('done'); it._left--;
+      var rel = it.pairs[i1].rel; if (rel){ var sg = E.HB_ZER[rel][2]; a.setAttribute('data-rel', sg); t.setAttribute('data-rel', sg); a.title = t.title = E.HB_ZER[rel][0]; }
       if (!it._left) answer(it._miss.map(function(m){ return !m; }));
     } else {
-      it._miss[i1] = true; it._miss[i2] = true;
+      if (i1 >= 0) it._miss[i1] = true; if (i2 >= 0) it._miss[i2] = true;
       a.classList.add('bad'); t.classList.add('bad');
       setTimeout(function(){ a.classList.remove('bad', 'sel'); t.classList.remove('bad'); }, 350);
     }
@@ -851,7 +860,7 @@
     if (it.mota === 'zuhaitza' && !res.ok) right = 'Era <b>' + esc(E.lab(it.ok.k)) + '</b>' + (it.aukeraZ ? ' · ' + esc(E.ZENB_LBL[it.ok.z] || '') : '') + (ans && ans.k ? ' · has elegido ' + esc(E.lab(ans.k)) + (ans.z ? ' · ' + esc(E.ZENB_LBL[ans.z]) : '') : '');
     if (it.mota === 'adarra') right = res.ok ? 'Has construido <b>' + esc(res.forma) + '</b>.' : 'Has construido <b>' + esc(res.forma || '—') + '</b>; la frase pide <b>' + esc(it.ok.f) + '</b> (' + esc(E.lab(it.ok.k)) + (it.ok.z ? ' · ' + esc(E.ZENB_LBL[it.ok.z]) : '') + ').';
     if (it.mota === 'puzzlea' && !res.ok) right = 'Era: <b>' + esc(it.eu) + '</b>' + (res.sobra ? ' · has usado una pieza que sobraba' : '') + (!res.formak && !res.sobra ? ' · alguna forma no es la de la frase' : '');
-    if (it.mota === 'lotu') right = (res.ok ? 'Todas a la primera.' : 'Te ha costado: ') + it.pairs.filter(function(p, i){ return !res.emaitzak[i]; }).map(function(p){ return '<b>' + esc(p.l) + '</b> = ' + esc(p.r); }).join(' · ');
+    if (it.mota === 'lotu') right = (res.ok ? 'Todas a la primera.' : 'Te ha costado: ') + it.pairs.filter(function(p, i){ return !res.emaitzak[i]; }).map(function(p){ return '<b>' + esc(p.l) + '</b> ' + (p.rel ? E.HB_ZER[p.rel][2] : '=') + ' ' + esc(p.r); }).join(' · ');
     if (it.zuzenaTxt) right = (res.ok ? '' : 'Era: ') + '<b>' + esc(it.zuzenaTxt) + '</b>';
     if (it.mota === 'aukera' && it.g === 'denbora' && it.denborak && !res.ok) right = 'Cada opción es un tiempo: ' + it.aukerak.map(function(o, i){ return '<b>' + esc(o) + '</b> ' + esc(E.TENS[it.denborak[i]] ? E.TENS[it.denborak[i]].eu.toLowerCase() : ''); }).join(' · ');
     if (it.mota === 'aukera' && it.aukerakAx && !res.ok) right = it.aukerakAx.map(function(x){ return '<b>' + esc(x[0]) + '</b> ' + esc(x[7] ? x[7] : E.FR_LBL[x[1]]) + ' (' + esc(E.mirror(x)) + ')'; }).join(' · ');
@@ -860,18 +869,55 @@
     if (res.oharra) h += '<ul class="why"><li>' + esc(res.oharra) + '</li></ul>';
     if (it.besteak && it.besteak.length) h += '<p class="right">También vale: ' + it.besteak.slice(0, 4).map(function(b){ return '<b>' + esc(b) + '</b>'; }).join(' · ') + '</p>';
     if (it.zergatik && it.zergatik.length) h += '<ul class="why">' + it.zergatik.map(function(z){ return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>';
+    if (it.hb) h += hbHtml(it, res, ans);
     if (it.azalpena) h += '<p class="azal">' + md(it.azalpena) + '</p>';
     var si = it.info && it.info.si != null ? it.info.si : (it.si != null ? it.si : null);
     if (si != null){
       h += '<div class="full"><span class="eu">' + esc(it.eu) + '</span>' + esHtml(it.es, it.info.cl) + '</div>';
       var a = E.piezak(si); if (a) h += '<div class="pcs" aria-label="Análisis por piezas">' + a.map(pzHtml).join('') + '</div>';
-    } else if (it.es && it.mota !== 'egia' && it.mota !== 'lotu' && it.g !== 'zein'){
+    } else if (it.es && it.mota !== 'egia' && it.mota !== 'lotu' && it.g !== 'zein' && !it.hb){
       h += '<div class="full"><span class="eu">' + esc(it.eu) + '</span>' + esHtml(it.es, it.info && it.info.cl) + '</div>';
     }
     if (it.eredua) h += '<p class="src">Así sale en ' + esc(it.eredua.src) + (it.eredua.p ? ' · or. ' + esc(it.eredua.p) : '') + ': <b>' + esc(it.eredua.eu) + '</b>' + (it.eredua.es ? ' «' + esc(it.eredua.es) + '»' : '') + '</p>';
     if (it.info && it.info.src) h += '<p class="src">' + esc(it.info.src) + (it.info.p ? ' · or. ' + esc(it.info.p) : '') + (it.info.m ? ' · ' + esc(it.info.m) : '') + '</p>';
     if (it.arauak) h += '<p class="src">Reglas: ' + esc(it.arauak) + '. Formas y trampas: armairua-orduak.js.</p>';
     return h;
+  }
+  // Hitz bikiak, Alderantziz y Bikoteak: cada pareja con su castellano, lo que dice el EEH (la definición literal, o el aviso ⚠ si
+  // la pareja es de Claude) y la frase del banco donde sale la palabra. En Bikoteak, una línea por pareja que se abre.
+  var HB_SRC = 'Parejas: <a href="https://www.ehu.eus/eeh/" target="_blank" rel="noopener">Egungo Euskararen Hiztegia (EEH)</a> · Ibon Sarasola, UPV/EHU · <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, revisadas a mano (tools/jokoa/sinonimoak.mjs)';
+  var HB_REL = { ant:'lo marca como contrario (ant)', ezdena:'lo define por lo contrario («… ez dena»)', 'def=':'lo da como definición', def:'lo pone en la definición', ik:'remite a ella (ik)' };
+  function hbW(wi){ return D.J.hb.W[wi]; }
+  function hbEsW(wi){ return E.hbEs(wi); }
+  function hbFrase(wi){
+    var w = hbW(wi); if (w[3] < 0) return '';
+    var s = D.S[w[3]];
+    return '<div class="hb-s"><span class="eu">' + azMark(s[0], w[4]) + '</span>' + esHtml(s[1], s[2]) + '<p class="src">' + esc(s[7] || D.I[s[3]][1]) + (s[4] ? ' · or. ' + esc(s[4]) : '') + '</p></div>';
+  }
+  function hbPareja(pi, x){
+    var J = D.J.hb, p = J.P[pi], a = x != null ? x : p[0], b = a === p[0] ? p[1] : p[0], z = E.HB_ZER[p[2]];
+    var h = '<p class="hb-p"><b>' + esc(hbW(a)[0]) + '</b> ' + z[2] + ' <b>' + esc(hbW(b)[0]) + '</b> <small>' + esc(z[0]) + ' · ' + esc(E.HB_KAT[hbW(a)[1]] || '') + '</small></p>' +
+      '<p class="hb-es">«' + esc(hbEsW(a)) + '» ' + z[2] + ' «' + esc(hbEsW(b)) + '»</p>';
+    var ev = p[4].map(function(ei){ return J.E[ei]; });
+    if (p[3] === 'cl'){
+      h += '<p class="hb-cl"><span class="cl" title="Pareja de Claude: el EEH no la marca">⚠ Claude</span> El EEH no marca esta pareja como contraria' + (p[5] ? '; se deduce así: ' + esc(p[5]) : '') + '. Lo que dice de cada palabra:</p>';
+    }
+    if (ev.length) h += '<ul class="hb-ev">' + ev.map(function(e){ return '<li><b>' + esc(e[0]) + ' ' + esc(e[2]) + '</b> <i>' + esc(e[3]) + '</i> ' + esc(e[4]) + (p[3] === 'eeh' && HB_REL[e[5]] ? ' <small>· ' + esc(HB_REL[e[5]]) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+    return h;
+  }
+  function hbHtml(it, res, ans){
+    var J = D.J.hb, x = it.hb, h = '<div class="hb">';
+    if (x.pis){
+      h += '<ul class="hb-l">' + it.pairs.map(function(p, i){ return '<li class="' + (res.emaitzak && !res.emaitzak[i] ? 'no' : 'ok') + '"><details><summary><b>' + esc(p.l) + '</b> ' + E.HB_ZER[p.rel][2] + ' <b>' + esc(p.r) + '</b> <small>' + esc(E.HB_ZER[p.rel][0]) + (J.P[p.pi][3] === 'cl' ? ' · ⚠ Claude' : '') + '</small></summary>' + hbPareja(p.pi, p.a) + hbFrase(p.a) + '</details></li>'; }).join('') + '</ul>';
+      if (it.dekoiak && it.dekoiak.length) h += '<p class="hb-o">Sobraban: ' + it.dekoiak.map(function(d){ return '<b>' + esc(d) + '</b>'; }).join(' · ') + '.</p>';
+    } else {
+      var z = E.HB_ZER[x.m], tr = x.tranpa;
+      if (!res.ok && it.mota === 'aukera' && x.aukerak && tr != null && x.aukerak[+ans] === tr) h += '<p class="hb-o">«' + esc(hbW(tr)[0]) + '» es su ' + (x.m === 's' ? 'contrario (↔)' : 'sinónimo (=)') + ', no su ' + z[1] + '.</p>';
+      h += hbPareja(x.pi, x.x);
+      if (x.besteak && x.besteak.length && it.mota !== 'idatzi') h += '<p class="hb-o">Otro' + (x.besteak.length > 1 ? 's' : '') + ' ' + z[1] + (x.besteak.length > 1 ? 's' : '') + ' de <b>' + esc(hbW(x.x)[0]) + '</b>: ' + x.besteak.map(function(i){ return '<b>' + esc(hbW(i)[0]) + '</b>'; }).join(' · ') + '.</p>';
+      h += hbFrase(x.x);
+    }
+    return h + '<p class="src">' + HB_SRC + '. Traducciones: Hiztegia y glosarios del banco.</p></div>';
   }
   function pzHtml(p){
     var k = String(p[1]).replace('+', ''), pl = String(p[1]).indexOf('+') >= 0, lbl;
@@ -895,6 +941,7 @@
     if (ty === 'x'){ var x = D.EL.esaldia.filter(function(r){ return r[0] === id; })[0]; return x ? x[1] : id; }
     if (ty === 'i'){ var s = D.I.filter(function(r){ return r[0] === id; })[0]; return s ? s[1] : id; }
     if (ty === 'o'){ var o = E.OR_EL.filter(function(x){ return x[0] === id; })[0]; return o ? o[1] : id; }
+    if (ty === 'h'){ var hb = E.HB_EL.filter(function(x){ return x[0] === id; })[0]; return hb ? hb[1] : id; }
     if (ty === 'e'){ var b = id.split(':'); return (E.EREMU[b[0]] ? E.EREMU[b[0]].eu : b[0]) + ' · ' + b[1]; }
     if (ty === 'l'){ var lk = D.EL.lokuzioak.filter(function(r){ return r[0] === id; })[0]; return lk ? 'Lokuzioak · ' + lk[1] : id; }
     return t;
@@ -1069,6 +1116,7 @@
       z.kasuak.map(function(f){ return '<div class="cf"><h3>' + esc(f.eu) + '</h3><p class="fd">' + esc(f.desc) + '</p>' + f.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
     h += '<section class="panel"><h2>Aditza · el verbo</h2><div class="fams">' + z.aditza.map(function(g){ return '<div class="cf"><h3>' + esc(g.eu) + '</h3>' + g.rows.map(rowHtml).join('') + '</div>'; }).join('') + '</div></section>';
     h += '<section class="panel"><h2>Esaldia · la frase</h2><div class="cf">' + z.esaldia.map(rowHtml).join('') + '</div></section>';
+    if (z.harremanak && z.harremanak.length) h += '<section class="panel"><h2>Hitz-harremanak · sinónimos y antónimos</h2><p class="lead">Hitz bikiak, Alderantziz y Bikoteak: las parejas de Egungo Euskararen Hiztegia (EEH) entre palabras del banco, y opuestos básicos de Claude (⚠).</p><div class="cf">' + z.harremanak.map(rowHtml).join('') + '</div></section>';
     if (z.orduak && z.orduak.length) h += '<section class="panel"><h2>Orduak · la hora</h2><p class="lead">Ordu Asmatu: cada manera de decir la hora, con las reglas de Euskaltzaindia, el IVAP y las fichas del euskaltegi.</p><div class="cf">' + z.orduak.map(rowHtml).join('') + '</div></section>';
     h += '<section class="panel"><h2>Hiztegia · campos por nivel</h2><p class="lead">Palabras aprendidas de cada campo en A1, A2 y B1 (niveles de Hitz-motorra). Toca una casilla para practicar ese campo.</p><div class="ehz-w"><table class="ehz"><thead><tr><th>Campo</th><th>A1</th><th>A2</th><th>B1</th></tr></thead><tbody>' +
       z.eremuak.map(function(e){ return '<tr><th><b>' + esc(e.eu) + '</b><small>' + esc(e.es) + '</small></th>' + ['A1', 'A2', 'B1'].map(function(m){ var c = e.mailak[m]; if (!c) return '<td class="na">—</td>'; return '<td><a href="#" data-fokua="e:' + e.id + ':' + m + '" title="Practicar ' + esc(e.eu) + ' · ' + m + '">' + stIcon(c.st) + ' <span>' + c.ikasi + '/' + c.tot + '</span></a></td>'; }).join('') + '</tr>'; }).join('') +
