@@ -989,8 +989,9 @@
     if (ty === 't'){ var d = D.EL.denborak.filter(function(x){ return x[0] === id; })[0]; return d ? d[1] + ' · ' + d[2] : id; }
     return tagName(t);
   }
-  // los juegos que puede usar la partida (al azar: todos) y, para cada tema, los que lo tienen entre ellos
-  function txJokoak(){ var t = UI.txap; return t.modua === 'aukeratu' ? t.jokoak.filter(function(g){ return E.BYID[g]; }) : E.JOKOAK.map(function(j){ return j.id; }); }
+  // los juegos que puede usar la partida (al azar: todos menos las ruedas de letras, E.TX_JOKOAK) y, para cada tema, los que lo tienen entre ellos
+  function txJokoak(){ var t = UI.txap; return t.modua === 'aukeratu' ? t.jokoak.filter(function(g){ return E.TX_JOKOAK.indexOf(g) >= 0; }) : E.TX_JOKOAK.slice(); }
+  function txJokoakOso(){ return E.JOKOAK.filter(function(j){ return E.TX_JOKOAK.indexOf(j.id) >= 0; }); }
   function txCfg(){ var t = UI.txap; return { jokoak: txJokoak(), maila: t.maila, n: t.n, gaiak: t.gaiak.slice() }; }
   function renderTxap(){
     var box = $('txap'); if (!box || !E) return;
@@ -1005,9 +1006,10 @@
       '<div class="tx-hd"><span class="tx-ic" aria-hidden="true">🏆</span><div><h2>Txapeldun</h2><p>Tu macro partida a la carta: juegos al azar o elegidos, dificultad, tiempo, número de pruebas y lo que quieres estudiar. Se juega seguida, con medalla al final.</p></div></div>' +
       '<div class="tx-grid">' +
       '<fieldset class="tx-f tx-wide"><legend>1 · Jokoak · juegos</legend>' + seg('tx-modua', [['ausaz', '🎲 Ausaz', 'todos, al azar'], ['aukeratu', '☑️ Aukeratu', 'los elijo yo']], t.modua) +
-        (t.modua === 'aukeratu' ? '<div class="tx-games">' + E.JOKOAK.map(function(j){ var on = t.jokoak.indexOf(j.id) >= 0; return '<button type="button" class="tx-g" data-tx-j="' + j.id + '" aria-pressed="' + on + '"><span class="tx-gi" aria-hidden="true">' + j.ic + '</span><b>' + esc(j.eu) + '</b><small>' + esc(j.es) + '</small></button>'; }).join('') + '</div>' +
+        (t.modua === 'aukeratu' ? '<div class="tx-games">' + txJokoakOso().map(function(j){ var on = t.jokoak.indexOf(j.id) >= 0; return '<button type="button" class="tx-g" data-tx-j="' + j.id + '" aria-pressed="' + on + '"><span class="tx-gi" aria-hidden="true">' + j.ic + '</span><b>' + esc(j.eu) + '</b><small>' + esc(j.es) + '</small></button>'; }).join('') + '</div>' +
           '<div class="tx-row"><button type="button" class="btn small" data-tx-all="1">Todos</button><button type="button" class="btn small" data-tx-all="0">Ninguno</button></div>'
-          : '<p class="tx-help">Cada prueba sale de uno de los ' + E.JOKOAK.length + ' juegos, sin repetir el anterior (las ruedas de letras, que son largas, salen menos).</p>') + '</fieldset>' +
+          : '<p class="tx-help">Cada prueba sale de uno de los ' + E.TX_JOKOAK.length + ' juegos, sin repetir el anterior.</p>') +
+        '<p class="tx-help">Las ruedas de letras (🔤 Hizkiak, 🎯 Hizki-aukerak y 📖 Azalpenak) no entran: cada una son 20 o 21 preguntas y hacen la partida muy lenta. Se juegan aparte, en Jokoak.</p></fieldset>' +
       '<fieldset class="tx-f"><legend>2 · Zailtasuna · dificultad</legend>' + seg('tx-maila', TX_MAILA, t.maila) + '</fieldset>' +
       '<fieldset class="tx-f"><legend>3 · Probak · pruebas</legend><div class="tx-n"><input type="range" id="txN" min="5" max="40" step="1" value="' + t.n + '" aria-label="Número de pruebas"><output id="txNo" for="txN">' + t.n + '</output> pruebas</div></fieldset>' +
       '<fieldset class="tx-f"><legend>4 · Denbora · tiempo total</legend>' + seg('tx-denbora', TX_DENB, t.denbora) + '</fieldset>' +
@@ -1030,7 +1032,7 @@
     var falta = t.gaiak.filter(function(g){ return !(av[g] || []).some(function(x){ return js.indexOf(x) >= 0; }); });
     var d = TX_DENB.filter(function(x){ return x[0] === t.denbora; })[0];
     el.innerHTML = '<p><b>' + t.n + ' pruebas</b> · ' + esc(m ? m[1] + ' (' + m[2] + ')' : '') + ' · ' + esc(d ? d[1] : '') + (t.denbora ? ' en total' : ' de tiempo') + ' · ' +
-      (t.modua === 'aukeratu' ? (js.length ? js.length + ' juego' + (js.length === 1 ? '' : 's') + ': ' + js.map(function(g){ return E.BYID[g].ic; }).join(' ') : '<span class="noc">elige al menos un juego</span>') : 'los ' + E.JOKOAK.length + ' juegos, al azar') +
+      (t.modua === 'aukeratu' ? (js.length ? js.length + ' juego' + (js.length === 1 ? '' : 's') + ': ' + js.map(function(g){ return E.BYID[g].ic; }).join(' ') : '<span class="noc">elige al menos un juego</span>') : 'los ' + E.TX_JOKOAK.length + ' juegos, al azar') +
       ' · ' + (t.gaiak.length ? 'temas: ' + t.gaiak.map(function(g){ return '<span class="tx-tp' + (falta.indexOf(g) >= 0 ? ' off' : '') + '">' + esc(txTagLbl(g)) + '</span>'; }).join(' ') : 'de todo') + '</p>' +
       (falta.length ? '<p class="tx-warn">⚠ Sin preguntas en los juegos elegidos: ' + falta.map(function(g){ return esc(txTagLbl(g)); }).join(', ') + '. Esos temas no saldrán.</p>' : '') +
       '<p class="tx-flt">Con los filtros de arriba: ' + esc(filterTxt()) + '.</p>';
@@ -1044,9 +1046,9 @@
   }
   function txClick(e){
     var t = UI.txap, a;
-    a = e.target.closest('[data-tx-modua]'); if (a){ t.modua = a.dataset.txModua; if (t.modua === 'aukeratu' && !t.jokoak.length) t.jokoak = E.JOKOAK.map(function(j){ return j.id; }); saveUi(); renderTxap(); return true; }
+    a = e.target.closest('[data-tx-modua]'); if (a){ t.modua = a.dataset.txModua; if (t.modua === 'aukeratu' && !txJokoak().length) t.jokoak = E.TX_JOKOAK.slice(); saveUi(); renderTxap(); return true; }
     a = e.target.closest('[data-tx-j]'); if (a){ var g = a.dataset.txJ, i = t.jokoak.indexOf(g); if (i >= 0) t.jokoak.splice(i, 1); else t.jokoak.push(g); saveUi(); renderTxap(); return true; }
-    a = e.target.closest('[data-tx-all]'); if (a){ t.jokoak = a.dataset.txAll === '1' ? E.JOKOAK.map(function(j){ return j.id; }) : []; saveUi(); renderTxap(); return true; }
+    a = e.target.closest('[data-tx-all]'); if (a){ t.jokoak = a.dataset.txAll === '1' ? E.TX_JOKOAK.slice() : []; saveUi(); renderTxap(); return true; }
     a = e.target.closest('[data-tx-maila]'); if (a){ var m = a.dataset.txMaila; t.maila = /^\d$/.test(m) ? +m : m; saveUi(); renderTxap(); return true; }
     a = e.target.closest('[data-tx-denbora]'); if (a){ t.denbora = +a.dataset.txDenbora || 0; saveUi(); renderTxap(); return true; }
     a = e.target.closest('[data-tx-t]'); if (a){ var tg = a.dataset.txT, k = t.gaiak.indexOf(tg); if (k >= 0) t.gaiak.splice(k, 1); else t.gaiak.push(tg); saveUi(); renderTxap(); var b2 = document.querySelector('[data-tx-t="' + tg + '"]'); if (b2) b2.focus({ preventScroll:true }); return true; }

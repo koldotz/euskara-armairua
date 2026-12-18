@@ -55,8 +55,10 @@
    Txapeldun (la macro partida): E.txapelduna({ jokoak, maila, n, gaiak }) → { plan,
    falta, jokoak }. maila es 0|1|2, 'nahasia' o 'goraka' (por tercios); gaiak son
    temas (k:caso, c:tipo de palabra, t:tiempo, f:marco del auxiliar) que se reparten
-   por turnos, cada uno en un juego que tenga preguntas de ese tema (en las ruedas,
-   al menos 40 palabras). E.txGaiak(gaiak) → { tema: [juegos] }.
+   por turnos, cada uno en un juego que tenga preguntas de ese tema.
+   E.txGaiak(gaiak) → { tema: [juegos] }. Las tres ruedas de letras (Hizkiak,
+   Hizki-aukerak, Azalpenak) no entran: 20–21 letras por prueba hacen la partida
+   muy lenta. E.TX_JOKOAK = los juegos que sí entran.
 
    El progreso es una lista de comprobación para preparar el examen, sin puntos ni
    insignias: cada elemento (caso, tiempo, marco del auxiliar, persona, destreza de
@@ -1487,24 +1489,25 @@
     // Cada prueba es [juego, nivel, foco]. Con temas, cada prueba trabaja uno (por turnos, barajados) en un juego elegido que
     // tenga preguntas de ese tema; si en su nivel no hay, se busca en el nivel más cercano. Sin temas, juegos al azar
     // sin repetir el anterior. → { plan, falta: temas sin ningún juego, jokoak: juegos con preguntas }
-    var HZ_OSO = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
+    // Las ruedas de letras no entran, aunque vengan en cfg.jokoak: cada una son 20–21 preguntas y frenan la partida.
+    var TX_KANPO = { hizkiak:1, hizkiaukerak:1, azalpenak:1 };
+    var TX_JOKOAK = JOKOAK.map(function(j){ return j.id; }).filter(function(id){ return !TX_KANPO[id]; });
     function txapLv(cfg, i, n){ var m = cfg.maila; if (m === 'nahasia') return Math.floor(rnd() * 3); if (m === 'goraka') return Math.min(2, Math.floor(i * 3 / Math.max(1, n))); return +m || 0; }
     // ¿tiene el juego preguntas de ese tema en ese nivel? (con los filtros de ahora; se guarda hasta que cambian)
-    // una rueda con foco necesita bastantes palabras de ese tema (al menos 8 letras): se piden 40
     function txBadu(g, lv, tag){
       var k = 'tx:' + g + ':' + lv + ':' + (tag || '') + ':' + F.maila + ':' + F.iturria;
-      if (!(k in CACHE)) CACHE[k] = !tag ? zenbat(g, lv) > 0 : HZ_OSO[g] ? pool(g, lv).filter(function(sd){ return seedHas(sd, tag); }).length >= 40 : pool(g, lv).some(function(sd){ return seedHas(sd, tag); });
+      if (!(k in CACHE)) CACHE[k] = !tag ? zenbat(g, lv) > 0 : pool(g, lv).some(function(sd){ return seedHas(sd, tag); });
       return CACHE[k];
     }
     // los juegos que tienen preguntas de cada tema, en algún nivel: { tag: [juegos] }
     function txGaiak(tags){
       var out = {};
-      tags.forEach(function(t){ out[t] = JOKOAK.map(function(j){ return j.id; }).filter(function(g){ return [0, 1, 2].some(function(lv){ return txBadu(g, lv, t); }); }); });
+      tags.forEach(function(t){ out[t] = TX_JOKOAK.filter(function(g){ return [0, 1, 2].some(function(lv){ return txBadu(g, lv, t); }); }); });
       return out;
     }
     function txapelduna(cfg){
       cfg = cfg || {};
-      var ids = (cfg.jokoak && cfg.jokoak.length ? cfg.jokoak : JOKOAK.map(function(j){ return j.id; })).filter(function(id){ return BYID[id]; });
+      var ids = (cfg.jokoak && cfg.jokoak.length ? cfg.jokoak : TX_JOKOAK).filter(function(id){ return BYID[id] && !TX_KANPO[id]; });
       var n = Math.max(1, Math.min(60, +cfg.n || 15)), gaiak = shuffle(cfg.gaiak || []), plan = [], falta = [], prev = null;
       var lvsOf = function(lv){ return lv === 0 ? [0, 1, 2] : lv === 1 ? [1, 0, 2] : [2, 1, 0]; }, badu = txBadu;
       var hasGames = ids.filter(function(g){ return [0, 1, 2].some(function(lv){ return badu(g, lv, null); }); });
@@ -1515,7 +1518,6 @@
         for (var a = 0; a < tries.length && !pickd; a++){
           var c = hasGames.filter(function(g){ return badu(g, tries[a], tag); });
           if (c.length > 1 && prev) c = c.filter(function(g){ return g !== prev; });
-          if (c.length > 2){ var c2 = c.filter(function(g){ return !HZ_OSO[g] || rnd() < 0.5; }); if (c2.length) c = c2; }     // las ruedas (21 letras) salen menos
           if (c.length) pickd = [pick(c), tries[a]];
         }
         if (!pickd) continue;
@@ -1526,7 +1528,7 @@
     }
 
     return {
-      D:D, JOKOAK:JOKOAK, BYID:BYID, OR_EL:OR_EL, HB_EL:HB_EL, HB_KAT:HB_KAT, HB_ZER:HB_ZER, hbEs:hbEs, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
+      D:D, JOKOAK:JOKOAK, BYID:BYID, OR_EL:OR_EL, HB_EL:HB_EL, HB_KAT:HB_KAT, HB_ZER:HB_ZER, hbEs:hbEs, TX_JOKOAK:TX_JOKOAK, KAS:KAS, KAS_ORD:KAS_ORD, FAM:FAM, ROLE:ROLE, TENS:TENS, EREMU:EREMU, FR_LBL:FR_LBL, ZENB_LBL:ZENB_LBL, TENSE:TENSE,
       iragazi:function(f){ if (f){ if (f.maila) F.maila = f.maila; if (f.iturria) F.iturria = f.iturria; } CACHE = {}; return { maila:F.maila, iturria:F.iturria }; },
       iragazkiak:function(){ return { maila:F.maila, iturria:F.iturria }; },
       egoeraModua:egoeraModua,

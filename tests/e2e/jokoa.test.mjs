@@ -359,12 +359,16 @@ export default async function(t){
   t.ok(txBtn && tx0.tab && tx0.view && tx0.segs >= 3 && tx0.kas >= 15 && tx0.cat >= 5 && tx0.den === 6 && tx0.range && /pruebas/.test(tx0.sum),
     'Txapeldun: pestaña propia (y botón junto al examen de prueba) con juegos al azar o elegidos, dificultad, número de pruebas, tiempo y temas: ' + tx0.kas + ' casos, ' + tx0.cat + ' tipos de palabra y 6 tiempos verbales');
   await p.ev(`(function(){ var q = function(s){ return document.querySelector(s); };
-    q('[data-tx-modua="aukeratu"]').click(); q('[data-tx-all="0"]').click();
+    q('[data-tx-modua="aukeratu"]').click();
+    window.__txG = { n: document.querySelectorAll('#txap .tx-g').length, gurp: ['hizkiak', 'hizkiaukerak', 'azalpenak'].some(function(g){ return !!q('[data-tx-j="' + g + '"]'); }), help: /ruedas de letras[^.]*no entran/.test(q('#txap').textContent) };
+    q('[data-tx-all="0"]').click();
     ['zuhaitza', 'adarra', 'sailkatu', 'osatu'].forEach(function(g){ q('[data-tx-j="' + g + '"]').click(); });
     q('[data-tx-maila="1"]').click(); q('[data-tx-denbora="5"]').click();
     var r = q('#txN'); r.value = 6; r.dispatchEvent(new Event('input', { bubbles:true }));
     q('[data-tx-t="k:non"]').click(); q('[data-tx-t="k:nora"]').click(); })()`); await p.sleep(100);
   const txc = JSON.parse(await p.ev(`JSON.stringify(JSON.parse(localStorage.getItem('armairua-jokoa-ui')).txap)`));
+  const txGs = JSON.parse(await p.ev(`JSON.stringify(window.__txG)`));
+  t.ok(txGs.n === 16 && !txGs.gurp && txGs.help, 'Txapeldun: para elegir salen 16 juegos, sin las tres ruedas de letras, y la página dice por qué' + (txGs.n === 16 ? '' : ' — ' + txGs.n));
   if (shots) { await p.shot(path.join(shots, 'txapeldun.png')); await p.ev(`document.querySelector('#txap .tx-f.tx-wide:last-of-type').scrollIntoView({ block:'start' })`); await p.sleep(80); await p.shot(path.join(shots, 'txapeldun-temas.png')); }
   await p.ev(`document.querySelector('[data-tx="hasi"]').click()`); await p.sleep(300);
   const tx1 = JSON.parse(await p.ev(`(function(){ var G = JOKOA_UI.G(); return JSON.stringify({ play: !document.getElementById('play').hidden, n: G.plan.length,

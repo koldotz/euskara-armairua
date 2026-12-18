@@ -490,8 +490,14 @@ export default async function(t){
       else if (!temak(qq).has(tg)) txBad.push(j + '/' + lv + '/' + tg + ': la pregunta no lleva el tema'); });
   }));
   t.ok(!txBad.length, `Txapeldun: con un tema, cada una de las ${txN} preguntas (en los 5 modos de dificultad) sale de un juego que lo tiene y lo lleva` + (txBad.length ? ' — ' + txBad.slice(0, 3).join(' | ') : ''));
-  const txG = E.txapelduna({ n: 12, maila: 1, jokoak: ['lotu', 'sailkatu', 'hizkiak'] }).plan;
-  t.ok(txG.length === 12 && txG.every(p => ['lotu', 'sailkatu', 'hizkiak'].includes(p[0]) && p[1] === 1) && txG.every((p, i) => !i || p[0] !== txG[i - 1][0]), 'Txapeldun: solo los juegos elegidos, en su nivel, y nunca el mismo dos veces seguidas');
+  const txG = E.txapelduna({ n: 12, maila: 1, jokoak: ['lotu', 'sailkatu', 'bikoteak'] }).plan;
+  t.ok(txG.length === 12 && txG.every(p => ['lotu', 'sailkatu', 'bikoteak'].includes(p[0]) && p[1] === 1) && txG.every((p, i) => !i || p[0] !== txG[i - 1][0]), 'Txapeldun: solo los juegos elegidos, en su nivel, y nunca el mismo dos veces seguidas');
+  // las ruedas de letras no entran en Txapeldun (cada una son 20–21 preguntas): ni al azar, ni con temas, ni pedidas a mano
+  const GURP = ['hizkiak', 'hizkiaukerak', 'azalpenak'];
+  const txRu = [E.txapelduna({ n: 40, maila: 'nahasia' }), E.txapelduna({ n: 40, maila: 2, gaiak: ['c:iz', 'c:ad', 'k:nork', 'c:zenb'] }), E.txapelduna({ n: 10, jokoak: ['hizkiak', 'azalpenak', 'lotu'] })];
+  t.ok(E.TX_JOKOAK.length === E.JOKOAK.length - 3 && !E.TX_JOKOAK.some(g => GURP.includes(g)) && txRu.every(r => r.plan.length && r.plan.every(p => !GURP.includes(p[0]))) && txRu[2].plan.every(p => p[0] === 'lotu') &&
+    Object.values(TG).every(js => !js.some(g => GURP.includes(g))) && E.txapelduna({ n: 5, jokoak: ['hizkiaukerak'] }).plan.length === 0,
+    'Txapeldun sin las ruedas de letras (Hizkiak, Hizki-aukerak, Azalpenak): ni al azar, ni con temas, ni pedidas a mano; ' + E.TX_JOKOAK.length + ' juegos');
   const txUp = E.txapelduna({ n: 9, maila: 'goraka' }).plan.map(p => p[1]).join('');
   t.ok(txUp === '000111222', 'Txapeldun «goraka» sube de Erraza a Zaila por tercios (' + txUp + ')');
   t.ok(E.txapelduna({ n: 5, gaiak: ['k:non', 'zz:ezer'] }).falta.join() === 'zz:ezer', 'Txapeldun avisa de los temas que ningún juego tiene');
