@@ -82,7 +82,7 @@
     { id:'puzzlea', eu:'Neurona-puzzlea', es:'monta la frase pieza a pieza', ic:'🧠', berria:1, mailak:['Ordena las piezas', 'Forma y orden', 'Con piezas que sobran'] },
     { id:'lokuzioak', eu:'Lokuzioak', es:'barre egin, zain egon: pieza, auxiliar y caso', ic:'🧩', berria:1, mailak:['Gurpila: la pieza que falta', 'Laguntzailea: el auxiliar que piden', 'Kasua: el caso del complemento'] },
     { id:'hizkiak', eu:'Hizkiak', es:'la rueda de letras', ic:'🔤', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
-    { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎯', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
+    { id:'hizkiaukerak', eu:'Hizki-aukerak', es:'la rueda de letras con 4 opciones', ic:'🎡', berria:1, mailak:['Palabras y números', 'Con formas declinadas', 'Todo, y más «contiene»'] },
     { id:'azalpenak', eu:'Azalpenak', es:'la rueda de definiciones (EEH)', ic:'📖', berria:1, mailak:['Empieza por la letra', 'A veces «contiene»', 'Más «contiene»'] },
     { id:'orduak', eu:'Ordu Asmatu', es:'adivina la hora', ic:'🕐', berria:1, mailak:['Zer ordu da? · el reloj', 'Zer ordutan? · en la frase', 'Idatzi · escribe la hora'] },
     { id:'sinonimoak', eu:'Hitz bikiak', es:'sinónimos: elige la buena', ic:'🤝', berria:1, mailak:['Con el castellano', 'Solo en euskera, con trampa', 'Escribe el sinónimo'] },

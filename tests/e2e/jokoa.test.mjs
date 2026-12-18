@@ -7,7 +7,8 @@
 // el tiempo es opcional. Ordu Asmatu: el reloj, la hora digital y lo que falta al
 // escribir (la parte del día). Hitz bikiak, Alderantziz y Bikoteak: la pareja con
 // la definición del EEH (o el aviso ⚠ de Claude), el signo = / ↔ al acertar y las
-// dos palabras de más. Con JK_SHOTS=<carpeta> guarda capturas.
+// dos palabras de más. El dado de la cabecera: rueda 5 s entre los iconos de los 19
+// juegos y abre el que sale. Con JK_SHOTS=<carpeta> guarda capturas.
 import path from 'path';
 
 const ANSWER = `function(ok){
@@ -67,6 +68,26 @@ export default async function(t){
   t.ok(grid.sin === 0 && !grid.vacios.length, 'cada nivel dice cuántas preguntas tiene y ninguno está vacío con A1–A2 y todas las fuentes' + (grid.vacios.length ? ' — vacíos: ' + grid.vacios.join(', ') : ''));
   t.ok(await p.ev(`!document.querySelector('.jc').textContent.match(/XP|racha|insignia/i) && !document.body.textContent.match(/\\bXP\\b|🔥|insignias? ganad/i)`), 'sin XP, rachas ni insignias en la página');
   if (shots) await p.shot(path.join(shots, 'jokoak.png'));
+
+  // ── el dado de la cabecera
+  let dd = null;
+  for (let i = 0; i < 50 && !(dd && dd.ready); i++) { dd = JSON.parse(await p.ev(`JSON.stringify(JOKOA_UI.dado())`)); if (!dd.ready) await p.sleep(200); }
+  const ddv = JSON.parse(await p.ev(`(function(){ var E = JOKOA_UI.E(), b = document.getElementById('dado'), r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), f = el && el.closest('.dado-f');
+    return JSON.stringify({ ids: E.JOKOAK.map(function(j){ return j.id; }), ic: f ? f.textContent : null, want: E.BYID[JOKOA_UI.dado().g].ic, eu: E.BYID[JOKOA_UI.dado().g].eu, sides: [].slice.call(document.querySelectorAll('.dado-f')).filter(function(x){ return x !== f && x.textContent; }).length,
+      cap: document.getElementById('dadoC').textContent, lbl: b.getAttribute('aria-label'), lead: document.querySelectorAll('.wrap > header p.lead').length, htxt: (function(){ var h = document.querySelector('.wrap > header').cloneNode(true); h.querySelector('#dado').remove(); return h.textContent.replace(/\\s+/g, ' ').trim(); })(),
+      a1: !!document.querySelector('footer a[href="a1.html#jokoa"]') }); })()`));
+  t.ok(dd.ready && dd.ms >= 4900 && dd.ms <= 6500 && dd.ikusiak.length === ddv.ids.length && new Set(dd.ikusiak).size === ddv.ids.length && dd.ikusiak[dd.ikusiak.length - 1] === dd.g,
+    'el dado rueda ' + (dd.ms / 1000).toFixed(1) + ' s y por delante pasan los ' + ddv.ids.length + ' iconos de los juegos, una vez cada uno; el último es el que sale (' + dd.g + ')');
+  t.ok(ddv.ic === ddv.want && !ddv.sides && ddv.cap === ddv.eu && ddv.lbl.indexOf(ddv.eu) >= 0, 'al pararse, la cara de delante (la que se toca) es la del juego que ha salido, ' + ddv.want + ' ' + ddv.eu + ', con su nombre al lado; los lados, en blanco');
+  t.ok(!ddv.lead && ddv.htxt === 'Tresnak · jokoak Jokoa · orokorra ' + ddv.eu && ddv.a1, 'la cabecera ya no tiene la descripción: solo el título y el dado; el enlace a A1 · Jokoa pasa al pie');
+  if (shots) await p.shot(path.join(shots, 'dadoa.png'));
+  await p.ev(`document.getElementById('dado').click()`); await p.sleep(250);
+  const ddh = JSON.parse(await p.ev(`JSON.stringify({ h: location.hash, play: !document.getElementById('play').hidden, g: JOKOA_UI.G() && JOKOA_UI.G().g })`));
+  t.ok(new RegExp('^#j-' + dd.g + '-[012]$').test(ddh.h) && ddh.play && ddh.g === dd.g, 'al tocar el dado se abre ese juego (' + ddh.h + ')');
+  await p.ev(`location.hash = 'jokoak'`); await p.sleep(250);
+  const dd2 = JSON.parse(await p.ev(`JSON.stringify(JOKOA_UI.dado())`));
+  await p.ev(`document.getElementById('dado').click()`); await p.sleep(100);
+  t.ok(!dd2.ready && dd2.g !== dd.g && /^#?jokoak$/.test(await p.ev(`location.hash`)), 'al volver de la partida el dado rueda otra vez (y no repite el juego), y mientras rueda tocarlo no hace nada');
 
   // ── todos los juegos y niveles: bien y mal
   const fails = [], slow = [];
@@ -401,10 +422,10 @@ export default async function(t){
   const m = await t.tab({ width:320, height:700, mobile:true });
   await m.go(t.base + '/jokoa.html', 1500);
   const over = [];
-  for (const h of ['j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'j-orduak-0', 'j-orduak-1', 'j-orduak-2', 'j-sinonimoak-0', 'j-antonimoak-2', 'j-bikoteak-2', 'prestaketa', 'txapeldun']) {
+  for (const h of ['jokoak', 'j-zuhaitza-2', 'j-adarra-2', 'j-puzzlea-2', 'j-lotu-1', 'j-zein-2', 'j-ordena-2', 'j-lokuzioak-0', 'j-lokuzioak-2', 'j-hizkiak-2', 'j-hizkiaukerak-2', 'j-azalpenak-2', 'j-orduak-0', 'j-orduak-1', 'j-orduak-2', 'j-sinonimoak-0', 'j-antonimoak-2', 'j-bikoteak-2', 'prestaketa', 'txapeldun']) {
     await m.ev(`location.hash = '${h}'`); await m.sleep(250);
     if (h === 'txapeldun') await m.ev(`(function(){ var b = document.querySelector('[data-tx-modua="aukeratu"]'); if (b) b.click(); })()`);
-    if (h !== 'prestaketa' && h !== 'txapeldun') { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
+    if (/^j-/.test(h)) { await m.ev(`(${ANSWER})(false)`); await m.sleep(100); }
     const o = await m.ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
     if (o > 0) over.push(h + ' +' + o + 'px');
     if (/hizki|azalpen|bikote/.test(h)) {     // el resumen con todas las explicaciones abiertas
@@ -413,7 +434,7 @@ export default async function(t){
       if (o2 > 0) over.push(h + ' (explicaciones abiertas) +' + o2 + 'px');
     }
   }
-  t.ok(!over.length, 'a 320 px, ni el árbol, ni el puzzle, ni el anillo de Lokuzioak, ni las dos ruedas ni Bikoteak con sus explicaciones abiertas, ni la lista se salen de la pantalla' + (over.length ? ' — ' + over.join(', ') : ''));
+  t.ok(!over.length, 'a 320 px, ni el dado, ni el árbol, ni el puzzle, ni el anillo de Lokuzioak, ni las dos ruedas ni Bikoteak con sus explicaciones abiertas, ni la lista se salen de la pantalla' + (over.length ? ' — ' + over.join(', ') : ''));
   {
     await m.ev(`location.hash = 'jokoak'`); await m.sleep(150); await m.ev(`location.hash = 'j-hizkiak-1'`); await m.sleep(250);
     const fit = JSON.parse(await m.ev(`(function(){ var w = document.querySelector('#q .hz-wheel').getBoundingClientRect(), ls = [...document.querySelectorAll('#q .hz-l')].map(function(b){ return b.getBoundingClientRect(); }); return JSON.stringify({ w: w.width, out: ls.filter(function(r){ return r.left < 0 || r.right > document.documentElement.clientWidth; }).length, n: ls.length }); })()`));

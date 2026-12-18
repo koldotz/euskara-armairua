@@ -59,7 +59,7 @@ euskara-armairua/
 ├── bilduma.html    # Hiztegia Mingaina · Euskara bilduma: todos los materiales en una estantería (integrada desde su artifact)
 ├── lan-mahaia.html (+ lan-mahaia/)  # Tresnak · mesa de trabajo: catálogo de todos los ejercicios; Aisa, Ostalaritza y Mintzamena se hacen aquí
 ├── lan-mahaia-udazkena.html  # Tresnak · Lan-mahaia, pestaña Udazkena: fichas de clase de otoño y Arian A1
-├── jokoa.html      # Tresnak · Jokoa orokorra: 19 juegos (tres ruedas de letras, una con definiciones del EEH y la pista «🧠 Análisis»; Ordu Asmatu, para decir la hora; Hitz bikiak, Alderantziz y Bikoteak, de sinónimos y antónimos con parejas del EEH), la lista de preparación del examen y 🏆 Txapeldun, la macro partida que se programa (juegos, dificultad, número de pruebas, tiempo y temas: casos, tipos de palabra, tiempos verbales)
+├── jokoa.html      # Tresnak · Jokoa orokorra: en la cabecera, un dado que rueda 5 s entre los iconos de los juegos y abre el que sale; 19 juegos (tres ruedas de letras, una con definiciones del EEH y la pista «🧠 Análisis»; Ordu Asmatu, para decir la hora; Hitz bikiak, Alderantziz y Bikoteak, de sinónimos y antónimos con parejas del EEH), la lista de preparación del examen y 🏆 Txapeldun, la macro partida que se programa (juegos, dificultad, número de pruebas, tiempo y temas: casos, tipos de palabra, tiempos verbales)
 ├── .nojekyll       # Evita el procesado de Jekyll en GitHub Pages
 └── README.md
 ```

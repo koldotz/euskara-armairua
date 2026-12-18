@@ -38,6 +38,27 @@ h1{font-size:clamp(28px,4vw,38px)} h2{font-size:21px} h3{font-size:15px;margin:0
 p{margin:0}
 .lead{color:var(--muted);max-width:72ch;margin-top:6px}
 .eyebrow{font:600 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* el dado de la cabecera: rueda 5 s entre los iconos de todos los juegos y abre el que sale (armairua-jokoa.js · dadoBota) */
+.dado-w{margin-top:6px}
+.dado-st{position:relative;width:min(100%,420px);height:128px;perspective:700px;perspective-origin:30% 35%}
+.dado{position:absolute;left:0;bottom:18px;width:84px;height:84px;padding:0;margin:0;border:0;background:none;color:inherit;-webkit-appearance:none;appearance:none;border-radius:16px;transform-style:preserve-3d;cursor:default}
+.dado.ready{cursor:pointer}
+.dado:focus-visible{outline:2px solid var(--sea);outline-offset:8px}
+.dado-tl,.dado-k{position:absolute;inset:0;transform-style:preserve-3d}
+.dado-tl{transform:rotateX(-14deg) rotateY(18deg)}
+.dado-f{position:absolute;inset:0;display:grid;place-items:center;border-radius:15px;background:linear-gradient(150deg,#FDFBF6,#E4DBC9);box-shadow:inset 0 0 0 1.5px rgba(70,58,35,.22),inset 0 -8px 14px rgba(70,58,35,.12);-webkit-backface-visibility:hidden;backface-visibility:hidden;font:44px/1 var(--f-ui);color:#171B18}
+.dado-f i{font-style:normal;display:block;transform:rotate(var(--r,0deg))}
+.dado-f[data-f="0"]{transform:translateZ(42px)}
+.dado-f[data-f="1"]{transform:rotateY(180deg) translateZ(42px)}
+.dado-f[data-f="2"]{transform:rotateY(90deg) translateZ(42px)}
+.dado-f[data-f="3"]{transform:rotateY(-90deg) translateZ(42px)}
+.dado-f[data-f="4"]{transform:rotateX(90deg) translateZ(42px)}
+.dado-f[data-f="5"]{transform:rotateX(-90deg) translateZ(42px)}
+.dado-in{position:absolute;inset:3px;background:#D6CCB7}
+.dado-in-x{transform:rotateY(90deg)} .dado-in-y{transform:rotateX(90deg)}
+.dado-sh{position:absolute;left:-4px;bottom:8px;width:92px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.4),rgba(0,0,0,0));pointer-events:none}
+.dado-c{position:absolute;left:108px;right:0;bottom:18px;height:84px;display:flex;align-items:center;margin:0;font:600 19px/1.25 var(--f-display);color:var(--ink);opacity:0;transition:opacity .35s;pointer-events:none}
+.dado-c.on{opacity:1}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:20px 0 14px;border-bottom:1px solid var(--line)}
 nav.tabs a{padding:9px 13px;border:1px solid transparent;border-bottom:none;border-radius:var(--r) var(--r) 0 0;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:-1px}
 nav.tabs a[aria-current="page"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
@@ -535,8 +556,19 @@ body.playing nav.tabs{margin-top:0}
   <header>
     <div class="eyebrow">Tresnak · jokoak</div>
     <h1>Jokoa · orokorra</h1>
-    <p class="lead">Los juegos de armairua (sin los de oído) con todas sus fuentes: Mintzamena, Ostalaritza, las frases de los documentos de Hitz-motorra y el Hiztegia. Hay además juegos nuevos: cinco con Hitz-motorra, Kasuen zuhaitza y Buruko neurona, Lokuzioak (barre egin, zain egon: la pieza, el auxiliar y el caso que piden) y tres ruedas de letras: Hizkiak (palabras, verbos, números y formas declinadas), Hizki-aukerak (con cuatro opciones) y Azalpenak, con la definición en euskera de Egungo Euskararen Hiztegia y una pista más fácil. Y Ordu Asmatu, para decir la hora: el reloj, la forma que pide cada frase real (también en cifras: 07:30ean) y la hora digital con la parte del día. Para el vocabulario, tres juegos de sinónimos y antónimos: Hitz bikiak (elige el sinónimo), Alderantziz (elige el contrario) y Bikoteak (empareja cada palabra con su sinónimo o su contrario), con las parejas de Egungo Euskararen Hiztegia. No hay puntos ni insignias: la lista de preparación te dice qué casos, tiempos, campos y fuentes dominas ya para el examen.</p>
-    <p class="lead">Los juegos del curso siguen en su sitio, en <a href="a1.html#jokoa">A1 · Jokoa</a>.</p>
+    <div class="dado-w">
+      <div class="dado-st">
+        <span class="dado-sh" id="dadoSh" aria-hidden="true"></span>
+        <button type="button" class="dado" id="dado" aria-disabled="true" aria-label="Dadoa · el dado de los juegos">
+          <span class="dado-tl" id="dadoTl"><span class="dado-k" id="dadoK">
+            <span class="dado-in"></span><span class="dado-in dado-in-x"></span><span class="dado-in dado-in-y"></span>
+            <span class="dado-f" data-f="0"><i>🎲</i></span><span class="dado-f" data-f="1"><i></i></span><span class="dado-f" data-f="2"><i></i></span>
+            <span class="dado-f" data-f="3"><i></i></span><span class="dado-f" data-f="4"><i></i></span><span class="dado-f" data-f="5"><i></i></span>
+          </span></span>
+        </button>
+        <p class="dado-c" id="dadoC" aria-live="polite"></p>
+      </div>
+    </div>
   </header>
   <nav class="tabs" aria-label="Vistas">
     <a href="#jokoak" data-v="jokoak">Jokoak · juegos</a>
@@ -570,6 +602,7 @@ body.playing nav.tabs{margin-top:0}
   </section>
 
   <footer>
+    <span>Los juegos del curso siguen en su sitio, en <a href="a1.html#jokoa">A1 · Jokoa</a>.</span>
     <span>Fuentes: Mintzamena (Gobierno Vasco · UZEI 2015), con frases y traducciones del libro; Ostalaritza (HABE · Elhuyar 2005), con diálogos y glosario; frases sueltas de los documentos de Hitz-motorra (exámenes, fichas del euskaltegi, HABE, Aisa), con la página de cada una; palabras del Hiztegia · Bakarka (traducción y campos ⚠ Claude). Las traducciones de Claude llevan el aviso ⚠.</span>
     <span>Lokuzioak: las lokuzioak y su auxiliar salen del Hiztegia · Bakarka; las frases reales, de las fuentes de arriba. Donde no hay frases reales, y para el caso que pide cada verbo, las frases son de Claude y llevan el aviso «⚠ frase de Claude» (tabla en tools/jokoa/lokuzioak.mjs).</span>
     <span>Generado por el motor de armairua (⚠ Claude): el análisis por piezas, las formas declinadas, las variantes con error, los distractores, los campos y las escenas. Los casos, sus familias y sus explicaciones son los de Kasuen zuhaitza; los auxiliares y las capas, los de Buruko neurona. El banco se monta con tools/jokoa/eraiki.mjs.</span>

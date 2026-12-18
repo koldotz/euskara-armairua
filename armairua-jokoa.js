@@ -24,6 +24,9 @@
      del banco. Bikoteak usa el tablero de Lotu con las dos columnas en euskera,
      la pista = / ↔ en el nivel 1 y dos palabras de más en el 2; al acertar una
      pareja, sus casillas enseñan el signo (data-rel).
+   · La cabecera es un dado (dadoBota): rueda 5 s entre los iconos de los 19
+     juegos, cada uno pasa una vez por delante, y se para en uno al azar con
+     preguntas; tocarlo abre ese juego. Vuelve a rodar al dejar una partida.
    · Txapeldun (#txapeldun, renderTxap): el creador de macro partidas. Juegos al
      azar entre todos o elegidos, dificultad (fija, mezclada o de menos a más),
      número de pruebas, tiempo total y temas (casos, tipos de palabra, tiempos
@@ -77,11 +80,13 @@
     document.addEventListener('change', onChange);
     document.addEventListener('input', onInput);
     window.addEventListener('hashchange', route);
+    var dd = $('dado'); if (dd) dd.addEventListener('click', dadoKlik);
     route();
   }
 
-  // ── navegación por hash: #jokoak · #prestaketa · #j-<juego>-<nivel>
-  function route(){
+  // ── navegación por hash: #jokoak · #prestaketa · #j-<juego>-<nivel>; fuera de las partidas, el dado rueda (dadoIkusi)
+  function route(){ ibilbidea(); dadoIkusi(); }
+  function ibilbidea(){
     var h = location.hash.replace(/^#/, '');
     var m = /^j-([a-z]+)-([012])$/.exec(h);
     var v = h === 'prestaketa' || h === 'txapeldun' ? h : 'jokoak', vt = h === 'saioa' && G && (G.txap || G.wasTxap) ? 'txapeldun' : v;     // una partida de Txapeldun deja marcada su pestaña
@@ -138,6 +143,110 @@
       }
       if (i < cells.length) countT = setTimeout(step, 0);
     })();
+  }
+
+  // ── el dado de la cabecera: 5 s rodando entre los iconos de todos los juegos (cada uno pasa por delante una vez) y se
+  // para en uno al azar que tenga preguntas con los filtros de ahora; tocarlo abre ese juego en el primer nivel con
+  // preguntas. Entra por la derecha botando y rodando hacia la izquierda, y se para junto al nombre del juego. Cada
+  // vuelta es un cuarto de giro alrededor del eje X o Y de la pantalla: entra la cara de abajo o la de la derecha, que
+  // con la inclinación (se ven arriba y la izquierda) no se ven; su icono se pone mientras está oculta, girado para que
+  // llegue derecho. Vuelve a rodar al volver de una partida. Con «reducir movimiento», no gira: cambia el icono en su
+  // sitio durante los mismos 5 s.
+  var DADO = { g:null, ready:false, ikusiak:[], ezkutuan:true, last:null, tok:0, anims:[], raf:0, t:null, t0:0, ms:0 };
+  var DADO_MS = 5000;
+  function m3(a, b){ var r = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) for (var k = 0; k < 3; k++) r[i][j] += a[i][k] * b[k][j]; return r; }
+  function m3v(a, v){ return [0, 1, 2].map(function(i){ return a[i][0] * v[0] + a[i][1] * v[1] + a[i][2] * v[2]; }); }
+  function rotX(d){ var c = Math.round(Math.cos(d * Math.PI / 180)), s = Math.round(Math.sin(d * Math.PI / 180)); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+  function rotY(d){ var c = Math.round(Math.cos(d * Math.PI / 180)), s = Math.round(Math.sin(d * Math.PI / 180)); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; }
+  var DF = [rotY(0), rotY(180), rotY(90), rotY(-90), rotX(90), rotX(-90)];     // data-f 0–5: delante, detrás, derecha, izquierda, arriba, abajo (como en el CSS)
+  function m3d(R){ return 'matrix3d(' + [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1].map(function(x){ return x || 0; }).join(',') + ')'; }
+  function dadoAurre(R){ for (var f = 0; f < 6; f++) if (m3v(m3(R, DF[f]), [0, 0, 1])[2] === 1) return f; return 0; }
+  // el giro del icono (0, 90, 180 o 270) para que la cara f, delante con la orientación R, se lea derecha
+  function dadoZuzen(R, f){
+    var M = m3(R, DF[f]), a = m3v(M, [1, 0, 0]), b = m3v(M, [0, 1, 0]);
+    for (var k = 0; k < 4; k++){ var s = [0, 1, 0, -1][k], c = [1, 0, -1, 0][k]; if (s * a[0] - c * b[0] === 0 && s * a[1] - c * b[1] === -1) return k * 90; }
+    return 0;
+  }
+  function dadoMaila(id){ for (var lv = 0; lv < 3; lv++) if (E.zenbat(id, lv) > 0) return lv; return -1; }
+  function dadoGelditu(){
+    DADO.tok++;
+    DADO.anims.forEach(function(a){ try { a.cancel(); } catch (e){} }); DADO.anims = [];
+    if (DADO.raf) cancelAnimationFrame(DADO.raf); DADO.raf = 0;
+    clearTimeout(DADO.t);
+  }
+  function dadoBota(){
+    var btn = $('dado'), K = $('dadoK'), st = btn && btn.parentNode; if (!btn || !K || !E) return;
+    dadoGelditu();
+    var tok = DADO.tok, ids = E.JOKOAK.map(function(j){ return j.id; });
+    var cand = shuffle(ids.filter(function(id){ return id !== DADO.last; })), g = null;
+    for (var i = 0; i < cand.length && !g; i++) if (dadoMaila(cand[i]) >= 0) g = cand[i];
+    g = g || cand[0] || ids[0];
+    var order = shuffle(ids.filter(function(id){ return id !== g; })).concat([g]);
+    DADO.g = g; DADO.last = g; DADO.ready = false; DADO.ikusiak = []; DADO.ms = 0; DADO.t0 = performance.now();
+    btn.classList.remove('ready'); btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('aria-label', 'Dadoa · rodando entre los ' + ids.length + ' juegos');
+    $('dadoC').textContent = ''; $('dadoC').classList.remove('on');
+    var F = btn.querySelectorAll('.dado-f'), ic = function(id){ return E.BYID[id].ic; };
+    var jarri = function(f, id, rot){ var el = F[f].firstChild; el.textContent = id ? ic(id) : ''; el.style.setProperty('--r', (rot || 0) + 'deg'); };
+    var lasai = !btn.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // el calendario: N - 1 vueltas, cada vez más lentas (≈140 ms → ≈570 ms), que suman 5 s
+    var N = order.length, w = [], sum = 0;
+    for (i = 1; i < N; i++){ var x = (i - 1) / Math.max(1, N - 2); w.push(1 + 3.2 * Math.pow(x, 2.2)); sum += w[w.length - 1]; }
+    var tt = [0]; w.forEach(function(v){ tt.push(tt[tt.length - 1] + v * DADO_MS / sum); });
+    var aldaketak = [];      // [cuándo, cara, juego, giro]
+    var R = rotX(0), Rs = [R];
+    for (f = 0; f < 6; f++) jarri(f, '', 0);
+    jarri(0, order[0], 0); DADO.ikusiak.push(order[0]);
+    if (lasai){
+      for (i = 1; i < N; i++) aldaketak.push([tt[i - 1] + (tt[i] - tt[i - 1]) / 2, 0, order[i], 0]);
+    } else {
+      // las caras que se ven al empezar (arriba e izquierda), con otros iconos; las demás se llenan al entrar
+      var vis = shuffle(ids.filter(function(id){ return id !== g && id !== order[0]; }));
+      jarri(3, vis[0], 0); jarri(4, vis[1], 0);
+      for (i = 1; i < N; i++){
+        R = m3(Math.random() < 0.6 ? rotY(-90) : rotX(90), R); Rs.push(R);
+        var f = dadoAurre(R);
+        aldaketak.push([i === 1 ? 0 : (tt[i - 2] + tt[i - 1]) / 2, f, order[i], dadoZuzen(R, f)]);     // a mitad de la vuelta anterior: oculta
+      }
+      var kf = Rs.map(function(M, k){ return { transform:m3d(M), offset:tt[k] / DADO_MS, easing:k === N - 2 ? 'cubic-bezier(.2,.75,.3,1)' : 'cubic-bezier(.42,0,.58,1)' }; });
+      DADO.anims.push(K.animate(kf, { duration:DADO_MS, fill:'forwards' }));
+      // el salto: entra por la derecha botando cada vez menos y se para a la izquierda, junto al nombre
+      var X = Math.max(0, st.clientWidth - 92), hop = [[0, 1, -44], [.13, .7, 0], [.25, .5, -28], [.38, .34, 0], [.5, .23, -16], [.62, .14, 0], [.72, .08, -8], [.82, .03, 0], [.9, .01, -3], [1, 0, 0]];
+      DADO.anims.push(btn.animate(hop.map(function(h){ return { transform:'translate3d(' + (h[1] * X).toFixed(1) + 'px,' + h[2] + 'px,0)', offset:h[0], easing:h[2] ? 'cubic-bezier(.3,0,.7,1)' : 'cubic-bezier(.3,0,.6,1)' }; }), { duration:DADO_MS, fill:'forwards' }));
+      DADO.anims.push($('dadoSh').animate(hop.map(function(h){ var k = 1 + h[2] / 80; return { transform:'translateX(' + (h[1] * X).toFixed(1) + 'px) scale(' + k.toFixed(2) + ')', opacity:k.toFixed(2), offset:h[0] }; }), { duration:DADO_MS, fill:'forwards' }));
+    }
+    DADO.aldaketak = aldaketak;
+    var egin = function(upTo){ while (aldaketak.length && aldaketak[0][0] <= upTo){ var a = aldaketak.shift(); jarri(a[1], a[2], a[3]); DADO.ikusiak.push(a[2]); } };
+    (function tick(){
+      if (tok !== DADO.tok) return;
+      var t = DADO.anims[0] && DADO.anims[0].currentTime != null ? DADO.anims[0].currentTime : performance.now() - DADO.t0;
+      egin(t);
+      if (t >= DADO_MS) return amaitu();
+      DADO.raf = requestAnimationFrame(tick);
+    })();
+    DADO.t = setTimeout(function(){ if (tok === DADO.tok && !DADO.ready) amaitu(); }, DADO_MS + 400);     // con la pestaña oculta no hay fotogramas
+    function amaitu(){
+      if (tok !== DADO.tok || DADO.ready) return;
+      egin(Infinity);
+      var fr = lasai ? 0 : dadoAurre(Rs[Rs.length - 1]);
+      for (var k = 0; k < 6; k++) if (k !== fr) jarri(k, '', 0);           // las caras de los lados, en blanco: solo cuenta la de delante
+      jarri(fr, g, lasai ? 0 : dadoZuzen(Rs[Rs.length - 1], fr));
+      DADO.ready = true; DADO.ms = Math.round(performance.now() - DADO.t0);
+      var j = E.BYID[g];
+      btn.classList.add('ready'); btn.removeAttribute('aria-disabled');
+      btn.setAttribute('aria-label', 'Dadoa: ' + j.eu + ' (' + j.es + '). Toca para jugar');
+      $('dadoC').textContent = j.eu; $('dadoC').classList.add('on');
+    }
+  }
+  function dadoKlik(){
+    if (!DADO.ready || !DADO.g) return;
+    var lv = dadoMaila(DADO.g);
+    if (lv < 0){ dadoBota(); return; }      // con los filtros de ahora ya no tiene preguntas: otra tirada
+    location.hash = 'j-' + DADO.g + '-' + lv;
+  }
+  // al dejar una partida, otra tirada; mientras se juega, el dado (en la cabecera, oculta) se para
+  function dadoIkusi(){
+    if (document.body.classList.contains('playing')){ if (!DADO.ezkutuan){ DADO.ezkutuan = true; dadoGelditu(); } return; }
+    if (DADO.ezkutuan){ DADO.ezkutuan = false; dadoBota(); }
   }
 
   // ── partida
@@ -1009,7 +1118,7 @@
         (t.modua === 'aukeratu' ? '<div class="tx-games">' + txJokoakOso().map(function(j){ var on = t.jokoak.indexOf(j.id) >= 0; return '<button type="button" class="tx-g" data-tx-j="' + j.id + '" aria-pressed="' + on + '"><span class="tx-gi" aria-hidden="true">' + j.ic + '</span><b>' + esc(j.eu) + '</b><small>' + esc(j.es) + '</small></button>'; }).join('') + '</div>' +
           '<div class="tx-row"><button type="button" class="btn small" data-tx-all="1">Todos</button><button type="button" class="btn small" data-tx-all="0">Ninguno</button></div>'
           : '<p class="tx-help">Cada prueba sale de uno de los ' + E.TX_JOKOAK.length + ' juegos, sin repetir el anterior.</p>') +
-        '<p class="tx-help">Las ruedas de letras (🔤 Hizkiak, 🎯 Hizki-aukerak y 📖 Azalpenak) no entran: cada una son 20 o 21 preguntas y hacen la partida muy lenta. Se juegan aparte, en Jokoak.</p></fieldset>' +
+        '<p class="tx-help">Las ruedas de letras (🔤 Hizkiak, 🎡 Hizki-aukerak y 📖 Azalpenak) no entran: cada una son 20 o 21 preguntas y hacen la partida muy lenta. Se juegan aparte, en Jokoak.</p></fieldset>' +
       '<fieldset class="tx-f"><legend>2 · Zailtasuna · dificultad</legend>' + seg('tx-maila', TX_MAILA, t.maila) + '</fieldset>' +
       '<fieldset class="tx-f"><legend>3 · Probak · pruebas</legend><div class="tx-n"><input type="range" id="txN" min="5" max="40" step="1" value="' + t.n + '" aria-label="Número de pruebas"><output id="txNo" for="txN">' + t.n + '</output> pruebas</div></fieldset>' +
       '<fieldset class="tx-f"><legend>4 · Denbora · tiempo total</legend>' + seg('tx-denbora', TX_DENB, t.denbora) + '</fieldset>' +
@@ -1132,5 +1241,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // las anclas que entiende la página (para la prueba de enlaces)
   window.ARMAIRUA_HASH_OK = function(h){ var m = /^j-([a-z]+)-[012]$/.exec(h); return h === 'jokoak' || h === 'prestaketa' || h === 'txapeldun' || !!(m && E && E.BYID[m[1]]); };
-  window.JOKOA_UI = { G:function(){ return G; }, E:function(){ return E; } };
+  window.JOKOA_UI = { G:function(){ return G; }, E:function(){ return E; }, dado:function(){ return { g:DADO.g, ready:DADO.ready, ikusiak:DADO.ikusiak.slice(), ms:DADO.ms }; } };
 })();

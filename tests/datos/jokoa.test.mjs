@@ -94,6 +94,8 @@ export default async function(t){
   E.iragazi({ maila: 'B1', iturria: 'denak' });
   const empty = E.JOKOAK.flatMap(j => [0, 1, 2].filter(lv => !E.zenbat(j.id, lv)).map(lv => j.id + lv));
   t.ok(E.JOKOAK.length === 19 && !empty.length, 'con todas las fuentes, los 19 juegos tienen preguntas en sus tres niveles' + (empty.length ? ' — vacíos: ' + empty.join(', ') : ''));
+  const ics = E.JOKOAK.map(j => j.ic);
+  t.ok(new Set(ics).size === ics.length, 'cada juego tiene su propio icono (el dado de la cabecera abre el juego por su icono)' + (new Set(ics).size === ics.length ? '' : ' — ' + ics.filter((x, i) => ics.indexOf(x) !== i).join(' ')));
   t.ok(!probs.length, `${n} preguntas de todos los juegos, niveles y filtros: opciones sin repetir y la respuesta buena aceptada` + (probs.length ? ' — ' + [...new Set(probs)].slice(0, 4).join(' | ') : ''));
   t.ok(slow === 0, 'cada pregunta se monta en menos de 20 ms (sin análisis en el navegador)');
   const ks = new Set(E._pool('sailkatu', 0).map(s => s.k));
