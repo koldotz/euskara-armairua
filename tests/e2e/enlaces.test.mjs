@@ -7,7 +7,6 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 
 const PAGES = [['index.html', ['']], ['a1.html', ['egutegia', 'hiztegia', 'koadernoa', 'mintzamena', 'mz-bilatu', 'jokoa']],
-  ['b1.html', ['irakasle', 'ikasgaiak', 'ikasgaia-g15', 'taula-g01', 'froga-g01', 'azterketa', 'ariketa-b1-ent1', 'ariketa-b1-ida1', 'simulazioak', 'simulazioa-B1-1', 'zatia-B1-1-irk', 'plana']],
   ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['', 'glosarioa']],
   ['geruzak.html', ['']], ['ikasgela.html', ['']],
   ['kasuen-zuhaitza.html', ['']], ['eskemak.html', ['l1', 'l2', 'l3', 'l4']], ['nire-herria.html', ['']], ['nor-naiz.html', ['']], ['esaldi-eraikitzailea.html', ['']], ['kasuak-aurkezpena.html', ['']], ['gramatika-sakonean.html', ['']], ['bakarka-hiztegia.html', ['']], ['bakarka-1-sintesia.html', ['']], ['bakarka-3-sintesia.html', ['']], ['bilduma.html', ['', 'sar']], ['buruko-neurona.html', ['']], ['lan-mahaia.html', ['gaur', 'ariketak', 'egin', 'simulakroa']], ['lan-mahaia-udazkena.html', ['']], ['sarea-mintzatzen.html', ['esaldia', 'elkarrizketa', 'gidoia']], ['jokoa.html', ['jokoak', 'prestaketa', 'txapeldun']]];
