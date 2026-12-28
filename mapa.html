@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Euskara Armairua — Nire mapa: lo que ya sabes, concepto a concepto (casos, verbo, temas de Geruzak, palabras y situaciones de Mintzamena), coloreado con lo que guardan Jokoa, Lan-mahaia, Sarea mintzatzen, el plan y las tarjetas.">
+<meta name="theme-color" content="#171B18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<title>Nire mapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Nire mapa: el progreso de todas las herramientas, concepto a concepto.
+   Cinco colores con significado (los mismos en toda la página):
+   asentado = verde mar lleno · practicando = oro · visto = verde suave · se resiste = óxido · sin empezar = gris. */
+:root{
+  --ground:#EDEEEA; --surface:#F8F9F6; --surface-2:#E4E7E0; --ink:#171B18; --ink-2:#3E453F; --muted:#636A61; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42;
+  --on-sea:#F8F9F6;
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:4px; --topbar:66px; --shadow:0 1px 2px rgba(23,27,24,.06), 0 8px 24px -14px rgba(23,27,24,.28);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#949B91; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --on-sea:#0F1A16;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#949B91; --line:#2E342E; --line-strong:#414840;
+  --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620; --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --on-sea:#0F1A16;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7); color-scheme:dark }
+*{box-sizing:border-box; min-width:0}
+body{background:var(--ground); color:var(--ink); font:16px/1.55 var(--f-body); margin:0; overflow-x:clip}
+button,.btn,.lbl,.eyebrow,nav{font-family:var(--f-ui)}
+a{color:var(--sea); text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--sea); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+.wrap{max-width:1240px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:26px 64px}
+h1,h2,h3{font-family:var(--f-display); font-weight:600; margin:0; line-height:1.15; text-wrap:balance}
+h1{font-size:clamp(30px,4vw,42px)}
+p{margin:0}
+.eyebrow{font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px}
+.lead{color:var(--ink-2); max-width:72ch; margin-top:8px}
+
+/* barra superior (la misma que en las demás páginas) */
+.hub{position:sticky; top:0; z-index:80; background:var(--surface); border-bottom:1px solid var(--line-strong)}
+.hub .in{max-width:1400px; margin:0 auto; padding:0 22px; display:flex; align-items:center; gap:16px; min-height:var(--topbar)}
+.hub .brand{display:flex; flex-direction:column; justify-content:center; gap:1px; padding-right:20px; border-right:1px solid var(--line); flex:none}
+.hub .brand a{display:flex; align-items:center; gap:6px; text-decoration:none; color:inherit}
+.hub .brand .home{font-family:var(--f-mono); color:var(--muted); font-size:15px}
+.hub .brand b{font-family:var(--f-display); font-size:18px; font-weight:700; letter-spacing:-.01em}
+.hub .brand b em{font-style:normal; color:var(--iron)}
+.hub .brand span{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted)}
+.hub .ctx{flex:none; display:flex; align-items:center; gap:8px; font-family:var(--f-ui); font-size:14.5px; font-weight:600; color:var(--ink-2)}
+.hub .spacer{flex:1}
+.hub .who{flex:none; display:flex; align-items:center; gap:8px; background:none; border:1px solid var(--line); border-radius:var(--r); padding:6px 11px; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--ink-2)}
+.hub .who:hover{border-color:var(--line-strong); background:var(--surface-2)}
+.hub .who .dot{width:7px; height:7px; border-radius:50%; background:var(--line-strong); flex:none}
+.hub .who[data-state="cloud"] .dot{background:var(--ok)}
+.hub .who .nm{font-weight:600; color:var(--ink)}
+.hub .who .st{font-family:var(--f-mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+.hub .who .stack{display:flex; flex-direction:column; align-items:flex-start; line-height:1.25}
+@media (max-width:860px){:root{--topbar:56px} .hub .in{gap:10px; padding:0 14px} .hub .brand span,.hub .ctx,.hub .who .st{display:none}}
+
+/* resumen */
+.sum{margin:22px 0 8px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:16px}
+.sbar{display:flex; height:16px; border-radius:3px; overflow:hidden; background:var(--surface-2)}
+.sbar i{display:block; height:100%}
+.legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.legend button{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 12px; border-radius:22px; border:1px solid var(--line-strong); background:var(--ground); color:var(--ink); font-size:14px; cursor:pointer}
+.legend button b{font-family:var(--f-display); font-size:19px; font-weight:600}
+.legend button .sw{width:14px; height:14px; border-radius:3px; flex:none}
+.legend button[aria-pressed="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+.legend .hint{font-family:var(--f-ui); font-size:13px; color:var(--muted); align-self:center}
+.empty{margin-top:12px; font-family:var(--f-ui); font-size:14.5px; color:var(--ink-2); background:var(--gold-soft); border-radius:4px; padding:10px 12px}
+.empty button{font:inherit; font-weight:600; color:var(--sea); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+
+/* colores de los estados */
+.e-finkatu{--bg:var(--sea); --fg:var(--on-sea); --bd:var(--sea)}
+.e-lantzen{--bg:var(--gold-soft); --fg:var(--ink); --bd:var(--gold)}
+.e-ikusi{--bg:var(--sea-soft); --fg:var(--ink); --bd:var(--sea-soft)}
+.e-zail{--bg:var(--iron-soft); --fg:var(--ink); --bd:var(--iron)}
+.e-hasi{--bg:var(--surface); --fg:var(--muted); --bd:var(--line)}
+.sw.e-finkatu,.sbar .e-finkatu{background:var(--sea)} .sw.e-lantzen,.sbar .e-lantzen{background:var(--gold)} .sw.e-ikusi,.sbar .e-ikusi{background:#9CC9B6} .sw.e-zail,.sbar .e-zail{background:var(--iron)} .sw.e-hasi,.sbar .e-hasi{background:var(--line-strong)}
+
+/* mapa */
+.lay{display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:22px; align-items:start; margin-top:18px}
+@media (max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
+.loading{font-family:var(--f-ui); color:var(--muted)}
+.tl{margin-bottom:30px}
+.tl > header{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:12px}
+.tl h2{font-size:26px}
+.tl h2 small{font-family:var(--f-ui); font-size:14px; font-weight:400; color:var(--muted); margin-left:6px}
+.tl .cnt{font-family:var(--f-ui); font-size:13px; color:var(--muted); margin-left:auto}
+.tl .cnt b{color:var(--ink)}
+.az{margin-bottom:12px}
+.az h3{font-family:var(--f-ui); font-size:14px; font-weight:600; color:var(--ink-2); margin-bottom:6px}
+.tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px}
+.k{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 8px; align-items:start; text-align:left; min-height:56px; padding:8px 10px; border-radius:5px; border:1px solid var(--bd); background:var(--bg); color:var(--fg); cursor:pointer; font-family:var(--f-ui); transition:opacity .15s, transform .15s}
+.k:hover{transform:translateY(-1px)}
+.k b{font-size:14px; font-weight:600; line-height:1.25; overflow-wrap:anywhere}
+.k span{grid-column:1; font-size:12.5px; line-height:1.3; opacity:.85; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.k i{grid-row:1; grid-column:2; font-style:normal; font-size:12.5px; font-weight:600; white-space:nowrap}
+.k.e-zail b{color:var(--iron)}
+.k[aria-current="true"]{box-shadow:0 0 0 2px var(--ground), 0 0 0 4px var(--ink)}
+.k.dim{opacity:.22}
+
+/* ficha del concepto */
+.det{position:sticky; top:calc(var(--topbar) + 14px); background:var(--surface); border:1px solid var(--line-strong); border-radius:6px; padding:16px; box-shadow:var(--shadow)}
+.det .x{float:right; min-width:44px; min-height:44px; margin:-10px -10px 0 0; border:0; background:none; color:var(--muted); font-size:22px; cursor:pointer}
+.det h3{font-size:24px}
+.det .es{color:var(--ink-2); margin-top:2px}
+.det .chip{display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-family:var(--f-ui); font-size:13.5px; font-weight:600; padding:4px 10px; border-radius:20px; background:var(--bg); color:var(--fg); border:1px solid var(--bd)}
+.det ul{margin:12px 0 0; padding-left:1.1em; font-size:15px; display:grid; gap:6px}
+.det .none{margin-top:12px; font-size:15px; color:var(--muted)}
+.det .go{display:inline-flex; align-items:center; min-height:44px; margin-top:14px; padding:8px 14px; border-radius:var(--r); background:var(--sea); color:var(--on-sea); font-family:var(--f-ui); font-size:14.5px; font-weight:600; text-decoration:none}
+.det .idle{font-family:var(--f-ui); font-size:14.5px; color:var(--muted)}
+.det .idle b{color:var(--ink)}
+@media (max-width:980px){
+  .det{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:90; max-height:62vh; overflow:auto; border-radius:12px 12px 0 0; padding:16px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px))}
+  .det.off{display:none}
+}
+
+.how{margin-top:20px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:12px 16px; font-size:15.5px}
+.how summary{font-family:var(--f-ui); font-weight:600; cursor:pointer; min-height:32px}
+.how ul{margin:10px 0 0; padding-left:1.2em; display:grid; gap:6px}
+.how p{margin-top:10px; color:var(--ink-2)}
+
+/* perfil */
+.gate{position:fixed; inset:0; z-index:200; background:rgba(12,15,12,.62); display:grid; place-items:center; padding:22px}
+.gate[hidden]{display:none}
+.gate .gbox{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r); box-shadow:var(--shadow); padding:30px 30px 24px; max-width:440px; width:100%}
+.gate h2{font-size:28px; margin-bottom:4px} .gate h2 em{font-style:normal; color:var(--iron)}
+.gate .lede{font-family:var(--f-ui); font-size:14.5px; color:var(--ink-2); margin-top:10px}
+.gate form{display:flex; gap:8px; margin-top:18px}
+.gate input{flex:1; min-width:0; font-family:var(--f-ui); font-size:16px; padding:9px 12px; border:1px solid var(--line-strong); border-radius:var(--r); background:var(--ground); color:var(--ink)}
+.gate input:focus{outline:2px solid var(--sea); outline-offset:1px; border-color:var(--sea)}
+.gate button[type="submit"]{font-family:var(--f-ui); font-size:14px; font-weight:600; padding:9px 18px; cursor:pointer; border:1px solid var(--sea); border-radius:var(--r); background:var(--sea); color:#fff}
+.gate .fine{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+.gate .later{display:inline-block; margin-top:12px; background:none; border:0; padding:0; cursor:pointer; font-family:var(--f-ui); font-size:13px; color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="hub"><div class="in">
+  <div class="brand"><a href="index.html#tresnak" title="Tresnak · Armairura itzuli"><span class="home" aria-hidden="true">‹</span><b>Euskara <em>armairua</em></b></a><span>Tresnak · Nire bidea</span></div>
+  <div class="ctx"><i>🗺️</i>Nire mapa</div>
+  <div class="spacer"></div>
+  <button type="button" class="who" id="who" data-state="local" aria-label="Perfil"><span class="dot"></span><span class="stack"><b class="nm">Sin perfil</b><span class="st">Solo en este navegador</span></span></button>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Nire bidea · mi camino</div>
+    <h1>Nire mapa · lo que ya sabes</h1>
+    <p class="lead">Cada casilla es un concepto que armairua ya enseña: los casos, el verbo, los temas de Geruzak, las palabras y las situaciones de Mintzamena. El color sale de lo que has hecho en Jokoa, Lan-mahaia, Sarea mintzatzen, el plan, las tarjetas del A1 y Mintzamena. Aquí no hay que hacer nada: el mapa se colorea solo. Toca una casilla para ver de dónde sale su color y dónde practicarla.</p>
+  </header>
+
+  <section class="sum" aria-label="Resumen">
+    <div class="sbar" id="sbar" role="img" aria-label="Reparto de los conceptos por estado"></div>
+    <div class="legend" id="legend"></div>
+    <p class="empty" id="empty" hidden>Todavía no hay progreso guardado en este navegador. Si tienes perfil, <button type="button" id="emptyWho">entra con tu nombre y tu PIN</button> y el mapa se llenará con lo que has hecho en tus otros dispositivos. Si no, empieza por cualquier herramienta: lo que hagas aparecerá aquí.</p>
+  </section>
+
+  <div class="lay">
+    <main id="map" aria-label="Mapa de conceptos"><p class="loading">Cargando el mapa…</p></main>
+    <aside class="det off" id="det" aria-live="polite" aria-label="Ficha del concepto">
+      <p class="idle" id="detIdle">Toca una casilla para ver <b>de dónde sale su color</b> y <b>dónde practicarla</b>.</p>
+      <div id="detBody" hidden></div>
+    </aside>
+  </div>
+
+  <details class="how">
+    <summary>Cómo se colorea cada casilla</summary>
+    <ul>
+      <li><b>Finkatua · asentado</b>: al menos 5 respuestas con un 80 % bien (la misma regla que la lista de preparación de Jokoa) y sin fallos pendientes; en los temas de palabras, el 80 % de las palabras asentadas.</li>
+      <li><b>Lantzen · practicando</b>: ya hay respuestas, ejercicios o palabras trabajadas, pero todavía no llega a asentado.</li>
+      <li><b>Ikusia · visto</b>: solo se ha leído la teoría (la tarea de teoría del plan marcada como hecha).</li>
+      <li><b>Zaila · se resiste</b>: fallos acumulados que siguen pendientes (2 o más en la cuenta compartida de Sarea mintzatzen, Lan-mahaia y Jokoa), menos de la mitad bien en 4 respuestas o más, o muchas palabras difíciles en un tema.</li>
+      <li><b>Hasi gabe · sin empezar</b>: todavía no hay nada registrado.</li>
+    </ul>
+    <p>El mapa solo lee lo que ya guardan las herramientas y no guarda nada propio. Viaja con tu perfil porque viaja todo lo que lee. Lo que se hace fuera de armairua (los libros, la web de Arian A1) no cuenta. ⚠ Claude: las reglas de color y el tema de Geruzak al que va cada caso.</p>
+  </details>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="eyebrow">Euskara armairua</div>
+    <h2 id="gateTitle">Nor <em>zara</em>?</h2>
+    <p class="lede">Tu nombre es la etiqueta de tu progreso; se comparte con A1 y A2.</p>
+    <form id="gateForm"><input id="gateName" type="text" autocomplete="off" placeholder="Maialen" maxlength="40" required aria-label="Tu nombre"><button type="submit">Sartu</button></form>
+    <p class="fine">No hay contraseña: solo una etiqueta para el progreso guardado.</p>
+    <button type="button" class="later" id="gateLater">Ahora no</button>
+  </div>
+</div>
+
+<script src="armairua-pisuak.js"></script>
+<script src="armairua-jokoa-data.js"></script>
+<script src="armairua-orduak.js"></script>
+<script src="armairua-jokoa-motorra.js"></script>
+<script src="armairua-a1-plan.js"></script>
+<script src="armairua-a1-data.js"></script>
+<script src="armairua-a1-mintzamena-data.js"></script>
+<script src="armairua-mapa.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  var E = null, KAT = null, R = null, FILTER = null, SEL = null, BYID = {};
+  try { if (window.JOKOA_MOTORRA && window.JOKOA_DATA) E = JOKOA_MOTORRA.sortu(JOKOA_DATA); } catch (e) { E = null; }
+  var EG = {}; MAPA.EGOERAK.forEach(function(e){ EG[e.id] = e; });
+
+  function sources(){
+    var pis = read('euskara-pisuak') || {}, old = read('euskara-lanmahaia-pisuak');
+    if ((!pis.g || !Object.keys(pis.g).length) && old && typeof old === 'object') pis.g = old;   // pesos de Lan-mahaia aún sin pasar a la cuenta común
+    var z = null; try { z = E ? E.zerrenda(read('euskara-jokoa-orokorra')) : null; } catch (e) { z = null; }
+    return {
+      jokoa: z,
+      pisuak: pis,
+      lanmahaia: KAT ? { items: KAT.items, done: read('euskara-lanmahaia-eginak') || {} } : null,
+      plana: window.A1_PLAN ? { P: window.A1_PLAN, done: (read('euskara-28-v1') || {}).done || {} } : null,
+      hiztegia: window.A1_DATA ? { D: window.A1_DATA, st: read('hitzen-kutxa-v1') || {} } : null,
+      mintzamena: window.A1_MINTZAMENA ? { M: window.A1_MINTZAMENA, done: (read('mintzamena-a1-v1') || {}).done || {} } : null
+    };
+  }
+
+  function legend(){
+    var L = R.laburpena, tot = R.guztira || 1;
+    $('sbar').innerHTML = MAPA.EGOERAK.map(function(e){ return L[e.id] ? '<i class="e-' + e.id + '" style="width:' + (100 * L[e.id] / tot) + '%" title="' + esc(e.eu + ' · ' + e.es + ': ' + L[e.id]) + '"></i>' : ''; }).join('');
+    $('sbar').setAttribute('aria-label', 'Reparto de los ' + R.guztira + ' conceptos: ' + MAPA.EGOERAK.map(function(e){ return L[e.id] + ' ' + e.es; }).join(', '));
+    $('legend').innerHTML = MAPA.EGOERAK.map(function(e){
+      return '<button type="button" data-f="' + e.id + '" aria-pressed="' + (FILTER === e.id) + '"><span class="sw e-' + e.id + '"></span><b>' + L[e.id] + '</b>' + esc(e.eu) + ' · ' + esc(e.es) + '</button>';
+    }).join('') + '<span class="hint">' + R.guztira + ' conceptos · toca un estado para resaltarlo</span>';
+    $('empty').hidden = !R.hutsik;
+  }
+
+  function tile(k){
+    BYID[k.id] = k;
+    var dim = FILTER && FILTER !== k.egoera ? ' dim' : '';
+    return '<button type="button" class="k e-' + k.egoera + dim + '" data-id="' + esc(k.id) + '"' + (SEL === k.id ? ' aria-current="true"' : '') +
+      ' aria-label="' + esc(k.eu + (k.es ? ', ' + k.es : '') + ': ' + EG[k.egoera].es) + '"><b>' + esc(k.eu) + '</b><i>' + esc(k.lab) + '</i>' + (k.es ? '<span>' + esc(k.es) + '</span>' : '') + '</button>';
+  }
+
+  function map(){
+    BYID = {};
+    $('map').innerHTML = R.taldeak.map(function(t){
+      var c = t.laburpena;
+      return '<section class="tl" id="tl-' + t.id + '"><header><h2>' + esc(t.eu) + '<small>' + esc(t.es) + '</small></h2><span class="cnt"><b>' + c.finkatu + '</b> asentados · <b>' + c.lantzen + '</b> practicando' + (c.zail ? ' · <b>' + c.zail + '</b> se resisten' : '') + '</span></header>' +
+        t.azpi.map(function(a){ return '<div class="az"><h3>' + esc(a.eu) + '</h3><div class="tiles">' + a.kontzeptuak.map(tile).join('') + '</div></div>'; }).join('') + '</section>';
+    }).join('') + (E ? '' : '<p class="loading">No se han podido cargar los datos de Jokoa: faltan los casos, el verbo, la frase y los campos de palabras.</p>') +
+      (KAT ? '' : '<p class="loading" id="noKat">Sin el catálogo de Lan-mahaia (¿sin conexión?): los temas de Geruzak y Mintzamena no cuentan sus ejercicios.</p>');
+  }
+
+  var GO = [[/^kasuen-zuhaitza/, 'Ver el caso en Kasuen zuhaitza'], [/^jokoa\.html#prestaketa/, 'Practicar en Jokoa · Prestaketa'], [/^geruzak/, 'Leerlo en Geruzak'],
+    [/^a1\.html#hiztegia/, 'Repasar en Hiztegia A1'], [/^hitz-motorra/, 'Ver las palabras en Hitz-motorra'], [/^a1\.html#mz-/, 'Abrir la situación en Mintzamena']];
+  function detail(){
+    var k = SEL && BYID[SEL], body = $('detBody');
+    $('det').classList.toggle('off', !k);
+    $('detIdle').hidden = !!k; body.hidden = !k;
+    if (!k) { body.innerHTML = ''; return; }
+    var go = ''; GO.forEach(function(g){ if (!go && k.lotura && g[0].test(k.lotura)) go = g[1]; });
+    body.innerHTML = '<button type="button" class="x" id="detX" aria-label="Cerrar la ficha">×</button><h3>' + esc(k.eu) + '</h3>' + (k.es ? '<p class="es">' + esc(k.es) + '</p>' : '') +
+      '<span class="chip e-' + k.egoera + '">' + esc(EG[k.egoera].eu + ' · ' + EG[k.egoera].es) + '</span>' +
+      (k.iturriak.length ? '<ul>' + k.iturriak.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="none">Todavía no hay nada registrado de este concepto.</p>') +
+      (k.lotura ? '<a class="go" href="' + esc(k.lotura) + '">' + esc(go || 'Practicarlo') + ' ›</a>' : '');
+  }
+
+  function render(){ R = MAPA.kalkulatu(sources()); legend(); map(); detail(); }
+
+  $('legend').addEventListener('click', function(e){ var b = e.target.closest('button[data-f]'); if (!b) return; FILTER = FILTER === b.dataset.f ? null : b.dataset.f; legend(); map(); });
+  $('map').addEventListener('click', function(e){ var b = e.target.closest('.k'); if (!b) return; SEL = SEL === b.dataset.id ? null : b.dataset.id; map(); detail(); });
+  $('det').addEventListener('click', function(e){ if (e.target.id === 'detX'){ var was = SEL; SEL = null; map(); detail(); var t = was && document.querySelector('.k[data-id="' + was.replace(/"/g, '') + '"]'); if (t) t.focus(); } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && SEL && $('gate').hidden){ SEL = null; map(); detail(); } });
+  $('emptyWho').addEventListener('click', function(){ $('who').click(); });
+  window.addEventListener('storage', function(){ if (R) render(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && R) render(); });
+
+  render();
+  fetch('lan-mahaia/katalogoa.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(k){ KAT = k; render(); }).catch(function(){ if (R) map(); });
+})();
+</script>
+
+<script>
+/* ── perfil (compartido con A1/A2) ── */
+window.HUB=(function(){var NAMEK='euskara-izena',COL='aurrerapena',db=null,izena='';
+  function emit(){var c=document.getElementById('who');if(c){c.querySelector('.nm').textContent=izena||'Sin perfil';c.querySelector('.st').textContent=izena?'Zure profila':'Toca para crear tu perfil';c.setAttribute('data-state',izena&&db?'cloud':'local');}}
+  function save(n){izena=n;try{localStorage.setItem(NAMEK,n);}catch(e){}emit();if(db)db.doc(COL+'/profila').set({izena:n,t:Date.now()})['catch'](function(){});}
+  function open(){var g=document.getElementById('gate');if(!g)return;g.hidden=false;var i=document.getElementById('gateName');i.value=izena||'';setTimeout(function(){i.focus();i.select();},30);}
+  function close(){var g=document.getElementById('gate');if(g)g.hidden=true;}
+  try{izena=localStorage.getItem(NAMEK)||'';}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    emit();
+    var f=document.getElementById('gateForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('gateName').value.trim();if(v){save(v);close();}});
+    var l=document.getElementById('gateLater');if(l)l.addEventListener('click',close);
+    var c=document.getElementById('who');if(c)c.addEventListener('click',open);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+    if(window.claude&&typeof claude.use==='function'){claude.use('db').then(function(d){if(d){db=d;emit();}})['catch'](function(){});}
+  });
+  return {name:function(){return izena;}};
+})();
+</script>
+<script src="config.js"></script>
+<script src="armairua-cloud.js"></script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
-// Tresnak en cinco sitios: la portada enseña solo Ikasgela, Gramatika bilatu, Gramatika
-// sakonean, Lan-mahaia y Jokoa. Lan-mahaia lleva Udazkena como pestaña (dos ficheros con
+// Tresnak: la portada enseña una sola ventana con el organigrama (Gaur y cinco puertas:
+// Ulertu, Landu, Erabili, Hitzak y Nire bidea); las cinco herramientas transversales
+// (Ikasgela, Gramatika bilatu, Gramatika sakonean, Lan-mahaia y Jokoa) van destacadas en
+// sus puertas. Lan-mahaia lleva Udazkena como pestaña (dos ficheros con
 // la misma cabecera), Ikasgela lleva Taulak y Geruzak, y el glosario vive dentro de
 // Gramatika bilatu: pestaña propia, pista en el buscador, anclas #g-… y glosario.html
 // como redirección para los enlaces antiguos.
@@ -7,10 +9,28 @@ export default async function(t){
   const p = await t.tab({ width: 1280, height: 900 });
   const J = async expr => JSON.parse(await p.ev('JSON.stringify(' + expr + ')'));
 
-  // ── portada: cinco tarjetas ──
+  // ── portada: la ventana del organigrama ──
   await p.go(t.base + '/index.html', 1500);
-  const cards = await J(`[...document.querySelectorAll('#tresnak a.tool')].map(a => a.getAttribute('href'))`);
-  t.ok(cards.join() === 'ikasgela.html,gramatika.html,gramatika-sakonean.html,lan-mahaia.html,jokoa.html', 'Tresnak: cinco tarjetas en orden (' + cards.join(', ') + ')');
+  const org = await J(`(function(){
+    var doors = [...document.querySelectorAll('#tresnak .door')];
+    return { old: document.querySelectorAll('#tresnak a.tool').length,
+      doors: doors.map(d => d.id + ':' + d.querySelector('h4').firstChild.textContent.trim()),
+      feat: doors.map(d => [...d.querySelectorAll('a.ot.feat')].map(a => a.getAttribute('href')).join('+')),
+      gaur: [...document.querySelectorAll('#tresnak .gaur a')].map(a => a.getAttribute('href')),
+      links: [...document.querySelectorAll('#tresnak a.ot')].map(a => a.getAttribute('href')) };
+  })()`);
+  t.ok(!org.old && org.doors.join() === 'door-u:Ulertu,door-l:Landu,door-e:Erabili,door-h:Hitzak,door-n:Nire bidea', 'Tresnak: una ventana con cinco puertas en orden (' + org.doors.join(', ') + ')');
+  t.ok(org.feat[0] === 'ikasgela.html+gramatika.html+gramatika-sakonean.html' && org.feat[1] === 'lan-mahaia.html+jokoa.html', 'las cinco herramientas transversales van destacadas: Ikasgela, Gramatika bilatu y sakonean en Ulertu; Lan-mahaia y Jokoa en Landu');
+  t.ok(org.gaur.length === 4 && org.gaur.includes('mapa.html') && org.gaur.includes('lan-mahaia.html#gaur'), 'Gaur: cuatro entradas para hoy, con Nire mapa (' + org.gaur.join(', ') + ')');
+  t.ok(new Set(org.links).size === org.links.length && org.links.length >= 25, 'cada página sale una sola vez en las puertas (' + org.links.length + ')');
+  await p.ev(`document.querySelector('#org .org-q button[data-d="e"]').click()`);
+  const hl = await J(`({ on: [...document.querySelectorAll('#org .door.hl')].map(d => d.id), pressed: document.querySelector('#org .org-q button[data-d="e"]').getAttribute('aria-pressed') })`);
+  t.ok(hl.on.join() === 'door-e' && hl.pressed === 'true', '«Hablar o escribir» resalta la puerta Erabili');
+  await p.ev(`document.querySelector('#org .org-q button[data-d="e"]').click()`);
+  t.ok(await p.ev(`!document.querySelector('#org .door.hl')`), 'al volver a tocarla se quita el resaltado');
+  await p.ev(`document.getElementById('orgWho').click()`); await p.sleep(150);
+  t.ok(await p.ev(`!document.getElementById('gate').hidden`), '«Tu perfil» abre el diálogo del perfil');
+  await p.ev(`document.getElementById('gateLater').click()`);
   t.ok(await p.ev(`!document.querySelector('a[href^="glosario.html"], a[href="geruzak.html"], a[href="lan-mahaia-udazkena.html"]')`), 'la portada ya no enlaza Glosarioa, Geruzak ni Udazkena por separado');
 
   // ── Lan-mahaia: Udazkena es una pestaña ──

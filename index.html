@@ -242,13 +242,58 @@ footer b{color:var(--ink-2)}
   a.tool:hover{border-color:var(--sea); transform:translateY(-2px); box-shadow:var(--shadow)}
   a.tool.feat{border-color:var(--sea); background:linear-gradient(180deg,var(--sea-soft),transparent), var(--surface)}
   a.tool .ic{font-size:20px}
-  a.tool.jk-card .ic{font-size:46px; line-height:1}
   a.tool b{display:block; font-family:var(--f-display); font-size:17px; margin-top:6px}
   a.tool b em{font-style:normal; color:var(--sea)}
   a.tool span{display:block; font-family:var(--f-ui); font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.4}
-  /* Tresnak son cinco: las tres destacadas ocupan dos columnas y las filas salen completas (2+1+1 / 2+2; en tableta, de dos en dos) */
-  @media (min-width:560px){ #tresnak .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))} #tresnak a.tool.feat{grid-column:span 2} }
-  @media (min-width:1000px){ #tresnak .tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  /* Tresnak: una sola ventana con el organigrama. Arriba «Gaur» (por dónde empezar hoy) y debajo
+     cinco puertas por lo que quieres hacer, cada una con su color. Las páginas siguen donde estaban. */
+  .org{--c-u:#2D5F8B; --c-u-s:#DDE7F1; --c-l:var(--gold); --c-l-s:var(--gold-soft); --c-e:var(--iron); --c-e-s:var(--iron-soft); --c-h:#6A4C93; --c-h-s:#EAE2F3; --c-n:var(--sea); --c-n-s:var(--sea-soft);
+    border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .org{--c-u:#8DB6DE; --c-u-s:#1C2A38; --c-h:#B99BE0; --c-h-s:#2D2339; --gaur-bg:#1D4A3D} }
+  :root[data-theme="dark"] .org{--c-u:#8DB6DE; --c-u-s:#1C2A38; --c-h:#B99BE0; --c-h-s:#2D2339; --gaur-bg:#1D4A3D}
+  .org-bar{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; padding:16px 20px 14px; border-bottom:1px solid var(--line)}
+  .org-bar h3{font-size:clamp(22px,2.6vw,28px)}
+  .org-bar p{font-family:var(--f-ui); font-size:14px; color:var(--ink-2); flex:1 1 320px}
+  .org-q{display:flex; flex-wrap:wrap; gap:6px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--ground)}
+  .org-q span{font-family:var(--f-ui); font-size:13.5px; font-weight:600; color:var(--muted); align-self:center; margin-right:4px}
+  .org-q button{font-family:var(--f-ui); font-size:14px; min-height:40px; padding:6px 12px; border-radius:20px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer}
+  .org-q button:hover{border-color:var(--ink)}
+  .org-q button[aria-pressed="true"]{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+  .gaur{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 22px; align-items:center; padding:14px 20px; background:var(--gaur-bg,#1F5E4C); color:#F3F5F0}
+  .gaur h4{font-family:var(--f-display); font-size:30px; font-weight:700; line-height:1}
+  .gaur h4 small{display:block; font-family:var(--f-ui); font-size:12.5px; font-weight:500; opacity:.75; margin-top:4px}
+  .gaur ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:8px}
+  .gaur a{display:block; height:100%; padding:9px 12px; border-radius:6px; border:1px solid rgba(255,255,255,.22); color:inherit; text-decoration:none; font-family:var(--f-ui); font-size:13px; line-height:1.35}
+  .gaur a:hover{background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.5)}
+  .gaur a b{display:block; font-size:14.5px; margin-bottom:1px}
+  .gaur a b em{font-style:normal; font-size:11.5px; font-weight:600; padding:1px 6px; border-radius:3px; background:#F3F5F0; color:#1F5E4C; margin-left:4px; vertical-align:1px}
+  @media (max-width:640px){ .gaur{grid-template-columns:minmax(0,1fr)} }
+  .doors{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0}
+  @media (max-width:1100px){ .doors{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:760px){ .doors{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:520px){ .doors{grid-template-columns:minmax(0,1fr)} }
+  .door{padding:14px 14px 16px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transition:background .2s}
+  .door > header{border-top:4px solid var(--c); margin:-14px -14px 10px; padding:12px 14px 0}
+  .door h4{font-family:var(--f-display); font-size:23px; font-weight:600; line-height:1.1; color:var(--c)}
+  .door h4 small{display:block; font-family:var(--f-ui); font-size:13px; font-weight:500; color:var(--ink-2); margin-top:3px}
+  .door ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .door a.ot{display:block; padding:7px 9px 8px; border-radius:5px; border:1px solid transparent; text-decoration:none; color:var(--ink); font-family:var(--f-ui); font-size:12.5px; line-height:1.35}
+  .door a.ot:hover{border-color:var(--c); background:var(--c-s)}
+  .door a.ot b{display:block; font-size:14.5px; font-weight:600; color:var(--ink)}
+  .door a.ot span{display:block; color:var(--muted)}
+  .door a.ot.feat{background:var(--c-s)}
+  .door a.ot.feat:hover{border-color:var(--c)}
+  .door a.ot .tag,.door .tag{display:inline-block; font-size:11px; font-weight:600; padding:1px 5px; border-radius:3px; border:1px solid var(--line-strong); color:var(--muted); margin-left:4px; vertical-align:1px; white-space:nowrap}
+  .door a.ot .tag.nw,.door .tag.nw{border-color:var(--c); color:var(--c)}
+  .door .ext::after{content:" ↗"; color:var(--muted)}
+  .door button.ot{display:block; width:100%; text-align:left; font:inherit; padding:7px 9px 8px; border-radius:5px; border:1px dashed var(--line-strong); background:none; color:var(--ink); font-family:var(--f-ui); font-size:12.5px; line-height:1.35; cursor:pointer}
+  .door button.ot b{display:block; font-size:14.5px; font-weight:600}
+  .door button.ot span{display:block; color:var(--muted)}
+  .door.d-u{--c:var(--c-u); --c-s:var(--c-u-s)} .door.d-l{--c:var(--c-l); --c-s:var(--c-l-s)} .door.d-e{--c:var(--c-e); --c-s:var(--c-e-s)} .door.d-h{--c:var(--c-h); --c-s:var(--c-h-s)} .door.d-n{--c:var(--c-n); --c-s:var(--c-n-s)}
+  .door.hl{background:var(--c-s)}
+  .door{scroll-margin-top:70px}
+  .door.hl > header{border-top-width:7px}
+  .org-foot{font-family:var(--f-ui); font-size:13px; color:var(--muted); padding:10px 20px 12px; border-top:1px solid var(--line)}
   #fitxak,#tresnak{scroll-margin-top:84px}   /* que la barra fija no tape el título al llegar por #kasuak, #hiztegiak o #tresnak */
   /* fichas y materiales: un selector con dos grupos (árbol de los casos · vocabulario y libros) */
   .fx-k{--c:var(--sea); --cs:var(--sea-soft)}
@@ -278,13 +323,64 @@ footer b{color:var(--ink-2)}
   }
   </style>
   <section class="tools" id="tresnak" aria-label="Tresnak">
-    <h2 class="tools-h">Tresnak · transversales (todos los niveles)</h2>
-    <div class="tools-grid">
-      <a class="tool feat" href="ikasgela.html"><span class="ic">📚</span><b>Ikasgela <em>· berria</em></b><span>Referencia de clase en dos pestañas: Taulak, con todas las tablas y los patrones de oración (buscable y sin conexión), y Geruzak, la guía de gramática completa en prosa, con las gafas.</span></a>
-      <a class="tool" href="gramatika.html"><span class="ic">🔎</span><b>Gramatika bilatu</b><span>Buscador eu↔es de conjugaciones, casos y posposiciones, con el glosario de términos gramaticales (ergativo, aspecto…) en su pestaña.</span></a>
-      <a class="tool" href="gramatika-sakonean.html"><span class="ic">🔬</span><b>Gramatika sakonean</b><span>Lo que contiene el buscador, explicado a fondo: piezas de cada forma, trampas y ejercicios (&#9888; Claude).</span></a>
-      <a class="tool feat" href="lan-mahaia.html"><span class="ic">🛠️</span><b>Lan-mahaia <em>· berria</em></b><span>Todos los ejercicios en un catálogo con filtros; Aisa, Ostalaritza y Mintzamena se hacen aquí mismo con corrección. En la pestaña Udazkena, las fichas de clase de este otoño y Arian A1.</span></a>
-      <a class="tool feat jk-card" href="jokoa.html" aria-label="Jokoa · orokorra: 19 juegos y Txapeldun, tu macro partida"><span class="ic">🎲</span><b>Jokoa · orokorra <em>· berria</em></b><span>19 juegos y 🏆 Txapeldun, tu macro partida.</span></a>
+    <h2 class="tools-h">Tresnak · todo armairua, por lo que quieres hacer</h2>
+    <div class="org" id="org">
+      <div class="org-bar"><h3>Armairuaren mapa</h3><p>Todas las herramientas en cinco puertas: entender, practicar, usar la lengua, las palabras y tu camino. Para empezar hoy, la franja verde. Las páginas siguen donde estaban; aquí solo se ordenan.</p></div>
+      <div class="org-q" role="group" aria-label="¿Qué quieres hacer?"><span>¿Qué quieres hacer?</span>
+        <button type="button" data-d="u" aria-pressed="false">No entiendo algo</button>
+        <button type="button" data-d="l" aria-pressed="false">Practicar</button>
+        <button type="button" data-d="e" aria-pressed="false">Hablar o escribir</button>
+        <button type="button" data-d="h" aria-pressed="false">Aprender palabras</button>
+        <button type="button" data-d="n" aria-pressed="false">¿Cómo voy?</button>
+      </div>
+      <div class="gaur">
+        <h4>Gaur<small>para empezar hoy</small></h4>
+        <ul>
+          <li><a href="lan-mahaia.html#gaur"><b>Lan-mahaia · Gaur</b>Los ejercicios que te tocan según tus fallos.</a></li>
+          <li><a href="a1.html#hiztegia"><b>Repaso de palabras</b>Las tarjetas del A1 que hoy toca repasar.</a></li>
+          <li><a href="jokoa.html#prestaketa"><b>Lo más flojo</b>La lista de preparación de Jokoa, con «Praktikatu».</a></li>
+          <li><a href="mapa.html"><b>Nire mapa <em>berria</em></b>Lo que ya sabes, en colores.</a></li>
+        </ul>
+      </div>
+      <div class="doors">
+        <section class="door d-u" id="door-u" aria-labelledby="door-u-h"><header><h4 id="door-u-h">Ulertu<small>entender</small></h4></header><ul>
+          <li><a class="ot feat" href="ikasgela.html"><b>Ikasgela</b><span>Taulak, con las tablas y los patrones, y Geruzak, la guía en prosa con las gafas.</span></a></li>
+          <li><a class="ot feat" href="gramatika.html"><b>Gramatika bilatu</b><span>Buscador eu↔es de formas, casos y posposiciones, con el glosario.</span></a></li>
+          <li><a class="ot feat" href="gramatika-sakonean.html"><b>Gramatika sakonean <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Las piezas de cada forma, sus trampas y ejercicios.</span></a></li>
+          <li><a class="ot" href="eskemak.html"><b>Eskemak · láminas <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>La declinación, el lugar, la pregunta y el auxiliar, en movimiento.</span></a></li>
+          <li><a class="ot" href="kasuen-zuhaitza.html"><b>Kasuen zuhaitza <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Los 17 casos en árboles, con 255 frases.</span></a></li>
+          <li><a class="ot" href="kasuak-aurkezpena.html"><b>Kasuak · aurkezpena <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Los nueve casos de Nire herria en 13 diapositivas.</span></a></li>
+          <li><a class="ot" href="bilduma.html"><b>Euskara · bilduma</b><span>Todos los materiales en una estantería, con las síntesis de Bakarka 1 y 3.</span></a></li>
+        </ul></section>
+        <section class="door d-l" id="door-l" aria-labelledby="door-l-h"><header><h4 id="door-l-h">Landu<small>practicar</small></h4></header><ul>
+          <li><a class="ot feat" href="lan-mahaia.html"><b>Lan-mahaia</b><span>1.158 ejercicios con filtros y corrección; en Udazkena, las fichas de clase.</span></a></li>
+          <li><a class="ot feat" href="jokoa.html" aria-label="Jokoa · orokorra: 19 juegos y Txapeldun, tu macro partida"><b>Jokoa · orokorra</b><span>19 juegos y 🏆 Txapeldun, tu macro partida.</span></a></li>
+          <li><a class="ot" href="a1.html#koadernoa"><b>A1 · Koadernoa</b><span>Los ejercicios del A1, los simulacros y «Egiaztatu».</span></a></li>
+          <li><a class="ot" href="a1.html#jokoa"><b>A1 · Jokoa</b><span>Juegos, Esaldiak, Entzun bukle y Nire akatsak.</span></a></li>
+          <li><a class="ot" href="a2.html"><b>A2 · Ostalaritza</b><span>20 unidades de hostelería y su cuaderno.</span></a></li>
+          <li><a class="ot ext" href="https://koldotz.github.io/arian-a1/"><b>Arian A1</b><span>Web aparte: hojas de respuestas de Arian y Bakarka 1, e Ikasgaiak.</span></a></li>
+        </ul></section>
+        <section class="door d-e" id="door-e" aria-labelledby="door-e-h"><header><h4 id="door-e-h">Erabili<small>usar la lengua</small></h4></header><ul>
+          <li><a class="ot feat" href="a1.html#mintzamena"><b>A1 · Mintzamena</b><span>47 situaciones con sus modelos de conversación.</span></a></li>
+          <li><a class="ot" href="sarea-mintzatzen.html"><b>Sarea mintzatzen <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Conversa con el verbo en el centro; corrige lo que escribes.</span></a></li>
+          <li><a class="ot" href="buruko-neurona.html"><b>Buruko neurona <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Monta frases desde un contexto y el motor las analiza.</span></a></li>
+          <li><a class="ot" href="esaldi-eraikitzailea.html"><b>Esaldi-eraikitzailea <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>Elige qué decir y la frase se monta con su caso y su verbo.</span></a></li>
+          <li><a class="ot" href="nor-naiz.html"><b>Nor naiz?</b><span>Las ocho preguntas para presentarte.</span></a></li>
+          <li><a class="ot" href="nire-herria.html"><b>Nire herria</b><span>Las siete preguntas sobre tu pueblo y sus casos.</span></a></li>
+        </ul></section>
+        <section class="door d-h" id="door-h" aria-labelledby="door-h-h"><header><h4 id="door-h-h">Hitzak<small>las palabras</small></h4></header><ul>
+          <li><a class="ot feat" href="hitz-motorra.html"><b>Hitz-motorra <span class="tag" title="Hecho o razonado por Claude">⚠</span></b><span>3.325 palabras por categoría, sus declinaciones y la ruta de 30 días.</span></a></li>
+          <li><a class="ot" href="a1.html#hiztegia"><b>A1 · Hiztegia</b><span>1.457 palabras en tarjetas, con repaso espaciado.</span></a></li>
+          <li><a class="ot" href="bakarka-hiztegia.html"><b>Bakarka · hiztegia</b><span>2.342 palabras con sus formas y las piezas fijas.</span></a></li>
+        </ul></section>
+        <section class="door d-n" id="door-n" aria-labelledby="door-n-h"><header><h4 id="door-n-h">Nire bidea<small>tu camino</small></h4></header><ul>
+          <li><a class="ot feat" href="mapa.html"><b>Nire mapa <span class="tag nw">berria</span></b><span>Lo que ya sabes, concepto a concepto: asentado, practicando, visto o se resiste.</span></a></li>
+          <li><a class="ot" href="a1.html#egutegia"><b>A1 · Egutegia</b><span>El plan de 28 días, sus pruebas y la Libreta en PDF.</span></a></li>
+          <li><a class="ot" href="jokoa.html#prestaketa"><b>Jokoa · Prestaketa</b><span>La lista de preparación del examen y el examen de prueba.</span></a></li>
+          <li><button type="button" class="ot" id="orgWho"><b>Tu perfil</b><span>Nombre y PIN para llevar el progreso a otros dispositivos.</span></button></li>
+        </ul></section>
+      </div>
+      <p class="org-foot">El A1 y el A2 completos siguen en sus bloques, arriba. Neurona eta Hiztegia, debajo, agrupa parte de lo mismo por su origen. ⚠ = hecho o razonado por Claude, como indica cada página.</p>
     </div>
   </section>
   <section class="tools" id="fitxak" aria-label="Neurona eta Hiztegia">
@@ -312,6 +408,21 @@ footer b{color:var(--ink-2)}
     </div>
   </section>
   <script>
+  /* Tresnak · organigrama: «¿Qué quieres hacer?» resalta su puerta (y en el móvil la trae a la vista);
+     «Tu perfil» abre el mismo diálogo que el botón de arriba. */
+  (function(){
+    var q = document.querySelector('#org .org-q'); if (!q) return;
+    q.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-d]'); if (!b) return;
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      q.querySelectorAll('button[data-d]').forEach(function(x){ x.setAttribute('aria-pressed', String(on && x === b)); });
+      document.querySelectorAll('#org .door').forEach(function(d){ d.classList.toggle('hl', on && d.id === 'door-' + b.dataset.d); });
+      var d = document.getElementById('door-' + b.dataset.d);
+      if (on && d && window.matchMedia('(max-width:760px)').matches) d.scrollIntoView({ block:'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    var w = document.getElementById('orgWho'), who = document.getElementById('who');
+    if (w && who) w.addEventListener('click', function(){ who.click(); });
+  })();
   /* selector de fichas y vocabulario: un grupo a la vista; #kasuak y #hiztegiak abren el suyo.
      El último elegido se recuerda solo en este dispositivo (la clave no viaja al perfil). */
   (function(){
