@@ -2,10 +2,10 @@
    Cachea las páginas y datos del sitio para que funcione sin conexión
    (uso en clase). Estrategia: stale-while-revalidate para el mismo origen;
    las fuentes/CDN y Supabase van siempre a la red (fuera de scope).      */
-var CACHE = 'armairua-v47';
+var CACHE = 'armairua-v48';
 var ASSETS = [
   'index.html', 'ikasgela.html', 'gramatika.html', 'glosario.html', 'geruzak.html',
-  'a1.html', 'a2.html',
+  'a1.html', 'a2.html', 'b1.html', 'armairua-b1-ikasgaiak.js', 'armairua-b1-azterketa.js', 'armairua-b1-akademia.js',
   'kasuen-zuhaitza.html', 'eskemak.html', 'armairua-eskemak-motorra.js', 'nire-herria.html', 'nor-naiz.html', 'esaldi-eraikitzailea.html', 'kasuak-aurkezpena.html',
   'gramatika-sakonean.html', 'bakarka-hiztegia.html', 'bakarka-hiztegia.json', 'hitz-motorra.html', 'armairua-hitz-motorra.js', 'armairua-hitz-esaldiak.js',
   'bakarka-1-sintesia.html', 'bakarka-3-sintesia.html', 'bilduma.html',
@@ -48,6 +48,7 @@ self.addEventListener('fetch', function(e){
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;   // CDN de fuentes, Supabase… → red normal
+  if (/\.mp3$/.test(url.pathname)) return;           // los audios piden trozos (206), que no se pueden guardar en la caché
 
   e.respondWith(
     caches.match(req).then(function(cached){
