@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<title>Aditzak · Hitz-motorra</title>
+<!-- Página de impresión: la abre tools/hitz-pdf/sortu.mjs (servida desde la raíz del repo) y la guarda como PDF.
+     Datos: bakarka-hiztegia.json (formas y tablas de auxiliares), armairua-buruko-neurona-data.js (pasados añadidos, ⚠ Claude)
+     y armairua-hitz-esaldiak.js (frases de los documentos). Análisis por piezas: el mismo motor que la ficha de Hitz-motorra. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#FFFFFF; --surface:#FFFFFF; --surface-2:#EEF0EB; --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C; --line:#D2D6CC; --line-strong:#B6BCB1;
+  --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6; --gold:#8A6A19; --gold-soft:#F0E6CC; --leaf:#5F7A2E; --leaf-soft:#E3EBD2;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE; --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD;
+  --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme:light;
+}
+@page{ size:A4; margin:14mm 14mm 16mm }
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10.5pt/1.45 var(--f-body)}
+#doc{width:182mm;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.2}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+.eyebrow{font:600 8pt/1.2 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note{font:8.5pt/1.45 var(--f-ui);color:var(--muted)}
+/* portada */
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:space-between;break-after:page;border-top:3px solid var(--ink);padding-top:10mm}
+.cover h1{font-size:44pt;margin-top:6mm;letter-spacing:-.01em}
+.cover h1 em{font-style:normal;color:var(--iron)}
+.cover .lede{font:12pt/1.5 var(--f-ui);color:var(--ink-2);max-width:150mm;margin-top:6mm}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin-top:10mm}
+.figs div{padding:8px 10px 4px 0;border-right:1px solid var(--line)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font:700 22pt/1.1 var(--f-display)}
+.figs span{font:8.5pt var(--f-ui);color:var(--muted)}
+.cover .foot{font:8.5pt/1.5 var(--f-ui);color:var(--muted);border-top:1px solid var(--line);padding-top:4mm}
+/* secciones de texto */
+.part{break-before:page}
+.part > h2{font-size:22pt;border-bottom:2px solid var(--ink);padding-bottom:3mm;margin-bottom:4mm}
+.part > h2 small{font:500 10pt var(--f-ui);color:var(--muted);margin-left:6px}
+.prose{font:9.5pt/1.5 var(--f-ui);color:var(--ink-2)}
+.prose p+p{margin-top:2mm}
+.prose b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:3mm 0}
+/* índice */
+.toc h3{font:600 11pt var(--f-ui);margin:5mm 0 2mm;display:flex;gap:8px;align-items:baseline}
+.toc h3 .code{font:600 8.5pt var(--f-mono);color:var(--c)}
+.toc h3 small{font:500 8.5pt var(--f-mono);color:var(--muted)}
+.toc .ws{columns:5;column-gap:5mm;font:8.6pt/1.55 var(--f-ui)}
+.toc .ws a{display:block;break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .ws a.hx::after{content:" ❞";color:var(--sea);font-weight:700}
+/* tablas */
+table.f{border-collapse:collapse;width:100%;font:8.6pt var(--f-ui)}
+table.f th,table.f td{text-align:left;padding:2.4px 5px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+table.f thead th{font-size:7.6pt;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--line-strong)}
+table.f th.p{font:600 8pt var(--f-mono);color:var(--c,var(--ink-2));border-left:3px solid var(--c,var(--line));background:var(--cs,transparent);width:1%}
+table.f td .x{color:var(--c,var(--ink-2));font-weight:600}
+table.f td.na{color:var(--line-strong)}
+.warn{color:var(--iron);font-weight:700}
+.ref{display:grid;grid-template-columns:1fr 1fr;gap:4mm 6mm;margin-top:3mm}
+.ref .blk{break-inside:avoid}
+.ref h4{font:600 9pt var(--f-ui);margin-bottom:1mm;color:var(--c,var(--ink))}
+.ref h4 small{font:500 7.6pt var(--f-mono);color:var(--muted);margin-left:4px}
+.wide{grid-column:1/-1}
+/* grupo */
+.grp{break-before:page}
+.grp > header{border-top:5px solid var(--c);padding-top:3mm;margin-bottom:4mm}
+.grp > header h2{font-size:24pt}
+.grp > header h2 .code{font:600 11pt var(--f-mono);color:var(--c);margin-right:6px;vertical-align:4px}
+.grp > header .d{font:9.5pt var(--f-ui);color:var(--ink-2);margin-top:1mm}
+/* verbo */
+.vb{margin-top:6mm;padding-top:3mm;border-top:1px solid var(--line-strong)}
+.vb .top{break-inside:avoid}
+.vb .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.vb h3{font-size:17pt}
+.vb .es{font:10.5pt var(--f-ui);color:var(--ink-2)}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin:1.5mm 0 2mm}
+.tag{font:500 7.6pt var(--f-ui);padding:1.5px 6px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.tag.aux{background:var(--cs);color:var(--c);font-weight:700}
+.tag.lv{color:#fff}
+.vf{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:3px;margin-bottom:2.5mm;font:8.6pt var(--f-ui)}
+.vf div{padding:3px 8px;border-right:1px solid var(--line)}
+.vf div:last-child{border-right:0}
+.vf span{display:block;font:500 7pt var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.vf b{font:600 10pt var(--f-body)}
+.tb{margin-top:2mm;break-inside:avoid}
+.tb h4{font:600 8.6pt var(--f-ui);color:var(--ink-2);margin-bottom:1mm}
+.tb h4 i{font-style:normal;color:var(--c)}
+.cnt{font:600 7.4pt var(--f-ui);color:var(--sea);white-space:nowrap}
+/* frases */
+.exs{margin-top:3mm}
+.exs > h4{font:700 11pt var(--f-display);color:var(--ink);margin-bottom:1mm}
+.ext h5{font:600 9pt var(--f-ui);margin:3mm 0 1mm;display:flex;gap:6px;align-items:baseline;break-after:avoid}
+.ext h5 small{font:500 7.8pt var(--f-mono);color:var(--muted)}
+.ex{border:1px solid var(--line);border-left:3px solid var(--sea);border-radius:3px;padding:3px 8px 7px;margin-top:2mm;break-inside:avoid}
+.k-nor{--c:var(--sea); --cs:var(--sea-soft)} .k-nork{--c:var(--plum); --cs:var(--plum-soft)} .k-nori{--c:var(--rose); --cs:var(--rose-soft)}
+.k-noren,.k-norentzat{--c:var(--blue); --cs:var(--blue-soft)} .k-norekin{--c:var(--teal); --cs:var(--teal-soft)} .k-zerez{--c:var(--leaf); --cs:var(--leaf-soft)}
+.k-non,.k-nora,.k-nondik,.k-nongo,.k-norako{--c:var(--gold); --cs:var(--gold-soft)} .k-norengan,.k-norengana,.k-norengandik{--c:var(--brown); --cs:var(--brown-soft)}
+.k-mugagabe{--c:var(--mug); --cs:var(--mug-soft)} .k-rik{--c:var(--iron); --cs:var(--iron-soft)}
+.k-aditza,.k-aux{--c:var(--ink-2); --cs:var(--surface-2)} .k-adj{--c:var(--sea); --cs:var(--surface-2)} .k-beste{--c:var(--mug); --cs:var(--mug-soft)} .k-unk{--c:var(--line-strong); --cs:transparent}
+.k-dio{--c:var(--blue); --cs:var(--blue-soft)} .k-bi{--c:var(--teal); --cs:var(--teal-soft)} .k-ez{--c:var(--mug); --cs:var(--mug-soft)}
+.pcs{position:relative;display:flex;flex-wrap:wrap;gap:10px 4px;align-items:flex-start;padding-top:13px;min-width:0}
+.pcs svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.pz{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:3px 7px 3px;background:var(--cs,var(--surface-2));border-bottom:2.5px solid var(--c,var(--line-strong));border-radius:3px 3px 1px 1px;min-width:0}
+.pz b{font:600 11pt var(--f-body);color:var(--ink);white-space:nowrap}
+.pz small{font:500 6.4pt var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--c,var(--muted));white-space:nowrap}
+.pz em{font:normal 6.8pt var(--f-mono);color:var(--muted);white-space:nowrap}
+.pz em i{font-style:normal;color:var(--c);font-weight:600}
+.mirror{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:1px}
+.mirror i{font:normal 500 6.4pt var(--f-mono);padding:0 3px;border-radius:2px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.ex-es{font:italic 9pt/1.4 var(--f-ui);color:var(--ink-2);margin:2px 0 4px}
+.ex-p{font:11pt/1.4 var(--f-body);margin-top:3px}
+.ex-g{list-style:none;margin:3px 0 0;padding:0;display:grid;gap:1.5px;font:8.4pt/1.42 var(--f-ui);color:var(--ink-2)}
+.ex-g b{font:600 7pt var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:5px}
+.ex-src{font:7.6pt var(--f-ui);color:var(--muted);margin-top:3px}
+.annex .ws{columns:3;column-gap:6mm;font:9pt/1.6 var(--f-ui)}
+.annex .ws div{break-inside:avoid}
+.annex .ws span{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="doc"><p class="note">Preparando el documento…</p></div>
+<script src="../../armairua-a1-data.js"></script>
+<script src="../../armairua-a2-ostalaritza-data.js"></script>
+<script src="../../armairua-hitz-motorra.js"></script>
+<script src="../../armairua-buruko-neurona-data.js"></script>
+<script src="../../armairua-buruko-neurona-motorra.js"></script>
+<script src="../../armairua-testu-librea.js"></script>
+<script src="../../armairua-hitz-esaldiak.js"></script>
+<script>
+(function(){
+  var H = window.HITZ_MOTORRA, D = window.HITZ_ESALDIAK, K = window.BURUKO_NEURONA;
+  var U, hz, BM, TL;
+  var ETC = { A1:'sea', A2:'gold', B1:'plum' };
+  var IT = { A1:'Lista A1', A2:'A2 · Ostalaritza', Bk1:'Bakarka 1', Bk3:'Bakarka 3' };
+  var ORD = ['nor', 'nork', 'nori', 'dio', 'bi'];
+  var PL = { '1s':'ni', '2s':'zu', '3s':'hura', '1p':'gu', '2p':'zuek', '3p':'haiek' }, PNORK = { '1s':'nik', '2s':'zuk', '3s':'hark', '1p':'guk', '2p':'zuek', '3p':'haiek' }, PNORI = { '1s':'niri', '2s':'zuri', '3s':'hari', '1p':'guri', '2p':'zuei', '3p':'haiei' };
+  var P6 = ['1s', '2s', '3s', '1p', '2p', '3p'];
+  /* marco de cada auxiliar: qué persona cambia, con qué tabla del Hiztegia (presente / pasado) y qué queda fijo */
+  var FR = {
+    nor:  { k:'nor',  eu:'NOR',           lbl:PL,    pres:'izan (nor)', past:'nor (iragana)', fijo:'' },
+    nork: { k:'nork', eu:'NOR-NORK',      lbl:PNORK, pres:'izan / *edun (nor-nork, objeto sg.)', past:'nor-nork (iragana)', fijo:'objeto singular (NOR hura)' },
+    nori: { k:'nori', eu:'NOR-NORI',      lbl:PNORI, pres:'nor-nori (hari)', past:'nor-nori (iragana)', fijo:'sujeto singular (NOR hura)' },
+    dio:  { k:'dio',  eu:'NOR-NORI-NORK', lbl:PNORK, pres:'nor-nori-nork (hari)', past:'nor-nori-nork (hari, iragana)', fijo:'objeto singular y NORI hari' }
+  };
+  var TENSES = [['oa', 'Presente perfecto', 'partizipioa', 'pres'], ['oh', 'Presente habitual', 'burutugabea', 'pres'], ['ge', 'Futuro', 'geroa', 'pres'], ['le', 'Pasado', 'partizipioa', 'past'], ['lh', 'Pasado habitual', 'burutugabea', 'past']];
+  var TN = { oa:['Presente perfecto', 'orainaldi burutua'], oh:['Presente habitual', 'orainaldi ez burutua'], ge:['Futuro', 'geroaldia'], le:['Pasado', 'lehenaldi burutua'], lh:['Pasado habitual', 'lehenaldi ez burutua'], si:['Forma sintética', 'aditz trinkoa'] };
+  var FRL = { nor:'NOR (izan)', nork:'NOR-NORK (*edun)', nori:'NOR-NORI', dio:'NOR-NORI-NORK' };
+  var ROLE = { non:'dónde / cuándo', nora:'adónde', nondik:'de dónde', nongo:'de dónde (origen)', noren:'de quién', norekin:'con quién', norentzat:'para quién', norengana:'hacia quién', norengan:'en quién', norengandik:'de quién (origen)', rik:'partitivo', mugagabe:'sin artículo', zerez:'de qué / con qué' };
+  var VF = [['partizipioa', 'participio'], ['burutugabea', 'imperfectivo'], ['geroa', 'futuro'], ['aditz_izena', 'nombre verbal']];
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function slug(k){ return 'v-' + k.replace(/[^a-z0-9]+/gi, '_'); }
+  function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  /* tablas de auxiliares: Hiztegia + pasados añadidos (⚠ Claude, marcados) */
+  var TAB = {}, ADDED = {};
+  function tablak(){
+    (hz.conjugations || []).forEach(function(t){ TAB[t.eu] = t; });
+    (K.laguntzaileGehigarriak || []).forEach(function(t){ TAB[t.eu] = t; ADDED[t.eu] = 1; });
+  }
+  function aux(name, i){ var t = TAB[name]; var f = t && t.f[i]; return f && f !== '—' ? f : ''; }
+
+  /* frases */
+  function exList(k){
+    var out = {};
+    if (D && D.e && D.e[k]) Object.keys(D.e[k]).forEach(function(t){ D.e[k][t].forEach(function(y){ (out[t] = out[t] || []).push({ eu:y[0], src:D.iturriak[y[1]] || '', p:y[2], es:y[3] || '', cl:y[4] === 1 }); }); });
+    return out;
+  }
+  function kKey(p){ if (p.mota === 'aux') return 'aux'; if (p.mota === 'aditza') return 'aditza'; if (p.mota === 'ezezaguna') return 'unk'; if (p.mota === 'adj') return 'adj'; if (p.kasua) return BM.kasuGakoa(p); return 'beste'; }
+  function kLbl(p){ var k = kKey(p); if (k === 'aux') return 'laguntzailea'; if (k === 'aditza') return 'aditza'; if (k === 'unk') return '·'; if (k === 'adj') return 'izenondoa'; if (/^ez$/i.test(p.form)) return 'ezezkoa'; if (p.kasua) return BM.CASE_LBL[k] + (p.zenb === 'pl' ? ' · pl' : ''); var e = typeof p.w === 'number' ? BM.byId[p.w] : null; return e ? BM.kategoria(e) : 'hitza'; }
+  function lemOf(p){ var e = p.w != null && p.mota !== 'aux' ? BM.sarrera(p.w) : null; return e ? e.eu : ''; }
+  function auxRead(form){ return (BM.AUX[String(form).toLowerCase()] || [])[0] || null; }
+  function auxDesc(r){ if (!r) return ''; var x = []; if (r.NORK) x.push('NORK ' + PNORK[r.NORK]); if (r.NORI) x.push('NORI ' + PNORI[r.NORI]); if (r.NOR) x.push('NOR ' + PL[r.NOR]); return x.join(' · '); }
+  function pieceEl(p){
+    var k = kKey(p), d = el('div', 'pz k-' + k);
+    d.appendChild(el('b', null, p.form)); d.appendChild(el('small', null, kLbl(p)));
+    var l = lemOf(p);
+    if (l && p.kasua && l.toLowerCase() !== p.form.toLowerCase()) { var i = 0, f = p.form.toLowerCase(), lw = l.toLowerCase(); while (i < lw.length && i < f.length && lw[i] === f[i]) i++; var em = el('em'); em.appendChild(document.createTextNode(l + ' + ')); em.appendChild(el('i', null, '-' + p.form.slice(i))); d.appendChild(em); }
+    else if (l && l.toLowerCase() !== p.form.toLowerCase()) d.appendChild(el('em', null, l));
+    if (p.kasua === 'nor' || p.kasua === 'nork' || p.kasua === 'nori') d.dataset.case = p.kasua.toUpperCase();
+    if (k === 'aux') { var r = auxRead(p.form); if (r) { var mi = el('div', 'mirror'); [['NORK', r.NORK, PNORK, 'k-nork'], ['NORI', r.NORI, PNORI, 'k-nori'], ['NOR', r.NOR, PL, 'k-nor']].forEach(function(x){ if (!x[1]) return; var t = el('i', x[3], x[0] + ' ' + x[2][x[1]]); t.dataset.tag = x[0]; mi.appendChild(t); }); d.appendChild(mi); } }
+    return d;
+  }
+  function wires(pcs){
+    var svg = pcs.querySelector('svg.wires'); if (!svg) return; svg.innerHTML = '';
+    var R = pcs.getBoundingClientRect(); svg.setAttribute('width', pcs.scrollWidth); svg.setAttribute('height', pcs.scrollHeight);
+    pcs.querySelectorAll('.mirror i[data-tag]').forEach(function(t){
+      var src = pcs.querySelector('.pz[data-case="' + t.dataset.tag + '"]'); if (!src) return;
+      var a = src.getBoundingClientRect(), b = t.getBoundingClientRect();
+      var x1 = a.left + a.width / 2 - R.left, y1 = a.top - R.top, x2 = b.left + b.width / 2 - R.left, y2 = b.top - R.top;
+      var top = Math.min(y1, y2) - 10 - Math.min(20, Math.abs(x2 - x1) * .05);
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + top + ', ' + x2 + ' ' + top + ', ' + x2 + ' ' + (y2 - 1));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', getComputedStyle(t).color); path.setAttribute('stroke-width', 1.1); path.setAttribute('opacity', '.75');
+      svg.appendChild(path);
+    });
+  }
+  function gram(a, t, w){
+    var ps = a.osoa || [], ax = ps.filter(function(p){ return p.mota === 'aux'; })[0], vb = ps.filter(function(p){ return p.mota === 'aditza'; })[0], r = ax ? auxRead(ax.form) : null, li = [];
+    if (t === 'si') li.push(['Tiempo', 'Forma sintética de ' + w.eu + (ax ? ': «' + ax.form + '»' : '') + (r ? ' · ' + (r.ald === 'lehen' ? 'pasado' : 'presente') + ' · ' + auxDesc(r) : '')]);
+    else li.push(['Tiempo', TN[t][0] + ' (' + TN[t][1] + ')' + (vb ? ': «' + vb.form + '»' : '') + (ax ? ' + «' + ax.form + '»' : '') + (r ? ' · auxiliar ' + (FRL[r.fr] || r.fr) + ', ' + auxDesc(r) : '')]);
+    if (ps.some(function(p){ return /^ez$/i.test(p.form); })) li[0][1] += ' · negativa: el auxiliar va delante del verbo';
+    var sx = ps.filter(function(p){ return p.kasua; }).map(function(p){
+      var k = kKey(p), role = '';
+      if (p.kasua === 'nor') role = r && (r.fr === 'nor' || r.fr === 'nori') ? 'sujeto' : 'objeto';
+      else if (p.kasua === 'nork') role = 'sujeto que actúa';
+      else if (p.kasua === 'nori') role = 'a quién';
+      else role = ROLE[k] || ROLE[p.kasua] || '';
+      return (BM.CASE_LBL[k] || p.kasua.toUpperCase()) + ' ' + p.form + (role ? ' (' + role + ')' : '');
+    });
+    if (sx.length) li.push(['Sintaxis', sx.join(' · ')]);
+    var seen = {}, lx = [];
+    ps.forEach(function(p){ if (p.mota === 'aux' || typeof p.w !== 'number') return; var e = BM.sarrera(p.w); if (!e || seen[e.eu] || !e.es) return; seen[e.eu] = 1; lx.push(e.eu + ' = ' + String(e.es).split(/[;(]/)[0].trim()); });
+    if (lx.length) li.push(['Léxico', lx.join(' · ')]);
+    return li;
+  }
+  function exCard(x, t, w){
+    var c = el('div', 'ex'), a = null;
+    try { a = TL.analizatuEsaldia(x.eu); } catch (e) {}
+    if (a && a.osoa && a.osoa.length) {
+      var pcs = el('div', 'pcs'); pcs.innerHTML = '<svg class="wires" aria-hidden="true"></svg>';
+      a.osoa.forEach(function(p){ pcs.appendChild(pieceEl(p)); });
+      c.appendChild(pcs); esLine(c, x);
+      var ul = el('ul', 'ex-g'); gram(a, t, w).forEach(function(l){ var li = el('li'); li.appendChild(el('b', null, l[0])); li.appendChild(document.createTextNode(l[1])); ul.appendChild(li); }); c.appendChild(ul);
+    } else { c.appendChild(el('p', 'ex-p', x.eu)); esLine(c, x); }
+    c.appendChild(el('div', 'ex-src', x.src + (x.p ? ' · p. ' + x.p : '') + (x.es ? (x.cl ? ' · traducción de Claude ⚠' : ' · traducción del documento') : '')));
+    return c;
+  }
+  function esLine(c, x){ if (!x.es) return; var d = el('div', 'ex-es', x.es); d.lang = 'es'; c.appendChild(d); }
+
+  /* tabla de un verbo con su auxiliar: filas = personas, columnas = tiempos */
+  function auxTable(w, fk, EXL){
+    var F = FR[fk], f = w.e.forms;
+    var past = ADDED[F.past];
+    var h = '<div class="tb k-' + fk + '"><h4>Con su auxiliar · <i>' + F.eu + '</i>' + (F.fijo ? ' · cambia ' + (fk === 'nori' ? 'NORI' : 'NORK') + ', ' + F.fijo : ' · cambia NOR') + '</h4><table class="f"><thead><tr><th></th>' +
+      TENSES.map(function(t){ var n = (EXL[t[0]] || []).length; return '<th>' + t[1] + (t[3] === 'past' && past ? ' <span class="warn" title="Formas estándar añadidas por Claude">⚠</span>' : '') + (n ? ' <span class="cnt">❞ ' + n + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      P6.map(function(p, i){
+        return '<tr><th class="p">' + F.lbl[p] + '</th>' + TENSES.map(function(t){
+          var v = f[t[2]], a = aux(t[3] === 'pres' ? F.pres : F.past, i);
+          return v && a ? '<td>' + esc(v) + ' <span class="x">' + esc(a) + '</span></td>' : '<td class="na">—</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    return h;
+  }
+  function synth(w, nsi){
+    var h = '';
+    /* como la ficha: tablas cuyo nombre empieza por el verbo (egon, egon (iragana)…); izan ya sale en su tabla de auxiliar */
+    if (w.eu === 'izan') return '';
+    var ts = (hz.conjugations || []).concat(K.laguntzaileGehigarriak || []).filter(function(c){ return c.eu.split(/[ (]/)[0] === w.eu; });
+    if (!ts.length) return '';
+    h += '<div class="tb"><h4>Formas sintéticas' + (nsi ? ' <span class="cnt">❞ ' + nsi + '</span>' : '') + '</h4><table class="f"><thead><tr><th></th>' + ts.map(function(t){ var m = /\(([^)]+)\)/.exec(t.eu), s = m ? m[1].replace('iragana', 'pasado') : 'presente'; return '<th>' + esc(s) + (ADDED[t.eu] ? ' <span class="warn">⚠</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      P6.map(function(p, i){ return '<tr><th class="p">' + esc(ts[0].pers[i]) + '</th>' + ts.map(function(t){ var v = t.f[i]; return v && v !== '—' ? '<td><span class="x">' + esc(v) + '</span></td>' : '<td class="na">—</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    return h;
+  }
+  /* marcos de auxiliar de un verbo. «Dativo inesperado» (VG4): según la descripción del propio Hiztegia, el auxiliar es
+     NOR-NORI-NORK (itxaron diot, jarraitu dio, lagundu diot), aunque su campo aux diga «nori»; se añade también a los «nork» (begiratu) */
+  function frames(e){
+    var vg4 = (e.tax || []).indexOf('VG4') >= 0, out = [];
+    (e.aux || []).forEach(function(a){ var x = a === 'nori' && vg4 ? 'dio' : a; if (FR[x] && out.indexOf(x) < 0) out.push(x); });
+    if (vg4 && out.indexOf('dio') < 0) out.push('dio');
+    return ['nor', 'nork', 'nori', 'dio'].filter(function(x){ return out.indexOf(x) >= 0; });
+  }
+  function taldea(e){ return H.auxTaldea({ aux:frames(e) }); }
+  function verb(w){
+    var e = w.e, f = e.forms, g = taldea(e), EXL = exList(w.k);
+    var tags = ['<span class="tag lv" style="background:var(--' + ETC[w.etapa] + ')">' + w.etapa + '</span>', '<span class="tag aux k-' + g + '">' + esc(H.AUX[g].eu + ' · ' + H.AUX[g].es) + '</span>'];
+    (e.tax || []).forEach(function(t){ if (U.labels[t] && t.indexOf('VG1') !== 0) tags.push('<span class="tag">' + esc(t + ' · ' + U.labels[t]) + '</span>'); });
+    w.it.forEach(function(i){ tags.push('<span class="tag">' + esc(IT[i] || i) + '</span>'); });
+    var h = '<section class="vb" id="' + slug(w.k) + '"><div class="top"><div class="hd"><h3>' + esc(w.eu) + '</h3><span class="es">' + esc(w.es) + '</span></div><div class="tags">' + tags.join('') + '</div>' +
+      '<div class="vf">' + VF.filter(function(x){ return f[x[0]]; }).map(function(x){ return '<div><span>' + x[1] + '</span><b>' + esc(f[x[0]]) + '</b></div>'; }).join('') + '<div><span>auxiliar (Hiztegia)</span><b>' + esc((e.aux || []).join(', ') || '—') + '</b></div></div>';
+    var ax = frames(e);
+    var first = true;
+    ax.forEach(function(a){ var t = auxTable(w, a, EXL); if (first) { h += t + '</div>'; first = false; } else h += t; });
+    if (first) h += '</div>';
+    if ((e.tax || []).indexOf('VG4') >= 0) h += '<p class="note">Dativo inesperado: la persona va con -ri y el auxiliar es NOR-NORI-NORK (Zuri itxaron dizut), como dice la descripción del Hiztegia, aunque su campo de auxiliar ponga «' + esc((e.aux || []).join(', ')) + '».</p>';
+    h += synth(w, (EXL.si || []).length);
+    h += '<div class="exs" data-k="' + esc(w.k) + '"></div></section>';
+    return h;
+  }
+
+  function refTables(){
+    function blk(name, kk, lbl, wide){
+      var t = TAB[name]; if (!t) return '';
+      return '<div class="blk k-' + kk + (wide ? ' wide' : '') + '"><h4>' + esc(name) + (ADDED[name] ? ' <span class="warn">⚠</span>' : '') + '<small>' + (lbl || '') + '</small></h4><table class="f"><tbody>' + t.pers.map(function(p, i){ var v = t.f[i]; return '<tr><th class="p">' + esc(p) + '</th><td>' + (v && v !== '—' ? '<span class="x">' + esc(v) + '</span>' : '<span class="na">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    var h = '<section class="part"><h2>Los auxiliares<small>laguntzaileak · todas las personas, sin hika</small></h2><div class="prose"><p>Las tablas de los verbos usan estas formas. Salen de las tablas del Hiztegia · Bakarka; las marcadas con <span class="warn">⚠</span> son pasados que el Hiztegia no trae y que armairua completó con las formas estándar (⚠ Claude). En cada verbo la tabla cambia la persona que manda en el auxiliar (NOR en los intransitivos, NORK en los transitivos y ditransitivos, NORI en NOR-NORI) y deja fijo lo demás en 3.ª persona del singular; aquí están también las otras combinaciones.</p></div>';
+    h += '<div class="ref">' +
+      blk('izan (nor)', 'nor', 'presente') + blk('nor (iragana)', 'nor', 'pasado') +
+      blk('izan / *edun (nor-nork, objeto sg.)', 'nork', 'presente') + blk('nor-nork (iragana)', 'nork', 'pasado') +
+      blk('izan / *edun (nor-nork, objeto pl.)', 'nork', 'presente') + blk('nor-nork (objeto pl., iragana)', 'nork', 'pasado') +
+      blk('nor-nork (ni)', 'nork', 'objeto ni') + blk('nor-nork (zu)', 'nork', 'objeto zu') + blk('nor-nork (gu)', 'nork', 'objeto gu') + blk('nor-nork (zuek)', 'nork', 'objeto zuek') +
+      blk('nor-nori (hari)', 'nori', 'presente') + blk('nor-nori (iragana)', 'nori', 'pasado') +
+      blk('nor-nori-nork (hari)', 'dio', 'presente') + blk('nor-nori-nork (hari, iragana)', 'dio', 'pasado') +
+      blk('nor-nori-nork (niri)', 'dio', 'NORI niri') + blk('nor-nori-nork (zuri)', 'dio', 'NORI zuri') + blk('nor-nori-nork (guri)', 'dio', 'NORI guri') + blk('nor-nori-nork (zuei)', 'dio', 'NORI zuei') + blk('nor-nori-nork (haiei)', 'dio', 'NORI haiei') +
+      '</div></section>';
+    return h;
+  }
+
+  function build(){
+    tablak();
+    BM = BN_MOTORRA.sortu({ hz:hz, katalogoa:K }); TL = TESTU_LIBREA.sortu(BM, K);
+    var vs = U.W.filter(function(w){ return w.cat === 'ad'; });
+    var con = vs.filter(function(w){ return w.e && w.e.forms; }), sin = vs.filter(function(w){ return !(w.e && w.e.forms); });
+    var groups = ORD.map(function(g){ return { g:g, ws:con.filter(function(w){ return taldea(w.e) === g; }).sort(function(a, b){ return a.eu.localeCompare(b.eu, 'eu'); }) }; }).filter(function(x){ return x.ws.length; });
+    var hasEx = function(w){ return !!(D && D.e && D.e[w.k]); };
+    var nEx = 0; Object.keys(D.e).forEach(function(k){ Object.keys(D.e[k]).forEach(function(t){ nEx += D.e[k][t].length; }); });
+    var nVx = con.filter(hasEx).length;
+    var today = new Date().toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' });
+
+    var h = '<section class="cover"><div><div class="eyebrow">Euskara armairua · Hitz-motorra</div><h1>Aditzak<br><em>verbos</em></h1>' +
+      '<p class="lede">Los verbos del Hiztegia con sus formas, la conjugación con su auxiliar en todas las personas (sin hika) y las frases de los documentos con su análisis por piezas: casos, tiempo, sintaxis y léxico.</p>' +
+      '<div class="figs"><div><b>' + fmt(con.length) + '</b><span>verbos con formas</span></div><div><b>' + fmt(nVx) + '</b><span>con frases de los documentos</span></div><div><b>' + fmt(nEx) + '</b><span>frases analizadas</span></div><div><b>' + groups.length + '</b><span>familias por auxiliar</span></div></div></div>' +
+      '<div class="foot">Fuentes: formas y tablas de auxiliares del Hiztegia · Bakarka (bakarka-hiztegia.json); frases sueltas de tus documentos de euskera, sin libros comerciales (armairua-hitz-esaldiak.js). Análisis: motor de armairua, el mismo de la ficha de Hitz-motorra. ⚠ = contenido de Claude (pasados añadidos a las tablas y traducciones). Generado el ' + esc(today) + '.</div></section>';
+
+    h += '<section class="part"><h2>Cómo leer este cuaderno</h2><div class="prose">' +
+      '<p><b>Orden.</b> Los verbos van por familias según su auxiliar (NOR, NOR-NORK, NOR-NORI, NOR-NORI-NORK y los que llevan los dos) y, dentro de cada familia, por orden alfabético. El índice enlaza con cada verbo; ❞ marca los que tienen frases.</p>' +
+      '<p><b>Ficha.</b> Nivel (A1, A2, B1), familia, tipo y campo de significado; las cuatro formas del verbo (participio, imperfectivo, futuro y nombre verbal) y el auxiliar que da el Hiztegia.</p>' +
+      '<p><b>Tabla con su auxiliar.</b> Una fila por persona (ni, zu, hura, gu, zuek, haiek, o sus formas nik / niri…) y una columna por tiempo: presente perfecto, presente habitual, futuro, pasado y pasado habitual. El auxiliar va en color. ❞n en la cabecera dice cuántas frases hay de ese tiempo. Los verbos con los dos auxiliares llevan dos tablas, y los sintéticos (nago, dakit…) su tabla de formas sintéticas.</p>' +
+      '<p><b>Frases de los documentos.</b> Cada frase va partida en piezas: la palabra, su función (caso, verbo, auxiliar…) y, debajo, el lema con la terminación. El auxiliar lleva su «espejo» (NOR, NORK, NORI) y un hilo lo une con la palabra que hace ese papel. Debajo, la traducción y tres líneas: <b>Tiempo</b> (tiempo verbal y lectura del auxiliar), <b>Sintaxis</b> (qué hace cada caso) y <b>Léxico</b> (lema = significado).</p></div>' +
+      '<div class="eyebrow" style="margin-top:5mm">Colores de los casos</div><div class="legend">' +
+      [['nor', 'NOR'], ['nork', 'NORK'], ['nori', 'NORI'], ['noren', 'NOREN · NORENTZAT'], ['norekin', 'NOREKIN'], ['non', 'NON · NORA · NONDIK · NONGO'], ['norengana', 'NORENGAN(A)'], ['rik', '-RIK'], ['mugagabe', 'sin artículo'], ['aux', 'verbo y auxiliar']].map(function(x){ return '<span class="pz k-' + x[0] + '"><b style="font-size:9pt">' + x[1] + '</b></span>'; }).join('') + '</div>';
+    h += '<div class="toc"><div class="eyebrow" style="margin-top:6mm">Índice' + (sin.length ? ' · los ' + sin.length + ' verbos sin formas en el Hiztegia van en el anexo final' : '') + '</div>' + groups.map(function(G){ var A = H.AUX[G.g]; return '<h3 class="k-' + G.g + '"><span class="code">' + A.eu + '</span>' + A.es + ' <small>' + G.ws.length + '</small></h3><div class="ws">' + G.ws.map(function(w){ return '<a href="#' + slug(w.k) + '"' + (hasEx(w) ? ' class="hx"' : '') + '>' + esc(w.eu) + '</a>'; }).join('') + '</div>'; }).join('') +
+      '</div></section>';
+
+    h += refTables();
+    groups.forEach(function(G){
+      var A = H.AUX[G.g];
+      h += '<section class="grp k-' + G.g + '"><header><h2><span class="code">' + A.eu + '</span>' + A.es + '</h2><div class="d">' + esc(A.d) + ' · ' + G.ws.length + ' verbos</div></header>' + G.ws.map(verb).join('') + '</section>';
+    });
+    if (sin.length) h += '<section class="part annex"><h2>Anexo · verbos sin formas<small>' + sin.length + '</small></h2><p class="prose" style="margin-bottom:4mm">Estos verbos vienen de las listas A1 y A2 y no están en el Hiztegia · Bakarka: no tienen formas revisadas y no se generan.</p><div class="ws">' +
+      sin.sort(function(a, b){ return a.eu.localeCompare(b.eu, 'eu'); }).map(function(w){ return '<div><b>' + esc(w.eu) + '</b> <span>' + esc(w.es) + ' · ' + w.etapa + '</span></div>'; }).join('') + '</div></section>';
+    document.getElementById('doc').innerHTML = h;
+
+    /* frases, con el analizador */
+    var nCards = 0;
+    document.querySelectorAll('.exs[data-k]').forEach(function(box){
+      var w = U.by[box.dataset.k], L = exList(w.k), ts = ['oa', 'oh', 'ge', 'le', 'lh', 'si'].filter(function(t){ return L[t] && L[t].length; });
+      if (!ts.length) { box.remove(); return; }
+      box.appendChild(el('h4', null, 'Frases de los documentos'));
+      ts.forEach(function(t){
+        var sec = el('div', 'ext'), hh = el('h5', null, TN[t][0]); hh.appendChild(el('small', null, TN[t][1] + ' · ' + L[t].length + (L[t].length > 1 ? ' frases' : ' frase'))); sec.appendChild(hh);
+        L[t].forEach(function(x){ sec.appendChild(exCard(x, t, w)); nCards++; });
+        box.appendChild(sec);
+      });
+    });
+    return { verbos:con.length, sin:sin.length, frases:nCards, total:nEx };
+  }
+
+  window.__PDF = { ready:false };
+  fetch('../../bakarka-hiztegia.json').then(function(r){ return r.json(); }).then(function(j){
+    hz = j; U = H.eraiki(j, window.A1_DATA, window.A2_OSTALARITZA);
+    var info = build();
+    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function(){
+      document.querySelectorAll('.pcs').forEach(wires);
+      window.__PDF = { ready:true, info:info };
+    });
+  }).catch(function(e){ window.__PDF = { ready:true, error:String(e && e.stack || e) }; });
+})();
+</script>
+</body>
+</html>
