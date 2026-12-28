@@ -1,6 +1,6 @@
 # Euskara Armairua
 
-Recurso web interactivo para aprender **euskara**, organizado **por niveles** (A1, A2… y más adelante B1–C2). Cada nivel es un bloque cerrado, con sus propios materiales; los niveles **no se mezclan**. Son páginas estáticas, autónomas y sin dependencias de servidor: cada una contiene su HTML, CSS y JS en línea.
+Recurso web interactivo para aprender **euskara**, organizado **por niveles** (A1, A2, B1… y más adelante B2–C2). Cada nivel es un bloque cerrado, con sus propios materiales; los niveles **no se mezclan**. Son páginas estáticas, autónomas y sin dependencias de servidor: cada una contiene su HTML, CSS y JS en línea.
 
 El sistema visual se llama *«Geruzak»* (estratos): toma como metáfora el carácter aglutinante del euskera —las palabras se construyen por capas, como el flysch de la costa vasca— con una paleta mineral (caliza, mar cantábrico y hierro oxidado, *burdina gorria*). Cada nivel es una capa del flysch.
 
@@ -14,7 +14,8 @@ El sistema visual se llama *«Geruzak»* (estratos): toma como metáfora el car�
 **Libros con derechos.** El texto de libros comerciales (*Bakarka 1*, *Arian A1*…) no forma parte de la web ni del repositorio. Si en tu ordenador guardas transcripciones personales para estudiar, van en `pribatua/` (ignorada por git) y la app solo las lee cuando se abre en local.
 
 **Hojas de respuestas (*erantzun-orriak*).** Para trabajar *Arian A1* desde la app sin copiarlo, el Koadernoa del A1 lleva sus doce unidades como hoja de respuestas (`armairua-a1-arian-orria.js`): de cada ejercicio, el número, la página, la pista de audio y las casillas justas; los enunciados se leen en el libro. Lo que escribes se guarda en tu perfil y entra en la libreta. No hay soluciones, así que no hay «Egiaztatu»: cada ejercicio se marca «Eginda». En tu ordenador puedes tener **tu PDF y tus audios al lado**: `node tools/iturriak/liburua.mjs --escribir` los enlaza en `pribatua/` y, con la app abierta en local, la página de cada ejercicio abre el libro por ahí.
-- **B1–C2** — en preparación.
+- **B1 · Akademia** (`b1.html`) — curso intensivo guiado, del A2 de la EOI al B1 de HABE. **Irakasle** lleva de la mano por 44 sesiones: repaso de fallos, explicación, tabla de memoria, 12 ejercicios (se pasa con 10) y una pieza de examen. Lleva 32 lecciones de gramática, los tipos de ejercicio de los dos exámenes, 4 simulacros con reloj y baremo, y un plan con las fechas. Todo es contenido propio (⚠ Claude). Datos en `armairua-b1-ikasgaiak.js` y `armairua-b1-azterketa.js`; la app, en `armairua-b1-akademia.js`; el progreso, en `euskara-b1-akademia`. Los audios (`audio/b1/`) son voces sintéticas Piper «antton» y «maider» (corpus de itzune, CC BY 4.0), se regeneran con `tools/b1/audioak.py` y necesitan conexión.
+- **B2–C2** — en preparación.
 
 La **portada** (`index.html`) es el selector de nivel. El **perfil y el progreso** se comparten entre páginas (mismo origen en GitHub Pages) y cada material guarda con claves propias por nivel (p. ej. `koadernoa:*` en A1, `koadernoa-a2:*` en A2) para que nunca colisionen.
 
@@ -42,6 +43,7 @@ euskara-armairua/
 ├── index.html      # Portada · selector de nivel
 ├── a1.html         # Nivel A1 (egutegia + hiztegia + koadernoa)
 ├── a2.html         # Nivel A2 (koadernoa · Jatetxean)
+├── b1.html         # Akademia A2 → B1 (Irakasle, gramática, ejercicios de examen, simulacros, plan)
 ├── gramatika.html  # Tresnak · Gramatika bilatu: buscador eu↔es + pestaña Glosarioa
 ├── glosario.html   # Redirige a gramatika.html#glosarioa (conserva las anclas #g-…)
 ├── ikasgela.html   # Tresnak · Ikasgela, pestaña Taulak: tablas y patrones de oración
