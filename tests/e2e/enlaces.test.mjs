@@ -7,7 +7,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 
 const PAGES = [['index.html', ['']], ['a1.html', ['egutegia', 'hiztegia', 'koadernoa', 'mintzamena', 'mz-bilatu', 'jokoa']],
-  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['', 'glosarioa']],
+  ['a2.html', ['orokorra', 'materialak', 'koadernoa']], ['gramatika.html', ['', 'aditzak', 'glosarioa']],
   ['geruzak.html', ['']], ['ikasgela.html', ['']],
   ['kasuen-zuhaitza.html', ['']], ['eskemak.html', ['l1', 'l2', 'l3', 'l4']], ['nire-herria.html', ['']], ['nor-naiz.html', ['']], ['esaldi-eraikitzailea.html', ['']], ['kasuak-aurkezpena.html', ['']], ['gramatika-sakonean.html', ['']], ['bakarka-hiztegia.html', ['']], ['bakarka-1-sintesia.html', ['']], ['bakarka-3-sintesia.html', ['']], ['bilduma.html', ['', 'sar']], ['mapa.html', ['']], ['buruko-neurona.html', ['']], ['lan-mahaia.html', ['gaur', 'ariketak', 'egin', 'simulakroa']], ['lan-mahaia-udazkena.html', ['']], ['sarea-mintzatzen.html', ['esaldia', 'elkarrizketa', 'gidoia']], ['jokoa.html', ['jokoak', 'prestaketa', 'txapeldun']]];
 

@@ -1,0 +1,1278 @@
+{
+ "iturria": "Egungo Euskararen Hiztegia (EEH), Ibon Sarasola, UPV/EHU · https://www.ehu.eus/eeh/ · CC BY 4.0",
+ "sortua": "2026-12-28",
+ "aditzak": {
+  "aberastu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "abiatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "adierazi": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "aditu": {
+   "aux": "1:du · 3:du · 2:du",
+   "ohar": []
+  },
+  "afaldu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "agindu": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "agortu": {
+   "aux": "1:da/du · 4:da/du",
+   "ohar": []
+  },
+  "agurtu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "ahaztu": {
+   "aux": "1:da/du/zaio",
+   "ohar": []
+  },
+  "ahuldu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "aitortu": {
+   "aux": "1:du · 2:du · 3:du",
+   "ohar": []
+  },
+  "aldatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "alokatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "altxatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "amaitu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "amestu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "amorrarazi": {
+   "aux": "1:du/da",
+   "ohar": []
+  },
+  "amorratu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "antolatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "apaindu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "apurtu": {
+   "aux": "1:da · 2:da",
+   "ohar": []
+  },
+  "arautu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "arduratu": {
+   "aux": "1:da · 2:da/du",
+   "ohar": []
+  },
+  "argitu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "askatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "asmatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "aspertu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "astindu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "atera": {
+   "aux": "1:du · 2:da",
+   "ohar": []
+  },
+  "atertu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "atxilotu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "atzeratu": {
+   "aux": "1:du · 2:da · 3:da · 4:da/du",
+   "ohar": []
+  },
+  "aukeratu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "aurkeztu": {
+   "aux": "1:da · 2:du",
+   "ohar": []
+  },
+  "aurkitu": {
+   "aux": "1:du · 2:du · 3:du · 5:da",
+   "ohar": []
+  },
+  "aurreratu": {
+   "aux": "1:da/du · 2:zaio/du · 3:du · 4:du",
+   "ohar": []
+  },
+  "ausartu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "azaldu": {
+   "aux": "1:du · 2:da",
+   "ohar": []
+  },
+  "aztertu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "baliatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "banatu": {
+   "aux": "1:da/du · 2:da/du · 6:da/du · 7:da/du",
+   "ohar": []
+  },
+  "barkatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "bazkaldu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "baztertu": {
+   "aux": "1:da · 4:du · 12:du",
+   "ohar": []
+  },
+  "begiratu": {
+   "aux": "5:du",
+   "ohar": []
+  },
+  "behartu": {
+   "aux": "7:zaio",
+   "ohar": []
+  },
+  "beldurtu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "bermatu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "berotu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "berreskuratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "berretsi": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "berritu": {
+   "aux": "1:da/du · 2:da/du · 5:da/du · 7:da/du",
+   "ohar": []
+  },
+  "bete": {
+   "aux": "1:du · 2:da/du",
+   "ohar": []
+  },
+  "bidaiatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "bidali": {
+   "aux": "1:du · 2:du · 3:du",
+   "ohar": []
+  },
+  "bigundu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "bihurtu": {
+   "aux": "1:da · 5:da · 7:da · 8:du",
+   "ohar": []
+  },
+  "bildu": {
+   "aux": "1:du · 6:du · 7:du",
+   "ohar": [
+    "(da/du aditza, -n atzikiaren eskuinean)",
+    "(da/du aditza, -ra atzikiaren eskuinean)"
+   ]
+  },
+  "birziklatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "bizkortu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "bota": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "bueltatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "busti": {
+   "aux": "1:da/du · 8:da/du · 9:da/du · 13:da/du",
+   "ohar": []
+  },
+  "damutu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "debekatu": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "deitu": {
+   "aux": "1:dio-du · 2:dio-du · 3:dio-du",
+   "ohar": []
+  },
+  "desagerrarazi": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "desagertu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "desegin": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "distiratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "ebaki": {
+   "aux": "1:du · 3:du",
+   "ohar": []
+  },
+  "edan": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "eduki": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "egin": {
+   "aux": "1:du · 3:du",
+   "ohar": []
+  },
+  "egon": {
+   "aux": "1:da · 2:da",
+   "ohar": []
+  },
+  "egosi": {
+   "aux": "1:du · 6:du",
+   "ohar": []
+  },
+  "ekarri": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "ekin": {
+   "aux": "1:dio",
+   "ohar": []
+  },
+  "ekoitzi": {
+   "aux": "1:du · 3:du",
+   "ohar": []
+  },
+  "entzun": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "erabaki": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erabili": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erakutsi": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "eraman": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erantzi": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "erantzun": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erein": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erori": {
+   "aux": "1:da · 4:da",
+   "ohar": []
+  },
+  "erosi": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "erotu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "erraztu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erre": {
+   "aux": "1:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "erregalatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "erregutu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "errukitu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "esan": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "eseri": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "eskaini": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "eskatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "eskegi": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "eskuratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "esnatu": {
+   "aux": "1:da · 4:du",
+   "ohar": []
+  },
+  "estali": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "estutu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "etorri": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "etsi": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "etzan": {
+   "aux": "1:da · 6:da · 8:da",
+   "ohar": []
+  },
+  "etxeratu": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "euskaratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "ezagutu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "ezkondu": {
+   "aux": "1:da · 2:du",
+   "ohar": []
+  },
+  "ezkutatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "finkatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "frijitu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "gainditu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "galdegin": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "galdetu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "galdu": {
+   "aux": "1:da · 2:da · 7:da · 8:da",
+   "ohar": []
+  },
+  "garbitu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "gazitu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "gaztetu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "gehitu": {
+   "aux": "1:du/da",
+   "ohar": []
+  },
+  "gelditu": {
+   "aux": "1:da-du · 2:da-du · 4:da-du · 6:da-du",
+   "ohar": []
+  },
+  "geratu": {
+   "aux": "1:da/du · 4:da/du · 5:da/du · 6:da/du",
+   "ohar": []
+  },
+  "gertatu": {
+   "aux": "1:da · 4:da · 5:da",
+   "ohar": []
+  },
+  "gidatu": {
+   "aux": "1:du · 7:du",
+   "ohar": []
+  },
+  "gizendu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "gogoratu": {
+   "aux": "1:da · 2:du",
+   "ohar": []
+  },
+  "gomendatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "gonbidatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "gorde": {
+   "aux": "1:du · 4:du · 5:du · 6:du",
+   "ohar": []
+  },
+  "gosaldu": {
+   "aux": "1:du-da",
+   "ohar": []
+  },
+  "gozatu": {
+   "aux": "1:du · 10:du · 12:du",
+   "ohar": []
+  },
+  "gustatu": {
+   "aux": "1:zaio · 3:zaio",
+   "ohar": []
+  },
+  "harrapatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "harritu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "harrotu": {
+   "aux": "1:da · 6:da",
+   "ohar": []
+  },
+  "hartu": {
+   "aux": "1:du · 2:du · 6:du · 7:du",
+   "ohar": []
+  },
+  "haserretu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "hasi": {
+   "aux": "1:du · 10:du · 11:du",
+   "ohar": []
+  },
+  "hautsi": {
+   "aux": "1:du · 6:du",
+   "ohar": []
+  },
+  "hazi": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "heldu": {
+   "aux": "1:da · 4:da · 9:da · 10:da",
+   "ohar": []
+  },
+  "hil": {
+   "aux": "1:da · 2:da · 10:da · 47:da",
+   "ohar": []
+  },
+  "hondatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "hoztu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "hunkitu": {
+   "aux": "1:du · 3:du · 5:du · 6:du",
+   "ohar": []
+  },
+  "hurbildu": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "hustu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "ibili": {
+   "aux": "1:da · 2:da · 4:da · 5:da",
+   "ohar": []
+  },
+  "idatzi": {
+   "aux": "1:du · 6:du",
+   "ohar": []
+  },
+  "igaro": {
+   "aux": "1:da · 12:da · 15:da",
+   "ohar": []
+  },
+  "igarri": {
+   "aux": "1:dio · 6:dio",
+   "ohar": []
+  },
+  "igo": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "igurtzi": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "ihes egin": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "ikaratu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "ikasi": {
+   "aux": "1:du · 9:du · 10:du · 11:du",
+   "ohar": []
+  },
+  "ikusi": {
+   "aux": "1:du · 26:du",
+   "ohar": []
+  },
+  "ilundu": {
+   "aux": "1:da/du · 3:da/du · 4:da/du · 5:da/du",
+   "ohar": []
+  },
+  "indartu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "irristatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "irten": {
+   "aux": "1:da · 5:da · 6:da · 7:da",
+   "ohar": []
+  },
+  "iruditu": {
+   "aux": "1:zaio",
+   "ohar": []
+  },
+  "isildu": {
+   "aux": "1:da · 4:da",
+   "ohar": []
+  },
+  "itsutu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "itxaron": {
+   "aux": "1:dio",
+   "ohar": []
+  },
+  "itxi": {
+   "aux": "1:du · 2:du · 3:du · 6:du",
+   "ohar": []
+  },
+  "itzali": {
+   "aux": "1:da/du · 2:da/du · 3:da/du · 4:da/du",
+   "ohar": []
+  },
+  "itzuli": {
+   "aux": "1:da · 3:da · 4:da · 6:da",
+   "ohar": []
+  },
+  "izan": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "izoztu": {
+   "aux": "1:du · 3:du · 6:du",
+   "ohar": []
+  },
+  "izutu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "jabetu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "jaiki": {
+   "aux": "1:da · 8:da · 10:da",
+   "ohar": []
+  },
+  "jaio": {
+   "aux": "1:da · 11:da · 17:da",
+   "ohar": []
+  },
+  "jaitsi": {
+   "aux": "1:da · 7:da",
+   "ohar": []
+  },
+  "jakin": {
+   "aux": "1:du · 4:du · 24:du · 25:du",
+   "ohar": []
+  },
+  "jan": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "jantzi": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "jardun": {
+   "aux": "1:du · 9:du · 10:du",
+   "ohar": []
+  },
+  "jarraitu": {
+   "aux": "1:dio · 4:dio · 5:dio · 8:dio",
+   "ohar": []
+  },
+  "jarri": {
+   "aux": "1:du · 3:du · 6:du · 8:du",
+   "ohar": []
+  },
+  "jaso": {
+   "aux": "1:du · 2:du · 4:du · 6:du",
+   "ohar": []
+  },
+  "jaurti": {
+   "aux": "1:du · 3:du",
+   "ohar": []
+  },
+  "jipoitu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "jo": {
+   "aux": "1:du · 2:du · 7:du · 8:du",
+   "ohar": []
+  },
+  "joan": {
+   "aux": "1:da · 8:da · 9:da · 10:da",
+   "ohar": []
+  },
+  "jokatu": {
+   "aux": "1:du · 5:du · 8:du · 9:du",
+   "ohar": []
+  },
+  "jolastu": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "josi": {
+   "aux": "1:du · 3:du · 5:du · 6:du",
+   "ohar": []
+  },
+  "kaleratu": {
+   "aux": "1:da · 5:da",
+   "ohar": []
+  },
+  "kanpatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "kantatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "kendu": {
+   "aux": "1:du · 5:du · 6:du · 7:du",
+   "ohar": []
+  },
+  "kexatu": {
+   "aux": "1:da · 2:da · 3:da",
+   "ohar": []
+  },
+  "kezkatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "kiskali": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "kobratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "komeni izan": {
+   "aux": "1:zaio",
+   "ohar": []
+  },
+  "konpondu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "kontatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "kontsolatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "kontsumitu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "konturatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "kozkortu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "kutsatu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "lagundu": {
+   "aux": "1:dio-du · 3:dio-du · 5:dio-du",
+   "ohar": []
+  },
+  "lainotu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "lapurtu": {
+   "aux": "1:du-dio",
+   "ohar": []
+  },
+  "larritu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "lasaitu": {
+   "aux": "1:da · 3:du · 5:du",
+   "ohar": []
+  },
+  "lehertu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "lehortu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "liluratu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "lortu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "lotu": {
+   "aux": "1:du · 5:du · 8:du",
+   "ohar": []
+  },
+  "luzatu": {
+   "aux": "1:da · 4:da · 5:da · 9:da",
+   "ohar": []
+  },
+  "madarikatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "maitemindu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "makurtu": {
+   "aux": "1:da/du · 7:da/du",
+   "ohar": []
+  },
+  "mantendu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "margotu": {
+   "aux": "1:du · 3:du · 5:du",
+   "ohar": []
+  },
+  "marraztu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "menderatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "miatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "mintzatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "moldatu": {
+   "aux": "1:du · 2:du · 4:du · 5:du",
+   "ohar": []
+  },
+  "mozkortu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "moztu": {
+   "aux": "1:du · 2:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "mugitu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "nazkatu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "nekatu": {
+   "aux": "1:da · 2:da",
+   "ohar": []
+  },
+  "neurtu": {
+   "aux": "1:du · 2:du · 9:du",
+   "ohar": []
+  },
+  "obeditu": {
+   "aux": "1:dio-du",
+   "ohar": []
+  },
+  "ohartu": {
+   "aux": "1:da · 7:da",
+   "ohar": [
+    "(osagaia -z atzikiaz)",
+    "(osagaia -i atzikiaz)"
+   ]
+  },
+  "oheratu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "ohitu": {
+   "aux": "1:da",
+   "ohar": [
+    "(objektua -tzen atzikiarekin)",
+    "(objektua -ekin atzikiarekin)"
+   ]
+  },
+  "okertu": {
+   "aux": "1:da/du · 3:da/du",
+   "ohar": []
+  },
+  "onartu": {
+   "aux": "1:du · 2:du · 3:du",
+   "ohar": []
+  },
+  "ordaindu": {
+   "aux": "1:du · 4:du · 5:du",
+   "ohar": []
+  },
+  "oroitu": {
+   "aux": "1:da · 3:da · 4:du",
+   "ohar": []
+  },
+  "orraztu": {
+   "aux": "1:da/du · 5:da/du",
+   "ohar": []
+  },
+  "osatu": {
+   "aux": "1:du · 2:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "ospatu": {
+   "aux": "1:du · 2:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "ostu": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "pasatu": {
+   "aux": "1:da · 3:da · 4:da · 5:da",
+   "ohar": []
+  },
+  "pentsatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "pilatu": {
+   "aux": "1:du · 3:du",
+   "ohar": []
+  },
+  "piztu": {
+   "aux": "1:du · 7:du",
+   "ohar": []
+  },
+  "portatu": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "poztu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "prestatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "proposatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "puskatu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "puztu": {
+   "aux": "1:da/du · 3:da/du",
+   "ohar": []
+  },
+  "saiatu": {
+   "aux": "1:da · 13:da",
+   "ohar": []
+  },
+  "saihestu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "saldu": {
+   "aux": "1:du · 4:du · 7:du",
+   "ohar": []
+  },
+  "saritu": {
+   "aux": "1:du · 5:du",
+   "ohar": []
+  },
+  "sartu": {
+   "aux": "1:da · 18:da · 19:da · 20:da",
+   "ohar": []
+  },
+  "seinalatu": {
+   "aux": "1:du · 2:du · 3:du · 6:du",
+   "ohar": []
+  },
+  "sendatu": {
+   "aux": "1:da/du · 9:da/du",
+   "ohar": []
+  },
+  "sentitu": {
+   "aux": "1:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "sinatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "sinetsi": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "sortu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "sumatu": {
+   "aux": "1:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "suspertu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "topatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "tratatu": {
+   "aux": "1:du · 3:du · 4:du · 5:du",
+   "ohar": []
+  },
+  "txateatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "txertatu": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "txikitu": {
+   "aux": "1:da/du · 3:da/du",
+   "ohar": []
+  },
+  "txoratu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "txukundu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "txunditu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "zabaldu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "zahartu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "zapaldu": {
+   "aux": "1:du · 5:du · 7:du · 9:du",
+   "ohar": []
+  },
+  "zatitu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "zauritu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "zeharkatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "zigortu": {
+   "aux": "1:du · 4:du",
+   "ohar": []
+  },
+  "zikindu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "zimurtu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "zorabiatu": {
+   "aux": "1:da · 3:du",
+   "ohar": []
+  },
+  "zoratu": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "zorroztu": {
+   "aux": "1:da/du",
+   "ohar": []
+  },
+  "zulatu": {
+   "aux": "1:da/du · 4:da/du · 6:da/du",
+   "ohar": []
+  },
+  "zuritu": {
+   "aux": "1:du · 2:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "zuzendu": {
+   "aux": "1:du · 3:du · 5:du · 9:du",
+   "ohar": []
+  },
+  "irabazi": {
+   "aux": "1:du · 3:du · 5:du · 6:du",
+   "ohar": []
+  },
+  "iritsi": {
+   "aux": "1:da",
+   "ohar": []
+  },
+  "ireki": {
+   "aux": "1:du · 2:du · 4:du",
+   "ohar": []
+  },
+  "uste izan": {
+   "aux": "1:du · 3:du · 5:du",
+   "ohar": []
+  },
+  "utzi": {
+   "aux": "",
+   "ohar": [
+    "(-tzen atzikiarekin)",
+    "(-tzeari atzikiarekin)"
+   ]
+  },
+  "ulertu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "urratu": {
+   "aux": "1:da/du · 4:da/du · 11:da/du · 12:da/du",
+   "ohar": []
+  },
+  "engainatu": {
+   "aux": "1:du · 6:du",
+   "ohar": []
+  },
+  "urtu": {
+   "aux": "1:da/du · 2:da/du",
+   "ohar": []
+  },
+  "garatu": {
+   "aux": "1:da/du · 3:da/du",
+   "ohar": []
+  },
+  "faltsifikatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "ase": {
+   "aux": "1:du/da",
+   "ohar": []
+  },
+  "dastatu": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "nahasi": {
+   "aux": "1:da/du · 2:da/du · 3:da/du · 5:da/du",
+   "ohar": []
+  },
+  "irakin": {
+   "aux": "1:du · 2:du · 3:du · 5:du",
+   "ohar": []
+  },
+  "ezeztatu": {
+   "aux": "1:du · 2:du · 4:du",
+   "ohar": []
+  },
+  "iragarri": {
+   "aux": "1:du · 3:du · 4:du · 5:du",
+   "ohar": []
+  },
+  "barneratu": {
+   "aux": "1:da · 3:da",
+   "ohar": []
+  },
+  "inguratu": {
+   "aux": "1:du · 2:du · 3:du · 4:du",
+   "ohar": []
+  },
+  "eman": {
+   "aux": "1:du",
+   "ohar": []
+  },
+  "irakurri": {
+   "aux": "1:du · 7:du · 9:du",
+   "ohar": []
+  },
+  "irakatsi": {
+   "aux": "1:du · 2:du",
+   "ohar": []
+  },
+  "dutxatu": {
+   "aux": "1:da",
+   "ohar": []
+  }
+ }
+}

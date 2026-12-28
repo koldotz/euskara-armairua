@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Euskara Armairua — buscador de gramática vasca comparada con el castellano (verbos, tiempos, declinación, morfemas, posposiciones y adverbios) y glosario de términos gramaticales.">
+<meta name="description" content="Euskara Armairua — buscador de gramática vasca comparada con el castellano (verbos, tiempos, declinación, morfemas, posposiciones y adverbios), tabla de verbos con el caso de cada complemento y glosario de términos gramaticales.">
 <meta name="theme-color" content="#171B18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -23,7 +23,8 @@
   --ink:#171B18; --ink-2:#3E453F; --muted:#6E756C;
   --line:#D2D6CC; --line-strong:#B6BCB1;
   --sea:#1F5E4C; --sea-soft:#DCE9E2; --iron:#B0472B; --iron-soft:#F3DED6;
-  --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42;
+  --gold:#8A6A19; --gold-soft:#F0E6CC; --ok:#2E6B42; --leaf:#5F7A2E; --leaf-soft:#E3EBD2;
+  --plum:#6A4C93; --plum-soft:#EAE2F3; --rose:#9C3D6B; --rose-soft:#F2DDE7; --blue:#2D5F8B; --blue-soft:#DDE7F1; --teal:#1E6E7A; --teal-soft:#D7ECEE; --brown:#8B5E3C; --brown-soft:#EDE0D3; --mug:#5B6259; --mug-soft:#E1E4DD;
   --shadow:0 1px 2px rgba(23,27,24,.06), 0 8px 24px -14px rgba(23,27,24,.28);
   --f-display:"Zilla Slab", Georgia, serif; --f-body:"Source Serif 4", Georgia, serif;
   --f-ui:"IBM Plex Sans", system-ui, sans-serif; --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -32,11 +33,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A;
   --line:#2E342E; --line-strong:#414840; --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620;
-  --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);}}
+  --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);
+  --leaf:#A9C473; --leaf-soft:#263318; --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27;}}
 :root[data-theme="dark"]{
   --ground:#131613; --surface:#1B1F1B; --surface-2:#242924; --ink:#E8EBE4; --ink-2:#C2C8BE; --muted:#8D948A;
   --line:#2E342E; --line-strong:#414840; --sea:#63C0A0; --sea-soft:#1B3830; --iron:#E08A6B; --iron-soft:#3A2620;
-  --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);}
+  --gold:#D3AE5A; --gold-soft:#33290F; --ok:#6FBF88; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);
+  --leaf:#A9C473; --leaf-soft:#263318; --plum:#B99BE0; --plum-soft:#2D2339; --rose:#E58FB8; --rose-soft:#3A2230; --blue:#8DB6DE; --blue-soft:#1C2A38; --teal:#6CC3CF; --teal-soft:#18333A; --brown:#C9A07E; --brown-soft:#35271C; --mug:#AEB5AB; --mug-soft:#272C27;}
 
 *{box-sizing:border-box}
 body{margin:0; background:var(--ground); color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased}
@@ -148,6 +151,112 @@ a{color:var(--sea)}
 .entry:target{border-color:var(--sea); box-shadow:0 0 0 2px var(--sea-soft), var(--shadow)}
 .foot{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding:20px 0 40px; line-height:1.6}
 
+/* ── Aditzak · kasuak: tabla dinámica verbo → caso ── */
+.k-nor{--c:var(--sea); --cs:var(--sea-soft)} .k-nork{--c:var(--plum); --cs:var(--plum-soft)} .k-nori{--c:var(--rose); --cs:var(--rose-soft)}
+.k-noren,.k-norentzat{--c:var(--blue); --cs:var(--blue-soft)} .k-norekin{--c:var(--teal); --cs:var(--teal-soft)} .k-zerez{--c:var(--leaf); --cs:var(--leaf-soft)}
+.k-non,.k-nora,.k-nondik,.k-nongo,.k-norako{--c:var(--gold); --cs:var(--gold-soft)} .k-norengan,.k-norengana,.k-norengandik{--c:var(--brown); --cs:var(--brown-soft)}
+.k-mugagabe{--c:var(--mug); --cs:var(--mug-soft)} .k-rik{--c:var(--iron); --cs:var(--iron-soft)}
+#v-aditzak .tools{position:static}
+.ak-row{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center}
+.ak-row .search{flex:1 1 320px}
+.ak-sw{display:inline-flex; align-items:center; gap:7px; font-family:var(--f-ui); font-size:13.5px; color:var(--ink-2); cursor:pointer}
+.ak-sw input{width:16px; height:16px; accent-color:var(--sea); margin:0}
+.ak-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center}
+.ak-chips .lbl{font-family:var(--f-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); min-width:74px}
+.chip.kc{border-color:var(--c); color:var(--c)}
+.chip.kc[aria-pressed="true"]{background:var(--c); color:var(--surface); border-color:var(--c)}
+.ak-panel{display:grid; gap:14px; margin-top:18px}
+.ak-panel:empty{display:none}
+.ak-card{border:1px solid var(--line); border-radius:var(--r); background:var(--surface); padding:16px 18px; box-shadow:var(--shadow); min-width:0}
+.ak-card .hd{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px}
+.ak-card h2{font-size:clamp(24px,4vw,30px); letter-spacing:-.01em}
+.ak-card h3{font-size:21px}
+.ak-card .es{font-family:var(--f-ui); font-size:16px; color:var(--ink-2)}
+.ak-x{margin-left:auto; align-self:flex-start; background:none; border:1px solid var(--line); border-radius:var(--r); color:var(--muted); font:500 13px var(--f-ui); padding:4px 10px; cursor:pointer}
+.ak-x:hover{border-color:var(--line-strong); color:var(--ink)}
+.ak-b{font-family:var(--f-mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--line-strong); border-radius:2px; padding:1px 6px; color:var(--ink-2); white-space:nowrap}
+.ak-b.m{border-color:var(--sea); color:var(--sea)}
+.ak-b.w{border-color:var(--gold); color:var(--gold); background:var(--gold-soft); cursor:help}
+.ak-aux{font-family:var(--f-ui); font-size:14px; color:var(--ink-2); margin-top:9px; line-height:1.55}
+.ak-aux b{font-family:var(--f-mono); font-weight:500; color:var(--sea)}
+.ak-aux .alt{color:var(--gold)}
+.ak-roles{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.ak-role{border-left:3px solid var(--c); background:var(--cs); padding:6px 10px; border-radius:0 var(--r) var(--r) 0; font-family:var(--f-ui); font-size:13.5px; color:var(--ink-2); line-height:1.4}
+.ak-role b{color:var(--c); font-family:var(--f-mono); font-weight:600; margin-right:4px}
+.ak-role i{font-style:normal; font-family:var(--f-mono); font-size:12px; color:var(--ink)}
+.ak-h{font-family:var(--f-mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:16px 0 6px}
+.ak-os{display:flex; flex-direction:column; gap:9px}
+.ak-o{border:1px solid var(--line); border-left:4px solid var(--c); border-radius:var(--r); padding:10px 12px; display:grid; grid-template-columns:minmax(92px,auto) 1fr; gap:3px 14px; scroll-margin-top:calc(var(--topbar) + 20px)}
+.ak-o.on{box-shadow:0 0 0 2px var(--cs); border-color:var(--c)}
+.ak-o .kq{grid-row:span 4; display:flex; flex-direction:column; gap:3px; align-items:flex-start}
+.kb{all:unset; cursor:pointer; font-family:var(--f-mono); font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--surface); background:var(--c); border-radius:3px; padding:2px 7px; white-space:nowrap}
+.kb:focus-visible{outline:2px solid var(--c); outline-offset:2px}
+.ak-o .qw{font-family:var(--f-ui); font-size:12.5px; color:var(--muted)}
+.ak-o .ex{font-family:var(--f-body); font-size:16.5px; color:var(--ink)}
+mark.f{background:var(--cs); color:inherit; border-bottom:2px solid var(--c); padding:0 2px; border-radius:2px 2px 0 0}
+.ak-o .tr{font-family:var(--f-ui); font-size:13.5px; color:var(--muted)}
+.ak-o .dc{font-family:var(--f-mono); font-size:12.5px; color:var(--ink-2)}
+.ak-o .dc span{color:var(--muted)}
+.ak-o .oh{font-family:var(--f-ui); font-size:13px; color:var(--ink-2); line-height:1.5}
+.ak-o .oh .itb{margin-left:6px; vertical-align:1px}
+.ak-dok{display:flex; flex-direction:column; gap:6px}
+.ak-dok p{font-family:var(--f-body); font-size:15.5px; padding-left:11px; border-left:2px solid var(--line-strong)}
+.ak-dok p small{display:block; font-family:var(--f-ui); font-size:13px; color:var(--muted)}
+.ak-dok .itb{margin-left:4px; vertical-align:1px}
+.ak-note{font-family:var(--f-ui); font-size:13.5px; color:var(--ink-2); background:var(--gold-soft); border-left:3px solid var(--gold); padding:8px 11px; border-radius:0 var(--r) var(--r) 0; margin-top:12px; line-height:1.5}
+.ak-foot{font-family:var(--f-ui); font-size:12.5px; color:var(--muted); margin-top:12px; line-height:1.5}
+.ak-foot a{color:var(--sea)}
+.ak-kasua{border-top:4px solid var(--c)}
+.ak-kasua .hd .kb{font-size:14px}
+.ak-kasua .qw{font-family:var(--f-mono); font-size:13px; color:var(--c)}
+.ak-kasua .short{font-family:var(--f-ui); font-size:14px; color:var(--ink-2)}
+.ak-kasua table{width:100%; border-collapse:collapse; margin-top:12px; font-family:var(--f-mono); font-size:13px}
+.ak-kasua th{text-align:left; font-weight:500; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:3px 8px 5px; border-bottom:1px solid var(--line)}
+.ak-kasua td{padding:4px 8px; border-bottom:1px solid var(--line); color:var(--c); font-weight:500}
+.ak-kasua td:first-child{color:var(--ink-2); font-family:var(--f-ui); font-weight:400; font-size:13px}
+.ak-kasua tr:last-child td{border-bottom:0}
+.ak-kasua .key,.ak-kasua .trap{font-family:var(--f-ui); font-size:14px; color:var(--ink); margin-top:10px; line-height:1.55}
+.ak-kasua .trap{color:var(--ink-2); background:var(--iron-soft); border-left:3px solid var(--iron); padding:7px 10px; border-radius:0 var(--r) var(--r) 0}
+.ak-kasua .trap s{color:var(--iron)}
+.ak-wrap{overflow:auto; max-height:min(78vh,880px); margin:18px 0 14px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface)}
+.ak-t{border-collapse:separate; border-spacing:0; width:100%; font-family:var(--f-ui); font-size:14px}
+.ak-t tbody td:nth-child(n+2),.ak-t thead tr:not(.fam) th{width:1%; min-width:58px}
+.ak-t th,.ak-t td{border-bottom:1px solid var(--line); padding:6px 5px; text-align:center; white-space:nowrap; background:var(--surface)}
+.ak-t th:first-child,.ak-t td:first-child{position:sticky; left:0; z-index:1; text-align:left; min-width:168px; max-width:230px; white-space:normal; border-right:1px solid var(--line); padding-left:12px}
+.ak-t td:nth-child(2),.ak-t th:nth-child(2){border-right:1px solid var(--line)}
+.ak-t thead th{font-family:var(--f-mono); font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); font-weight:500; background:var(--surface-2); position:sticky; top:0; z-index:2}
+.ak-t thead th:first-child{z-index:3}
+.ak-t thead tr.fam th{font-size:9px; color:var(--muted); border-bottom:1px solid var(--line-strong); padding:0 4px; height:25px}
+.ak-t thead tr:not(.fam) th{top:25px}
+.ak-t thead tr.fam th.g0{max-width:1px; overflow:hidden; text-overflow:ellipsis}
+.ak-t thead tr.fam th + th{border-left:1px solid var(--line)}
+.ak-t th.g0{border-left:1px solid var(--line-strong)}
+.ak-t td.g0{border-left:1px solid var(--line)}
+.kh{all:unset; cursor:pointer; color:var(--c); font-weight:600; padding:2px 4px; border-radius:3px}
+.kh:hover{background:var(--cs)}
+.kh[aria-pressed="true"]{background:var(--c); color:var(--surface)}
+.kh:focus-visible{outline:2px solid var(--c); outline-offset:1px}
+.ak-t tbody tr:hover td,.ak-t tbody tr.on td{background:var(--sea-soft)}
+.ak-v{all:unset; cursor:pointer; display:block; width:100%}
+.ak-v:focus-visible{outline:2px solid var(--sea); outline-offset:2px}
+.ak-v b{font-family:var(--f-display); font-size:16.5px; font-weight:600; color:var(--ink)}
+.ak-v b i{font-style:normal; font-family:var(--f-mono); font-size:10px; color:var(--gold); margin-left:4px; vertical-align:2px}
+.ak-v small{display:block; font-size:12.5px; color:var(--muted); line-height:1.3; overflow-wrap:anywhere}
+.ak-v em{display:none; font-style:normal; font-family:var(--f-mono); font-size:10px; color:var(--ink-2); margin-top:2px}
+.ak-mk{font-family:var(--f-mono); font-size:10.5px; color:var(--ink-2)}
+.ak-mk .alt{color:var(--gold)}
+.mf{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--c); vertical-align:middle}
+.mf.alt{background:transparent; box-shadow:inset 0 0 0 1.5px var(--c)}
+.mo{all:unset; cursor:pointer; font-family:var(--f-mono); font-size:11.5px; font-weight:600; color:var(--c); background:var(--cs); box-shadow:inset 0 0 0 1px var(--c); border-radius:10px; padding:1px 7px; line-height:1.5}
+.mo:hover{background:var(--c); color:var(--surface)}
+.mo:focus-visible{outline:2px solid var(--c); outline-offset:1px}
+.ak-legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-family:var(--f-ui); font-size:12.5px; color:var(--muted)}
+.ak-itn{margin:12px 0 80px}
+.ak-legend span{display:inline-flex; align-items:center; gap:6px}
+@media (max-width:640px){ .ak-o{grid-template-columns:1fr} .ak-o .kq{grid-row:auto; flex-direction:row; align-items:baseline; gap:8px} .ak-chips .lbl{min-width:0; width:100%}
+  .ak-t th:nth-child(2),.ak-t td:nth-child(2){display:none} .ak-v em{display:block}
+  .ak-t th:first-child,.ak-t td:first-child{min-width:128px; padding-left:9px} .ak-t tbody td:nth-child(n+2),.ak-t thead tr:not(.fam) th{min-width:48px} }
+
 /* ── gate ── */
 .gate{position:fixed; inset:0; z-index:200; background:rgba(12,15,12,.62); display:grid; place-items:center; padding:22px}
 .gate .gbox{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r); box-shadow:var(--shadow); padding:30px 30px 24px; max-width:440px; width:100%}
@@ -172,12 +281,12 @@ a{color:var(--sea)}
   <header class="hero">
     <div class="eyebrow">Euskara ↔ Gaztelania</div>
     <h1>Gramatika <em>bilatzailea</em></h1>
-    <p class="lede">Busca cualquier forma: conjugaciones de los auxiliares y verbos sintéticos con sus tiempos, formas verbales, casos de la declinación, determinantes (artículos), morfemas, posposiciones y adverbios. Cada entrada, comparada con el castellano para ver qué cambia. En la pestaña «Glosarioa», los términos clásicos de la gramática (caso, ergativo, aspecto…) explicados en llano y cómo se traducen al euskera.</p>
+    <p class="lede">Busca cualquier forma: conjugaciones de los auxiliares y verbos sintéticos con sus tiempos, formas verbales, casos de la declinación, determinantes (artículos), morfemas, posposiciones y adverbios. Cada entrada, comparada con el castellano para ver qué cambia. En «Aditzak · kasuak», eliges un verbo (o un caso) y ves qué auxiliar lleva, en qué caso va cada complemento y cómo se declina. En la pestaña «Glosarioa», los términos clásicos de la gramática (caso, ergativo, aspecto…) explicados en llano y cómo se traducen al euskera.</p>
     <p class="itn"><span class="itb itb-claude" title="Preparado por Claude: no sale de ningún documento de tu carpeta. Contrástalo con las fuentes.">&#9888; Claude</span> Tablas, explicaciones y glosario preparados por Claude: no están transcritos de ningún libro de tu carpeta. «Fuera del método» marca además las formas que no aparecen en <i>Ostalaritza</i>. Contrástalas con <i>Bakarka 1</i> (sus lecciones están en el cuaderno del A1) o una gramática.</p>
     <a class="full" href="geruzak.html" target="_blank" rel="noopener">Gramatika-gida osoa: Ikasgela · Geruzak &#8599;</a>
   </header>
 
-  <nav class="gb-tabs" aria-label="Vistas"><a href="#bilatu" data-v="bilatu">Bilatzailea · formas</a><a href="#glosarioa" data-v="glosarioa">Glosarioa · conceptos</a></nav>
+  <nav class="gb-tabs" aria-label="Vistas"><a href="#bilatu" data-v="bilatu">Bilatzailea · formas</a><a href="#aditzak" data-v="aditzak">Aditzak · kasuak</a><a href="#glosarioa" data-v="glosarioa">Glosarioa · conceptos</a></nav>
 
   <section id="v-bilatu">
   <div class="tools">
@@ -189,8 +298,35 @@ a{color:var(--sea)}
     <div class="count" id="count"></div>
   </div>
 
+  <div class="glos-hit" id="akHit" hidden></div>
   <div class="glos-hit" id="glosHit" hidden></div>
   <section class="results" id="results" aria-live="polite"></section>
+  </section>
+
+  <section id="v-aditzak" hidden>
+  <div class="tools">
+    <div class="ak-row">
+      <div class="search">
+        <span class="mag" aria-hidden="true">&#128269;</span>
+        <input type="search" id="aq" list="akList" placeholder="Aditza: itxaron, joan, hitz egin… o en castellano: esperar, hablar" autocomplete="off" aria-label="Elige un verbo">
+        <datalist id="akList"></datalist>
+      </div>
+      <label class="ak-sw"><input type="checkbox" id="akAll"> Los <span id="akN">385</span> verbos del Hiztegia</label>
+    </div>
+    <div class="ak-chips" id="akKasuak" role="group" aria-label="Complemento: qué caso"><span class="lbl">Complemento</span></div>
+    <div class="ak-chips" id="akMarkoak" role="group" aria-label="Marco del auxiliar"><span class="lbl">Auxiliar</span></div>
+    <div class="count" id="akCount"></div>
+  </div>
+
+  <div class="ak-panel" id="akPanel" aria-live="polite"></div>
+
+  <div class="ak-wrap"><table class="ak-t" id="akTable"><thead></thead><tbody></tbody></table></div>
+  <div class="ak-legend">
+    <span><i class="mf k-nork"></i> lo pide el auxiliar</span>
+    <span><i class="mf alt k-nork"></i> con el otro auxiliar del verbo</span>
+    <span><span class="mo k-nora">-ra</span> complemento con frase: toca para verlo</span>
+  </div>
+  <p class="itn ak-itn"><span class="itb itb-claude" title="Preparado por Claude: no sale de ningún documento de tu carpeta. Contrástalo con las fuentes.">&#9888; Claude</span> Verbos, castellano y auxiliar del Hiztegia · Bakarka; el auxiliar, contrastado con el <a href="https://www.ehu.eus/eeh/" target="_blank" rel="noopener">EEH</a> (Egungo Euskararen Hiztegia, CC BY 4.0). Los complementos y sus frases los ha preparado Claude y los ha comprobado el analizador de armairua: revísalos con una gramática. Las frases de «En tus documentos» son de tu carpeta EUS, sin libros comerciales.</p>
   </section>
 
   <section id="v-glosarioa" hidden>
@@ -578,21 +714,240 @@ window.GLOS = (function(){
   return { jump: jump, match: match, n: entries.length };
 })();
 
-/* ══ pestañas: #bilatu (por defecto) · #glosarioa · #g-<concepto> ══════ */
+/* ══ pestañas: #bilatu (por defecto) · #aditzak · #a-<verbo> · #glosarioa · #g-<concepto> ══ */
 (function(){
-  var VIEWS = ['bilatu', 'glosarioa'];
-  window.ARMAIRUA_HASH_OK = function(h){ return VIEWS.indexOf(h) >= 0; };
+  var VIEWS = ['bilatu', 'aditzak', 'glosarioa'];
+  window.ARMAIRUA_HASH_OK = function(h){ return VIEWS.indexOf(h) >= 0 || (/^a-/.test(h) && !!(window.AK && AK.has(h))); };
+  function view(h){ return h === 'glosarioa' || /^g-/.test(h) ? 'glosarioa' : h === 'aditzak' || /^a-/.test(h) ? 'aditzak' : 'bilatu'; }
   function show(){
-    var h = (location.hash || '').slice(1), g = h === 'glosarioa' || /^g-/.test(h);
-    document.getElementById('v-bilatu').hidden = g;
-    document.getElementById('v-glosarioa').hidden = !g;
-    document.querySelectorAll('.gb-tabs a').forEach(function(a){ if ((a.dataset.v === 'glosarioa') === g) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var h = decodeURIComponent((location.hash || '').slice(1)), v = view(h);
+    VIEWS.forEach(function(x){ document.getElementById('v-' + x).hidden = x !== v; });
+    document.querySelectorAll('.gb-tabs a').forEach(function(a){ if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (/^g-/.test(h)) GLOS.jump(h);
+    if (v === 'aditzak' && window.AK) AK.fromHash(h);
   }
+  window.GB_SHOW = show;
   window.addEventListener('hashchange', show); show();
 })();
 </script>
 <script src="armairua-gramatika-data.js"></script>
+<script src="armairua-gramatika-kasuak.js"></script>
+<script>
+/* ══ Aditzak · kasuak: tabla dinámica verbo → caso (datos: armairua-gramatika-kasuak.js) ══════
+   Eliges un verbo (o un caso, o un auxiliar) y la tabla se filtra; la ficha del verbo dice su
+   auxiliar, en qué caso va cada complemento, cómo se declina y frases reales de los documentos. */
+window.AK = (function(){
+  var A = window.ADITZ_KASUAK; if (!A) return null;
+  function $(id){ return document.getElementById(id); }
+  var q = $('aq'), allEl = $('akAll'), kEl = $('akKasuak'), mEl = $('akMarkoak'), countEl = $('akCount'), panel = $('akPanel'),
+      thead = document.querySelector('#akTable thead'), tbody = document.querySelector('#akTable tbody');
+  var COLS = A.zutabeak, K = A.kasuak, V = A.aditzak;
+  var st = { v: null, k: null, m: null, all: false, o: null };
+  var MARKO = { nor: 'NOR', nork: 'NOR-NORK', nori: 'NOR-NORI', dio: 'NOR-NORI-NORK' };
+  var AUXF = { nor: 'naiz · zara · da · gara · zarete · dira', nork: 'dut · duzu · du · dugu · duzue · dute', nori: 'zait · zaizu · zaio · zaigu · zaizue · zaie', dio: 'diot · diozu · dio · diogu · diozue · diote' };
+  var SUF = { nor: '∅', nork: '-k', nori: '-ri', noren: '-ren', norekin: '-ekin', norentzat: '-entzat', zerez: '-z', non: '-n', nora: '-ra', nondik: '-tik', norengana: '-gana' };
+  var FAM = { gram: 'Los copia el auxiliar', pos: 'Posesión · compañía · medio', leku: 'Lugar', gana: 'Persona' };
+  var SRC = { B1: 'Bakarka 1', B3: 'Bakarka 3' };
+  var TAX = { S: ['Sintético', 'Se conjuga sin auxiliar: nago, noa, dakit…'], K: ['Compuesto', 'Palabra + verbo ligero (egin, izan, egon, hartu)'], D: ['Dativo inesperado', 'Pide NORI donde el castellano no lo hace sentir'], B: ['Dos auxiliares', 'Cambia de auxiliar según el sentido'] };
+  var IT = { c: 'Complemento y frase preparados por Claude (tools/gramatika/erregimenak.mjs), comprobados con el analizador de armairua. Contrástalo con una gramática.', j: 'Complemento y frase de Claude que ya usa Jokoa (Lokuzioak · Kasua), comprobados con el analizador de armairua. Contrástalo con una gramática.' };
+  function norm(s){ return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function md(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/~(.+?)~/g, '<s>$1</s>'); }
+  function lbl(c){ return c === 'zerez' ? '-Z' : (K[c] ? K[c].name : c.toUpperCase()); }
+  function markoak(v){ return v.b ? [v.b] : v.aux; }
+  // la palabra del caso, resaltada en la frase
+  function hl(s, f){
+    var i = norm(s).indexOf(norm(f));
+    return i < 0 || !f ? esc(s) : esc(s.slice(0, i)) + '<mark class="f">' + esc(s.slice(i, i + f.length)) + '</mark>' + esc(s.slice(i + f.length));
+  }
+
+  // ── cada verbo: casillas (marco del auxiliar y complementos con frase), texto de búsqueda, ancla
+  var byId = {};
+  V.forEach(function(v, i){
+    var r = {};
+    markoak(v).forEach(function(m, j){ (A.markoak[m] || []).forEach(function(c){ r[c] = r[c] || {}; if (j === 0) r[c].f = 1; else if (!r[c].f) r[c].f = 2; }); });
+    (v.o || []).forEach(function(o, j){ var c = o.k === 'mugagabe' ? 'nor' : o.k; r[c] = r[c] || {}; (r[c].o = r[c].o || []).push(j); });
+    v._m = r; v._i = i; v._s = norm(v.eu + ' ' + v.es);
+    v._id = 'a-' + norm(v.eu).replace(/[^a-z0-9]+/g, '-');
+    byId[v._id] = v;
+  });
+  $('akN').textContent = V.length;
+  $('akList').innerHTML = V.map(function(v){ return '<option value="' + esc(v.eu) + '">' + esc(v.es) + '</option>'; }).join('');
+
+  // ── chips: complemento (caso) y auxiliar
+  kEl.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-k="" aria-pressed="true">Denak</button>' +
+    COLS.map(function(c){ return '<button type="button" class="chip kc k-' + c + '" data-k="' + c + '" aria-pressed="false" title="' + esc(K[c].qw + ' · ' + K[c].tipo) + '">' + esc(lbl(c)) + '</button>'; }).join(''));
+  mEl.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-m="" aria-pressed="true">Denak</button>' +
+    ['nor', 'nork', 'nori', 'dio'].map(function(m){ return '<button type="button" class="chip" data-m="' + m + '" aria-pressed="false" title="' + esc(AUXF[m]) + '">' + MARKO[m] + '</button>'; }).join(''));
+
+  // ── cabecera de la tabla: familias de casos y un botón por caso
+  (function(){
+    var fam = '', groups = [];
+    COLS.forEach(function(c){ var f = K[c].fam; if (f !== fam) { groups.push([f, 0]); fam = f; } groups[groups.length - 1][1]++; });
+    var h = '<tr class="fam"><th rowspan="2" scope="col">Aditza</th><th rowspan="2" scope="col">Auxiliar</th>' +
+      groups.map(function(g){ return '<th colspan="' + g[1] + '" class="g0" scope="colgroup">' + esc(FAM[g[0]] || g[0]) + '</th>'; }).join('') + '</tr><tr>';
+    fam = '';
+    COLS.forEach(function(c){ var g0 = K[c].fam !== fam; fam = K[c].fam; h += '<th scope="col"' + (g0 ? ' class="g0"' : '') + '><button type="button" class="kh k-' + c + '" data-k="' + c + '" aria-pressed="false" title="' + esc(K[c].qw + ' · ' + K[c].tipo + ': filtra los verbos y abre su declinación') + '">' + esc(lbl(c)) + '</button></th>'; });
+    thead.innerHTML = h + '</tr>';
+  })();
+  var G0 = {}; (function(){ var fam = ''; COLS.forEach(function(c){ if (K[c].fam !== fam) G0[c] = 1; fam = K[c].fam; }); })();
+
+  // ── filtro: con texto se busca en los 385; sin texto, los que tienen complementos (o todos con la casilla)
+  function visible(){
+    var t = norm(q.value).trim();
+    return V.filter(function(v){
+      if (!t && !st.all && !v.o) return false;
+      if (st.m && markoak(v).indexOf(st.m) < 0) return false;
+      if (st.k && !v._m[st.k]) return false;
+      if (t && v._s.indexOf(t) < 0) return false;
+      return true;
+    });
+  }
+  function markoTd(v){
+    var ms = markoak(v);
+    return ms.map(function(m, j){ return j ? '<span class="alt">' + MARKO[m] + '</span>' : MARKO[m]; }).join('<br>') + (v.b ? '<br><span class="alt" title="El Hiztegia lo marca ' + esc(v.aux.map(function(m){ return MARKO[m]; }).join(' / ')) + '">batua</span>' : '');
+  }
+  function rowHTML(v){
+    var warn = v.b || v.t.indexOf('D') >= 0;
+    var h = '<tr data-id="' + v._id + '"' + (st.v === v ? ' class="on"' : '') + '><td><button type="button" class="ak-v" data-v="' + v._i + '"><b>' + esc(v.eu) + (warn ? '<i title="' + esc(v.b ? 'Auxiliar distinto del Hiztegia: ver la ficha' : TAX.D[1]) + '">⚠</i>' : '') + '</b><small>' + esc(v.es) + '</small><em>' + markoak(v).map(function(m){ return MARKO[m]; }).join(' / ') + '</em></button></td><td class="ak-mk">' + markoTd(v) + '</td>';
+    COLS.forEach(function(c){
+      var m = v._m[c], x = '';
+      if (m && m.o) { var o = v.o[m.o[0]]; x = '<button type="button" class="mo k-' + c + '" data-v="' + v._i + '" data-o="' + m.o[0] + '" title="' + esc(o.eu + ' → ' + o.es) + '">' + SUF[c] + (m.o.length > 1 ? '+' : '') + '</button>'; }
+      else if (m && m.f) x = '<i class="mf k-' + c + (m.f === 2 ? ' alt' : '') + '" title="' + esc(lbl(c) + (m.f === 2 ? ': con el otro auxiliar del verbo' : ': lo pide el auxiliar')) + '"></i>';
+      h += '<td' + (G0[c] ? ' class="g0"' : '') + '>' + x + '</td>';
+    });
+    return h + '</tr>';
+  }
+  function renderTable(){
+    var out = visible(), t = norm(q.value).trim();
+    tbody.innerHTML = out.length ? out.map(rowHTML).join('') : '<tr><td colspan="' + (COLS.length + 2) + '" style="text-align:center;padding:30px;color:var(--muted)">Ez da aditzik aurkitu · prueba en euskera o en castellano, o quita algún filtro</td></tr>';
+    var nO = V.filter(function(v){ return v.o; }).length;
+    countEl.textContent = out.length + ' / ' + V.length + ' aditz' + (!t && !st.all ? ' · solo los ' + nO + ' que tienen complementos con frase' : '');
+    [].forEach.call(kEl.querySelectorAll('.chip'), function(b){ b.setAttribute('aria-pressed', b.dataset.k === (st.k || '') ? 'true' : 'false'); });
+    [].forEach.call(mEl.querySelectorAll('.chip'), function(b){ b.setAttribute('aria-pressed', b.dataset.m === (st.m || '') ? 'true' : 'false'); });
+    [].forEach.call(thead.querySelectorAll('.kh'), function(b){ b.setAttribute('aria-pressed', b.dataset.k === st.k ? 'true' : 'false'); });
+  }
+
+  // ── ficha del verbo
+  function decl(o){
+    var d = o.d || {}, p = [];
+    if (d.pr) return '<span>' + esc(o.n) + ' →</span> ' + d.pr.filter(function(x){ return x[1]; }).map(function(x){ return esc(x[1]); }).join(' · ');
+    if (d.lek) return '<span>' + esc(o.n) + ' →</span> ' + esc(d.lek);
+    if (d.sg) p.push('<span>sing.</span> ' + esc(d.sg));
+    if (d.pl) p.push('<span>pl.</span> ' + esc(d.pl));
+    if (d.mg) p.push('<span>sin artículo</span> ' + esc(d.mg));
+    return '<span>' + esc(o.n) + ' →</span> ' + p.join(' · ');
+  }
+  function eehTxt(s){ return s.replace(/(\d+):/g, '$1 ').replace(/\b(dio|du|da|zaio)\b/g, '$1 ad.'); }
+  function fitxa(v){
+    var ms = markoak(v), m0 = ms[0];
+    var h = '<article class="ak-card ak-fitxa" id="akFitxa" aria-label="Ficha de ' + esc(v.eu) + '"><div class="hd"><h2 lang="eu">' + esc(v.eu) + '</h2><span class="es">' + esc(v.es) + '</span>';
+    ms.forEach(function(m){ h += '<span class="ak-b m">' + MARKO[m] + '</span>'; });
+    v.t.split('').forEach(function(x){ if (TAX[x]) h += '<span class="ak-b' + (x === 'D' ? ' w' : '') + '" title="' + esc(TAX[x][1]) + '">' + esc(TAX[x][0]) + '</span>'; });
+    h += '<button type="button" class="ak-x" data-x="v" aria-label="Cerrar la ficha">✕</button></div>';
+    h += '<p class="ak-aux">' + ms.map(function(m, j){ return (j ? '<span class="alt">o bien</span> ' : '') + 'Auxiliar ' + MARKO[m] + ': <b>' + AUXF[m] + '</b>'; }).join('<br>') +
+      (v.t.indexOf('S') >= 0 ? '<br>Sintético: <a href="#bilatu" data-q="' + esc(v.eu) + '">su conjugación en el buscador</a>.' : '') + '</p>';
+    if (v.eeh) h += '<p class="ak-aux" title="Egungo Euskararen Hiztegia: da = NOR, du = NOR-NORK, zaio = NOR-NORI, dio = NOR-NORI-NORK">EEH, por acepciones: <b>' + esc(eehTxt(v.eeh)) + '</b>' + (v.eo ? ' · ' + esc(v.eo.join(' · ')) : '') + '</p>';
+    // lo que pide el auxiliar
+    h += '<div class="ak-h">Lo que pide el auxiliar (' + MARKO[m0] + ')</div><div class="ak-roles">' + (A.markoak[m0] || []).map(function(c){
+      var d = c === 'nork' ? 'quién lo hace (con -k)' : c === 'nori' ? 'a quién' : (m0 === 'nork' || m0 === 'dio') ? 'qué, a quién (objeto)' : (m0 === 'nori' ? 'lo que gusta, falta…' : 'quién, qué (sujeto)');
+      return '<div class="ak-role k-' + c + '"><b>' + lbl(c) + '</b>' + esc(d) + (A.pron[c] ? ' · <i lang="eu">' + esc(A.pron[c].join(' · ')) + '</i>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (v.o) {
+      h += '<div class="ak-h">Complementos: en qué caso van</div><div class="ak-os">' + v.o.map(function(o, i){
+        var c = o.k === 'mugagabe' ? 'nor' : o.k;
+        return '<div class="ak-o k-' + c + (st.o === i ? ' on' : '') + '" data-o="' + i + '"><div class="kq"><button type="button" class="kb" data-k="' + c + '" title="Declinación de ' + esc(lbl(c)) + '">' + esc(lbl(c)) + '</button><span class="qw">' + esc(K[c].qw) + '</span></div>' +
+          '<p class="ex" lang="eu">' + hl(o.eu, o.f) + '</p><p class="tr">' + esc(o.es) + '</p>' +
+          '<p class="dc">' + decl(o) + (o.fr && o.fr !== m0 ? ' · <span>auxiliar</span> ' + MARKO[o.fr] : '') + '</p>' +
+          '<p class="oh">' + esc(o.oh) + '<span class="itb itb-claude" title="' + esc(IT[o.s] || IT.c) + '">&#9888; Claude</span></p></div>';
+      }).join('') + '</div>';
+    } else h += '<p class="ak-foot">Este verbo aún no tiene complementos con frase en la tabla: arriba, lo que pide su auxiliar.</p>';
+    if (v.dok) {
+      h += '<div class="ak-h">En tus documentos</div><div class="ak-dok">' + v.dok.map(function(d){
+        return '<p class="k-' + d.k + '" lang="eu">' + hl(d.eu, d.f) + ' <span class="kb" style="font-size:10px;cursor:default">' + esc(lbl(d.k)) + '</span><span class="itb itb-doc" title="' + esc(d.i + (d.p ? ' · p. ' + d.p : '') + (d.c ? ' · traducción de Claude' : '')) + '">' + esc(d.i.split(' · ')[0]) + '</span><small lang="es">' + esc(d.es) + '</small></p>';
+      }).join('') + '</div>';
+    }
+    if (v.oh) h += '<p class="ak-note">' + esc(v.oh) + '</p>';
+    h += '<p class="ak-foot">Marco: Hiztegia · Bakarka (' + esc(v.src.split(' ').map(function(x){ return SRC[x] || x; }).join(', ')) + ')' + (v.eeh ? '; auxiliar contrastado con el <a href="https://www.ehu.eus/eeh/" target="_blank" rel="noopener">EEH</a> (CC BY 4.0)' : '') + (v.dok ? '; frases reales de los documentos de tu carpeta (sin libros comerciales)' : '') + '.</p>';
+    return h + '</article>';
+  }
+  // ── ficha del caso: sufijos, declinación y la trampa (Kasuen zuhaitza)
+  function kasua(c){
+    var k = K[c], n = V.filter(function(v){ return v._m[c] && v._m[c].o; }).length;
+    var tbl = function(rows){ return '<table><thead><tr><th></th><th>sin artículo</th><th>singular</th><th>plural</th></tr></thead><tbody>' + rows.map(function(r){ return '<tr><td>' + md(r[0]) + '</td><td lang="eu">' + esc(r[1]) + '</td><td lang="eu">' + esc(r[2]) + '</td><td lang="eu">' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table>'; };
+    var h = '<article class="ak-card ak-kasua k-' + c + '" id="akKasua" aria-label="Declinación de ' + esc(lbl(c)) + '"><div class="hd"><span class="kb">' + esc(lbl(c)) + '</span><h3>' + esc(k.tipo) + '</h3><span class="qw">' + esc(k.qw) + '</span><span class="short">' + md(k.short) + '</span><button type="button" class="ak-x" data-x="k" aria-label="Cerrar la declinación">✕</button></div>';
+    if (k.suf) h += tbl(k.suf);
+    if (k.decl) h += tbl(k.decl);
+    if (k.key) h += '<p class="key">' + md(k.key) + '</p>';
+    if (k.trap) h += '<p class="trap">' + md(k.trap) + '</p>';
+    h += '<p class="ak-foot">' + (n ? n + ' verbos de la tabla llevan un complemento en ' + esc(lbl(c)) + ' (filtrados abajo). ' : '') + 'Sufijos, declinación y trampa: <a href="kasuen-zuhaitza.html" target="_blank" rel="noopener">Kasuen zuhaitza ↗</a>.</p>';
+    return h + '</article>';
+  }
+  function renderPanel(){ panel.innerHTML = (st.v ? fitxa(st.v) : '') + (st.k ? kasua(st.k) : ''); }
+  function render(){ renderTable(); renderPanel(); }
+  function setHash(){ var h = st.v ? '#' + st.v._id : '#aditzak'; if (location.hash !== h) history.replaceState(null, '', h); }
+  function scrollTo(el){ if (!el) return; var hub = document.querySelector('.hub'); window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (hub ? hub.offsetHeight : 0) - 12)); }
+  function select(v, o, scroll){
+    st.v = v; st.o = o == null ? null : o;
+    render(); setHash();
+    if (scroll !== false) scrollTo(st.o != null ? panel.querySelector('.ak-o[data-o="' + st.o + '"]') : panel);
+  }
+  function setK(c, scroll){
+    st.k = st.k === c ? null : c; render();
+    if (st.k && scroll) scrollTo($('akKasua'));
+  }
+
+  // ── eventos
+  q.addEventListener('input', renderTable);
+  function pick(){
+    var t = norm(q.value).trim(); if (!t) return;
+    var v = V.filter(function(x){ return norm(x.eu) === t; })[0];
+    if (!v) { var out = visible(); if (out.length === 1) v = out[0]; }
+    if (v) select(v);
+  }
+  q.addEventListener('change', pick);
+  q.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); var out = visible(), t = norm(q.value).trim(); var v = V.filter(function(x){ return norm(x.eu) === t; })[0] || out[0]; if (v) select(v); } });
+  allEl.addEventListener('change', function(){ st.all = allEl.checked; renderTable(); });
+  kEl.addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; var c = b.dataset.k || null; if (!c) { st.k = null; render(); } else setK(c, false); });
+  mEl.addEventListener('click', function(e){ var b = e.target.closest('.chip'); if (!b) return; st.m = b.dataset.m && st.m !== b.dataset.m ? b.dataset.m : null; renderTable(); });
+  document.getElementById('v-aditzak').addEventListener('click', function(e){
+    var b;
+    if ((b = e.target.closest('.kh'))) { setK(b.dataset.k, true); return; }
+    if ((b = e.target.closest('.mo'))) { select(V[+b.dataset.v], +b.dataset.o); return; }
+    if ((b = e.target.closest('.ak-v'))) { var v = V[+b.dataset.v]; if (st.v === v) { st.v = null; render(); setHash(); } else select(v); return; }
+    if ((b = e.target.closest('button.kb[data-k]'))) { if (st.k !== b.dataset.k) setK(b.dataset.k, true); else scrollTo($('akKasua')); return; }
+    if ((b = e.target.closest('.ak-x'))) { if (b.dataset.x === 'v') { st.v = null; st.o = null; setHash(); } else st.k = null; render(); return; }
+    if ((b = e.target.closest('a[data-q]'))) { e.preventDefault(); var sq = document.getElementById('q'); location.hash = 'bilatu'; sq.value = b.dataset.q; sq.dispatchEvent(new Event('input')); window.scrollTo(0, 0); return; }
+  });
+
+  // ── desde la dirección: #aditzak o #a-<verbo>
+  // al entrar con #a-… (o desde el enlace del buscador), la ficha se pone arriba; las fuentes llegan después y mueven la página
+  function fromHash(h){
+    var v = byId[h];
+    if (v && st.v !== v) {
+      select(v, null, false);
+      var place = function(){ scrollTo(panel); };
+      setTimeout(place, 30);
+      if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function(){ setTimeout(place, 30); });
+    }
+    else if (!v && h === 'aditzak' && st.v) { st.v = null; render(); }
+  }
+  // ── para el buscador: verbos que coinciden con lo buscado
+  function match(text){
+    var t = norm(text).trim(); if (t.length < 3 || /\s{2}/.test(t)) return [];
+    var out = V.filter(function(v){
+      var eu = norm(v.eu);
+      return eu === t || eu.indexOf(t) === 0 || (t.length >= 4 && norm(v.es).split(/[^a-zñ]+/).some(function(w){ return w === t || (t.length >= 5 && w.indexOf(t) === 0); }));
+    });
+    out.sort(function(a, b){ return (norm(b.eu) === t) - (norm(a.eu) === t) || (!!b.o - !!a.o) || a.eu.localeCompare(b.eu); });
+    return out.map(function(v){ var ks = []; (v.o || []).forEach(function(o){ var c = o.k === 'mugagabe' ? 'nor' : o.k; if (ks.indexOf(c) < 0) ks.push(c); }); return { id: v._id, eu: v.eu, ks: ks.map(lbl), marko: markoak(v).map(function(m){ return MARKO[m]; }).join(' / ') }; });
+  }
+
+  render();
+  fromHash(decodeURIComponent((location.hash || '').slice(1)));
+  return { has: function(h){ return !!byId[h]; }, fromHash: fromHash, match: match, n: V.length };
+})();
+</script>
 <script>
 /* ══ render + búsqueda ═══════════════════════════════════════════════ */
 (function(){
@@ -672,6 +1027,10 @@ window.GLOS = (function(){
       resEl.appendChild(frag);
     }
     countEl.textContent = out.length + ' / ' + D.length + ' sarrera';
+    // verbos de la tabla «Aditzak · kasuak» (itxaron → NORI, esperar → itxaron…)
+    var akEl = document.getElementById('akHit'), vs = window.AK ? AK.match(q.value) : [];
+    akEl.hidden = !vs.length;
+    akEl.innerHTML = vs.length ? '<span class="lbl">Aditzak · kasuak</span>' + vs.slice(0, 6).map(function(x){ return '<span><a href="#' + x.id + '">' + esc(x.eu) + '</a> <small>' + esc(x.ks.length ? x.ks.join(' · ') : x.marko) + '</small></span>'; }).join('') + (vs.length > 6 ? '<small>y ' + (vs.length - 6) + ' más</small>' : '') : '';
     // conceptos del glosario con ese nombre o esa clave (ergativo, nork, aspecto…)
     var hits = window.GLOS ? GLOS.match(q.value) : [];
     hitEl.hidden = !hits.length;
